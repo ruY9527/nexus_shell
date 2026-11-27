@@ -19,6 +19,11 @@ final class SettingsViewModel {
     /// 持久化失败时展示给用户的错误信息（OSLog 之外必须有 UI 反馈）
     var errorMessage: String?
 
+    var isDefaultPortValid: Bool {
+        guard let port = Int(defaultPort) else { return false }
+        return (1...65535).contains(port)
+    }
+
     private var modelContext: ModelContext
 
     enum LanguageOption: String, CaseIterable {
@@ -108,7 +113,9 @@ final class SettingsViewModel {
         let defaults = UserDefaults.standard
         defaults.set(biometricEnabled, forKey: "biometric_enabled")
         defaults.set(autoLockTimeout, forKey: "auto_lock_timeout")
-        defaults.set(defaultPort, forKey: "default_port")
+        if isDefaultPortValid {
+            defaults.set(defaultPort, forKey: "default_port")
+        }
         defaults.set(sshConnectionTimeout, forKey: "ssh_connection_timeout")
         defaults.set(sshCommandTimeout, forKey: "ssh_command_timeout")
         defaults.set(terminalFontSize, forKey: "terminal_font_size")
@@ -175,6 +182,20 @@ final class SettingsViewModel {
         } catch {
             AppLogger.database.error("Failed to delete quick command: \(error.localizedDescription)")
             errorMessage = String(localized: "Failed to delete quick command")
+        }
+    }
+
+    /// 就地更新已有快捷命令，保留 id 与 sortOrder。
+    func updateQuickCommand(_ command: QuickCommand, name: String, command text: String, icon: String, category: String) {
+        command.name = name
+        command.command = text
+        command.icon = icon
+        command.category = category
+        do {
+            try modelContext.save()
+        } catch {
+            AppLogger.database.error("Failed to update quick command: \(error.localizedDescription)")
+            errorMessage = String(localized: "Failed to save quick command")
         }
     }
 

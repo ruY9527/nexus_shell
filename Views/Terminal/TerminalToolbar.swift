@@ -1,40 +1,77 @@
 import SwiftUI
 
+/// 机械键帽风辅助工具栏：CTRL 锁定态 + 方向键 + 常用控制键 + 符号 + 命令输入行。
 struct TerminalToolbar: View {
     @Bindable var viewModel: TerminalViewModel
+    @Environment(\.colorScheme) private var colorScheme
     @FocusState private var isInputFocused: Bool
+    /// CTRL 锁定：开启后点击普通键发送对应的控制字符（如 C → \u{03}）
+    @State private var ctrlLocked: Bool = false
+
+    private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
 
     var body: some View {
         VStack(spacing: 0) {
-            Divider()
+            Divider().background(palette.borderSubtle)
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    SpecialKeyButton(key: .escape, action: { viewModel.sendSpecialKey(.escape) })
-                    SpecialKeyButton(key: .tab, action: { viewModel.sendSpecialKey(.tab) })
-                    SpecialKeyButton(key: .ctrlC, action: { viewModel.sendSpecialKey(.ctrlC) })
-                    SpecialKeyButton(key: .ctrlD, action: { viewModel.sendSpecialKey(.ctrlD) })
-                    SpecialKeyButton(key: .ctrlZ, action: { viewModel.sendSpecialKey(.ctrlZ) })
-                    SpecialKeyButton(key: .arrowUp, action: { viewModel.sendSpecialKey(.arrowUp) })
-                    SpecialKeyButton(key: .arrowDown, action: { viewModel.sendSpecialKey(.arrowDown) })
-                    SpecialKeyButton(key: .arrowLeft, action: { viewModel.sendSpecialKey(.arrowLeft) })
-                    SpecialKeyButton(key: .arrowRight, action: { viewModel.sendSpecialKey(.arrowRight) })
+                HStack(spacing: 7) {
+                    // CTRL 锁定态键帽
+                    KeycapButton(label: "CTRL", symbol: nil, isActive: ctrlLocked, palette: palette) {
+                        HapticManager.impact(.light)
+                        ctrlLocked.toggle()
+                    }
+
+                    KeycapButton(label: "ESC", symbol: nil, isActive: false, palette: palette) {
+                        viewModel.sendSpecialKey(.escape)
+                    }
+                    KeycapButton(label: "TAB", symbol: nil, isActive: false, palette: palette) {
+                        viewModel.sendSpecialKey(.tab)
+                    }
+                    controlKey("C", byte: "\u{03}")
+                    controlKey("D", byte: "\u{04}")
+                    controlKey("Z", byte: "\u{1A}")
+                    controlKey("L", byte: "\u{0C}")
+                    controlKey("A", byte: "\u{01}")
+                    controlKey("E", byte: "\u{05}")
+
+                    Divider().frame(height: 20)
+
+                    KeycapButton(label: nil, symbol: "arrow.up", isActive: false, palette: palette) { viewModel.sendSpecialKey(.arrowUp) }
+                    KeycapButton(label: nil, symbol: "arrow.down", isActive: false, palette: palette) { viewModel.sendSpecialKey(.arrowDown) }
+                    KeycapButton(label: nil, symbol: "arrow.left", isActive: false, palette: palette) { viewModel.sendSpecialKey(.arrowLeft) }
+                    KeycapButton(label: nil, symbol: "arrow.right", isActive: false, palette: palette) { viewModel.sendSpecialKey(.arrowRight) }
+
+                    Divider().frame(height: 20)
+
+                    // 常用符号
+                    ForEach(["/", "-", "|", ">", "~", "*"], id: \.self) { symbol in
+                        KeycapButton(label: symbol, symbol: nil, isActive: false, palette: palette) {
+                            viewModel.sendRaw(symbol)
+                        }
+                    }
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 6)
+                .padding(.vertical, 7)
             }
-            .background(Color(.secondarySystemBackground))
+            .background(palette.elevated)
 
+            // 命令输入行：$ 前缀 + 输入框 + 独立发送按钮（支持空回车）
             HStack(spacing: 8) {
+                Text("$")
+                    .font(NexusTheme.mono(16, weight: .bold))
+                    .foregroundStyle(palette.connected)
+
                 TextField("Enter command...", text: $viewModel.currentInput)
                     .textFieldStyle(.plain)
-                    .font(.system(.body, design: .monospaced))
+                    .font(NexusTheme.mono(15))
                     .autocapitalization(.none)
                     .disableAutocorrection(true)
                     .focused($isInputFocused)
-                    .onSubmit {
-                        viewModel.sendCommand(viewModel.currentInput)
+                    .onChange(of: viewModel.currentInput) { oldValue, newValue in
+                        handleCtrlInput(oldValue: oldValue, newValue: newValue)
                     }
+                    .onSubmit { viewModel.sendCommand(viewModel.currentInput) }
 
                 Button {
                     HapticManager.impact(.medium)
@@ -42,36 +79,68 @@ struct TerminalToolbar: View {
                 } label: {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title2)
-                        .foregroundStyle(viewModel.currentInput.isEmpty ? Color.secondary : Color.blue)
+                        .foregroundStyle(palette.brandAccent)
                 }
-                .disabled(viewModel.currentInput.isEmpty)
+                .accessibilityLabel("Send")
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Color(.systemBackground))
+            .padding(.vertical, 10)
+            .background(palette.card)
         }
-        .onAppear {
-            isInputFocused = true
+        .onAppear { isInputFocused = true }
+    }
+
+    /// 固定控制键始终直接发送控制字符，与 CTRL 锁定状态无关。
+    private func controlKey(_ letter: String, byte: String) -> some View {
+        KeycapButton(label: "^" + letter, symbol: nil, isActive: false, palette: palette) {
+            viewModel.sendRaw(byte)
         }
+    }
+
+    /// CTRL 锁定后，下一次追加输入的 ASCII 字母会转换为控制字符并直接发送。
+    private func handleCtrlInput(oldValue: String, newValue: String) {
+        guard ctrlLocked,
+              newValue.count == oldValue.count + 1,
+              newValue.hasPrefix(oldValue),
+              let scalar = newValue.unicodeScalars.last,
+              (65...90).contains(scalar.value) || (97...122).contains(scalar.value) else { return }
+
+        ctrlLocked = false
+        viewModel.currentInput = oldValue
+        let uppercase = scalar.value & 0xDF
+        guard let control = UnicodeScalar(uppercase - 64) else { return }
+        viewModel.sendRaw(String(control))
+        HapticManager.impact(.light)
     }
 }
 
-struct SpecialKeyButton: View {
-    let key: SpecialKey
+/// 单个机械键帽
+private struct KeycapButton: View {
+    let label: String?
+    let symbol: String?
+    let isActive: Bool
+    let palette: NexusTheme.Palette
     let action: () -> Void
 
     var body: some View {
-        Button {
-            HapticManager.impact(.light)
-            action()
-        } label: {
-            Text(key.displayName)
-                .font(.system(.caption, design: .monospaced))
-                .fontWeight(.medium)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color(.tertiarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+        Button(action: action) {
+            Group {
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: 14, weight: .medium))
+                } else if let label {
+                    Text(label).font(NexusTheme.mono(13, weight: .semibold))
+                }
+            }
+            .foregroundStyle(isActive ? .white : palette.primaryText)
+            .frame(minWidth: 34, minHeight: 30)
+            .padding(.horizontal, 6)
+            .background(isActive ? AnyShapeStyle(palette.auroraGradient) : AnyShapeStyle(palette.card))
+            .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.keycap))
+            .overlay {
+                RoundedRectangle(cornerRadius: NexusTheme.Radius.keycap)
+                    .strokeBorder(palette.borderSubtle, lineWidth: 0.5)
+            }
+            .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
         }
         .buttonStyle(.plain)
     }

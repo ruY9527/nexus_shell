@@ -19,11 +19,22 @@
 		59DCF89F5ED43BC460A163F5 /* SSHService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCFAF17743E97CEDA8B98797 /* SSHService.swift */; };
 		5E838E9DC56727D3A2C3F1E7 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADE49C45DACE5E830D786291 /* SettingsViewModel.swift */; };
 		5EEC22C397B2390ED02919ED /* ServerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C658DE27CBBE0ADE45F5C1DB /* ServerListView.swift */; };
-		5FDABEDB58930B97DD564C75 /* StatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5F9B8A9961FBA6BC264A7E /* StatusBadge.swift */; };
 		5FF64798F1272F68346564EB /* ServerGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EEC1BC76981EBFCD9EF8F6 /* ServerGroup.swift */; };
 		6157D09056EECD28926D0824 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37759FA35EB46019D59FB369 /* KeychainService.swift */; };
 		73A6549A5BF03B81398668C1 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBD4BEFD77F1EEB907F5723 /* Extensions.swift */; };
 		A1B2C3D4E5F60718293A4B5C /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* AppLogger.swift */; };
+		B2C3D4E5F60718293A4B5C6D /* KnownHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5C7E /* KnownHost.swift */; };
+		C3D4E5F60718293A4B5C6D7E /* TerminalTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D4E5F60718293A4B5C6D7F /* TerminalTheme.swift */; };
+		D4E5F60718293A4B5C6D7E8F /* TerminalSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F60718293A4B5C6D7E90 /* TerminalSessionManager.swift */; };
+		E5F60718293A4B5C6D7E8F90 /* TerminalWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F60718293A4B5C6D7E8F91 /* TerminalWorkspaceView.swift */; };
+		F6A7B8C9D0E1F2A3B4C5D6E7 /* NexusTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6A7B8C9D0E1F2A3B4C5D6E8 /* NexusTheme.swift */; };
+		A1010000000000000000001 /* ANSIParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1020000000000000000001 /* ANSIParserTests.swift */; };
+		A1010000000000000000002 /* ANSIStyleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1020000000000000000002 /* ANSIStyleTests.swift */; };
+		A1010000000000000000003 /* TerminalBufferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1020000000000000000003 /* TerminalBufferTests.swift */; };
+		A1010000000000000000004 /* ServerEditViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1020000000000000000004 /* ServerEditViewModelTests.swift */; };
+		A1010000000000000000005 /* ServerListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1020000000000000000005 /* ServerListViewModelTests.swift */; };
+		A1010000000000000000006 /* ColorAndThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1020000000000000000006 /* ColorAndThemeTests.swift */; };
+		A1010000000000000000007 /* TerminalSessionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1020000000000000000007 /* TerminalSessionManagerTests.swift */; };
 		76832ADADFB0408249FD7653 /* ServerEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA07DCA6FC3A1B6D6090010 /* ServerEditView.swift */; };
 		905890E2E642282178EF48E9 /* NexusShellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BE672260524AAA6E5C7075 /* NexusShellApp.swift */; };
 		966F964B6D1D4C57AC57A585 /* TerminalViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C646576F960ACE0292CB7CB1 /* TerminalViewModel.swift */; };
@@ -37,6 +48,7 @@
 /* Begin PBXFileReference section */
 		10BD9DF326C63E2B98689078 /* ServerListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListViewModel.swift; sourceTree = "<group>"; };
 		26CEA5E3E4D2C14E46C30299 /* nexus_shell.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = nexus_shell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1030000000000000000001 /* nexus_shellTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = nexus_shellTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		35F2B18568E4226812CE780C /* TerminalToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalToolbar.swift; sourceTree = "<group>"; };
 		37759FA35EB46019D59FB369 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
 		3D067ED4A916BC4A23B0FA31 /* NMSSH */ = {isa = PBXFileReference; lastKnownFileType = folder; name = NMSSH; path = ../../../../../../tmp/NMSSH; sourceTree = SOURCE_ROOT; };
@@ -48,6 +60,18 @@
 		60BE672260524AAA6E5C7075 /* NexusShellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NexusShellApp.swift; sourceTree = "<group>"; };
 		7FBD4BEFD77F1EEB907F5723 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5D /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
+		B2C3D4E5F60718293A4B5C7E /* KnownHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownHost.swift; sourceTree = "<group>"; };
+		C3D4E5F60718293A4B5C6D7F /* TerminalTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTheme.swift; sourceTree = "<group>"; };
+		D4E5F60718293A4B5C6D7E90 /* TerminalSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSessionManager.swift; sourceTree = "<group>"; };
+		E5F60718293A4B5C6D7E8F91 /* TerminalWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalWorkspaceView.swift; sourceTree = "<group>"; };
+		F6A7B8C9D0E1F2A3B4C5D6E8 /* NexusTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NexusTheme.swift; sourceTree = "<group>"; };
+		A1020000000000000000001 /* ANSIParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ANSIParserTests.swift; sourceTree = "<group>"; };
+		A1020000000000000000002 /* ANSIStyleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ANSIStyleTests.swift; sourceTree = "<group>"; };
+		A1020000000000000000003 /* TerminalBufferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalBufferTests.swift; sourceTree = "<group>"; };
+		A1020000000000000000004 /* ServerEditViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerEditViewModelTests.swift; sourceTree = "<group>"; };
+		A1020000000000000000005 /* ServerListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListViewModelTests.swift; sourceTree = "<group>"; };
+		A1020000000000000000006 /* ColorAndThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorAndThemeTests.swift; sourceTree = "<group>"; };
+		A1020000000000000000007 /* TerminalSessionManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSessionManagerTests.swift; sourceTree = "<group>"; };
 		8170B22A008CA1FA208129F1 /* CommandHistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandHistoryService.swift; sourceTree = "<group>"; };
 		A5EEC1BC76981EBFCD9EF8F6 /* ServerGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerGroup.swift; sourceTree = "<group>"; };
 		ADE49C45DACE5E830D786291 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
@@ -57,7 +81,6 @@
 		C88A3565513161E905FB8228 /* BiometricService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricService.swift; sourceTree = "<group>"; };
 		D02AF2A4225653894E5461D5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D3BD482D026C826B03E9E0A2 /* Server.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Server.swift; sourceTree = "<group>"; };
-		DF5F9B8A9961FBA6BC264A7E /* StatusBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBadge.swift; sourceTree = "<group>"; };
 		EE90FEE0A81621EBDCF77C46 /* CommandHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandHistory.swift; sourceTree = "<group>"; };
 		F76CA4FA5E5C33A3E9310F01 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		FCFAF17743E97CEDA8B98797 /* SSHService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHService.swift; sourceTree = "<group>"; };
@@ -91,6 +114,7 @@
 				41A492B9FECA7C8B0F7A5C37 /* QuickCommand.swift */,
 				D3BD482D026C826B03E9E0A2 /* Server.swift */,
 				A5EEC1BC76981EBFCD9EF8F6 /* ServerGroup.swift */,
+				B2C3D4E5F60718293A4B5C7E /* KnownHost.swift */,
 				4C413FC7E2F562BBD7930CDE /* TerminalBuffer.swift */,
 			);
 			path = Models;
@@ -103,6 +127,7 @@
 				8170B22A008CA1FA208129F1 /* CommandHistoryService.swift */,
 				37759FA35EB46019D59FB369 /* KeychainService.swift */,
 				FCFAF17743E97CEDA8B98797 /* SSHService.swift */,
+				D4E5F60718293A4B5C6D7E90 /* TerminalSessionManager.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -112,8 +137,18 @@
 			children = (
 				35F2B18568E4226812CE780C /* TerminalToolbar.swift */,
 				49E6DD6166A5EE6C18209583 /* TerminalView.swift */,
+				E5F60718293A4B5C6D7E8F91 /* TerminalWorkspaceView.swift */,
 			);
 			path = Terminal;
+			sourceTree = "<group>";
+		};
+		F1A2B3C4D5E6F708192A3B4C /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				C3D4E5F60718293A4B5C6D7F /* TerminalTheme.swift */,
+				F6A7B8C9D0E1F2A3B4C5D6E8 /* NexusTheme.swift */,
+			);
+			path = Theme;
 			sourceTree = "<group>";
 		};
 		534F8D8F062660B0F3453E06 /* Packages */ = {
@@ -128,8 +163,23 @@
 			isa = PBXGroup;
 			children = (
 				26CEA5E3E4D2C14E46C30299 /* nexus_shell.app */,
+				A1030000000000000000001 /* nexus_shellTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A1040000000000000000001 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				A1020000000000000000001 /* ANSIParserTests.swift */,
+				A1020000000000000000002 /* ANSIStyleTests.swift */,
+				A1020000000000000000003 /* TerminalBufferTests.swift */,
+				A1020000000000000000004 /* ServerEditViewModelTests.swift */,
+				A1020000000000000000005 /* ServerListViewModelTests.swift */,
+				A1020000000000000000006 /* ColorAndThemeTests.swift */,
+				A1020000000000000000007 /* TerminalSessionManagerTests.swift */,
+			);
+			path = Tests;
 			sourceTree = "<group>";
 		};
 		5F24D8E0EEA1FFCC3571F54A /* App */ = {
@@ -147,10 +197,12 @@
 				11A33FE6AAE2F054B57EA3D7 /* Models */,
 				534F8D8F062660B0F3453E06 /* Packages */,
 				3F0430A12C2315FD7E2F4AD9 /* Services */,
+				F1A2B3C4D5E6F708192A3B4C /* Theme */,
 				FBAE4AEBE7D7DC38711853D2 /* Utilities */,
 				A999E32B12FAC2E23BFA27D2 /* ViewModels */,
 				D126F10ADA6DEC9A33BABE62 /* Views */,
 				551A8CD41C0516812D436B2F /* Products */,
+				A1040000000000000000001 /* Tests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -188,7 +240,6 @@
 		D3F6D4BA67DF34B186583AA8 /* Components */ = {
 			isa = PBXGroup;
 			children = (
-				DF5F9B8A9961FBA6BC264A7E /* StatusBadge.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -225,7 +276,41 @@
 			productReference = 26CEA5E3E4D2C14E46C30299 /* nexus_shell.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A1060000000000000000001 /* nexus_shellTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1070000000000000000001 /* Build configuration list for PBXNativeTarget "nexus_shellTests" */;
+			buildPhases = (
+				A1050000000000000000001 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1080000000000000000001 /* PBXTargetDependency */,
+			);
+			name = nexus_shellTests;
+			productName = nexus_shellTests;
+			productReference = A1030000000000000000001 /* nexus_shellTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		A1090000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8539970446E54F5BEE47B9E8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 06A50859B2AF27EBA11EECD0;
+			remoteInfo = nexus_shell;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		A1080000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 06A50859B2AF27EBA11EECD0 /* nexus_shell */;
+			targetProxy = A1090000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXProject section */
 		8539970446E54F5BEE47B9E8 /* Project object */ = {
@@ -254,6 +339,7 @@
 			projectRoot = "";
 			targets = (
 				06A50859B2AF27EBA11EECD0 /* nexus_shell */,
+				A1060000000000000000001 /* nexus_shellTests */,
 			);
 		};
 /* End PBXProject section */
@@ -265,6 +351,11 @@
 			files = (
 				20D59D125C6E478ADAD132A9 /* ANSIParser.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* AppLogger.swift in Sources */,
+				B2C3D4E5F60718293A4B5C6D /* KnownHost.swift in Sources */,
+				C3D4E5F60718293A4B5C6D7E /* TerminalTheme.swift in Sources */,
+				D4E5F60718293A4B5C6D7E8F /* TerminalSessionManager.swift in Sources */,
+				E5F60718293A4B5C6D7E8F90 /* TerminalWorkspaceView.swift in Sources */,
+				F6A7B8C9D0E1F2A3B4C5D6E7 /* NexusTheme.swift in Sources */,
 				040370BB9175E698FED545C1 /* BiometricService.swift in Sources */,
 				A997F4174DD816FEA585F38A /* CommandHistory.swift in Sources */,
 				0A7ADB1CD20F8566AC92A83D /* CommandHistoryService.swift in Sources */,
@@ -282,11 +373,24 @@
 				24BAA7D86012FFA6CEDA91C0 /* ServerListViewModel.swift in Sources */,
 				36557C55593AF650EFEBCD7C /* SettingsView.swift in Sources */,
 				5E838E9DC56727D3A2C3F1E7 /* SettingsViewModel.swift in Sources */,
-				5FDABEDB58930B97DD564C75 /* StatusBadge.swift in Sources */,
 				BADCE4BA8F140D13117F3D44 /* TerminalBuffer.swift in Sources */,
 				271CB2DFDCCB5AACE4BD86B3 /* TerminalToolbar.swift in Sources */,
 				F93C47AD7F949DDB647C58A6 /* TerminalView.swift in Sources */,
 				966F964B6D1D4C57AC57A585 /* TerminalViewModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1050000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1010000000000000000001 /* ANSIParserTests.swift in Sources */,
+				A1010000000000000000002 /* ANSIStyleTests.swift in Sources */,
+				A1010000000000000000003 /* TerminalBufferTests.swift in Sources */,
+				A1010000000000000000004 /* ServerEditViewModelTests.swift in Sources */,
+				A1010000000000000000005 /* ServerListViewModelTests.swift in Sources */,
+				A1010000000000000000006 /* ColorAndThemeTests.swift in Sources */,
+				A1010000000000000000007 /* TerminalSessionManagerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -454,6 +558,42 @@
 			};
 			name = Release;
 		};
+		A10A00000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexusshell.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/nexus_shell.app/nexus_shell";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A10A00000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexusshell.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/nexus_shell.app/nexus_shell";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -471,6 +611,15 @@
 			buildConfigurations = (
 				4D92CB14CC34D3BBE04F3CBE /* Debug */,
 				535FE26B727712141E29C10B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A1070000000000000000001 /* Build configuration list for PBXNativeTarget "nexus_shellTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10A00000000000000000001 /* Debug */,
+				A10A00000000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

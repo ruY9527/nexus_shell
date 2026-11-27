@@ -11,6 +11,8 @@ struct ContentView: View {
     @State private var showBiometric: Bool = false
     @State private var backgroundTime: Date?
     @State private var isBackgrounded: Bool = false
+    /// App 级多会话管理器：切换 Tab 不断连
+    @State private var sessionManager = TerminalSessionManager()
 
     enum Tab: String, CaseIterable {
         case servers = "Servers"
@@ -22,17 +24,23 @@ struct ContentView: View {
         Group {
             if isUnlocked {
                 TabView(selection: $selectedTab) {
-                    ServerListView()
-                        .tabItem {
-                            Label("Servers", systemImage: "server.rack")
-                        }
-                        .tag(Tab.servers)
+                    ServerListView(onOpenTerminal: { server in
+                        _ = sessionManager.session(for: server)
+                        sessionManager.configureSessions(with: modelContext)
+                        selectedTab = .terminal
+                    })
+                    .tabItem {
+                        Label("Servers", systemImage: "server.rack")
+                    }
+                    .tag(Tab.servers)
 
-                    TerminalPlaceholderView()
-                        .tabItem {
-                            Label("Terminal", systemImage: "terminal")
-                        }
-                        .tag(Tab.terminal)
+                    TerminalWorkspaceView(sessionManager: sessionManager) {
+                        selectedTab = .servers
+                    }
+                    .tabItem {
+                        Label("Terminal", systemImage: "terminal")
+                    }
+                    .tag(Tab.terminal)
 
                     SettingsView()
                         .tabItem {
@@ -41,10 +49,13 @@ struct ContentView: View {
                         .tag(Tab.settings)
                 }
                 .tint(.accentColor)
+                .environment(\.terminalSessionManager, sessionManager)
             } else {
                 LockScreenView(isUnlocked: $isUnlocked)
             }
         }
+        // 为 NXStatusDot / NXTagCapsule 等组件注入随深浅模式变化的调色板
+        .nxPaletteProvider()
         // 切到后台时遮挡敏感内容，防止系统快照泄露终端/服务器信息
         .overlay {
             if isBackgrounded {
@@ -55,9 +66,15 @@ struct ContentView: View {
         }
         .onAppear {
             checkBiometricLock()
+            sessionManager.configureSessions(with: modelContext)
         }
         .onChange(of: scenePhase) { _, newPhase in
             handleScenePhase(newPhase)
+        }
+        // 服务器删除时同步关闭对应会话，避免孤儿连接
+        .onReceive(NotificationCenter.default.publisher(for: .nexusShellDidDeleteServer)) { output in
+            guard let deletedId = output.object as? UUID else { return }
+            sessionManager.handleServerDeleted(id: deletedId)
         }
     }
 
@@ -115,69 +132,94 @@ struct LockScreenView: View {
     @State private var showError: Bool = false
     @State private var errorMessage: String = ""
 
+    private let bioType = BiometricService.shared.biometricType
+
     var body: some View {
-        VStack(spacing: 32) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.blue)
+        ZStack {
+            // 暗色极光渐变背景
+            LinearGradient(
+                colors: [
+                    Color(hex: "#0A0E17"),
+                    Color(hex: "#131A27"),
+                    Color(hex: "#1A1B3A")
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
 
-            Text("Nexus Shell")
-                .font(.largeTitle)
-                .fontWeight(.bold)
+            // 径向光晕
+            RadialGradient(
+                colors: [Color(hex: "#6366F1").opacity(0.35), Color.clear],
+                center: .topTrailing,
+                startRadius: 20,
+                endRadius: 380
+            )
+            .ignoresSafeArea()
 
-            Text("Authenticate to continue")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            // 毛玻璃卡片
+            VStack(spacing: 26) {
+                ZStack {
+                    Circle()
+                        .fill(LinearGradient(
+                            colors: [Color(hex: "#38BDF8"), Color(hex: "#6366F1")],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        ))
+                        .frame(width: 84, height: 84)
+                        .shadow(color: Color(hex: "#6366F1").opacity(0.5), radius: 20)
 
-            Button {
-                Task { @MainActor in
-                    do {
-                        let success = try await BiometricService.shared.authenticate(reason: String(localized: "Unlock Nexus Shell"))
-                        if success {
-                            isUnlocked = true
-                        } else {
-                            errorMessage = String(localized: "Authentication failed")
-                            showError = true
-                        }
-                    } catch {
-                        errorMessage = error.localizedDescription
-                        showError = true
-                    }
+                    Image(systemName: bioType.iconName)
+                        .font(.system(size: 38, weight: .semibold))
+                        .foregroundStyle(.white)
                 }
-            } label: {
-                Label(
-                    String(localized: "Unlock with \(BiometricService.shared.biometricType.displayName)"),
-                    systemImage: BiometricService.shared.biometricType.iconName
-                )
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(.blue)
-                .foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-            .padding(.horizontal, 32)
 
-            Button("Use Password") {
-                Task { @MainActor in
-                    do {
-                        // 走系统设备密码认证，不再直接放行
-                        let success = try await BiometricService.shared.authenticateWithDevicePasscode(
-                            reason: String(localized: "Unlock Nexus Shell")
+                VStack(spacing: 6) {
+                    Text("Nexus Shell")
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(.white)
+                    Text("Authenticate to continue")
+                        .font(.subheadline)
+                        .foregroundStyle(Color(hex: "#93A1B5"))
+                }
+
+                Button {
+                    Task { @MainActor in await unlock(usePasscode: false) }
+                } label: {
+                    Label(
+                        String(localized: "Unlock with \(bioType.displayName)"),
+                        systemImage: bioType.iconName
+                    )
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(
+                        LinearGradient(
+                            colors: [Color(hex: "#38BDF8"), Color(hex: "#6366F1")],
+                            startPoint: .leading, endPoint: .trailing
                         )
-                        if success {
-                            isUnlocked = true
-                        } else {
-                            errorMessage = String(localized: "Authentication failed")
-                            showError = true
-                        }
-                    } catch {
-                        errorMessage = error.localizedDescription
-                        showError = true
-                    }
+                    )
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                .padding(.horizontal, 32)
+
+                Button {
+                    Task { @MainActor in await unlock(usePasscode: true) }
+                } label: {
+                    Label(String(localized: "Use Password"), systemImage: "key.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(Color(hex: "#93A1B5"))
                 }
             }
-            .font(.subheadline)
+            .padding(32)
+            .background(.ultraThinMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .overlay {
+                RoundedRectangle(cornerRadius: 24)
+                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5)
+            }
+            .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
+            .padding(.horizontal, 24)
         }
         .alert("Authentication Error", isPresented: $showError) {
             Button("OK") { showError = false }
@@ -185,93 +227,31 @@ struct LockScreenView: View {
             Text(errorMessage)
         }
     }
-}
 
-struct TerminalPlaceholderView: View {
-    @Environment(\.modelContext) private var modelContext
-    @State private var recentServers: [Server] = []
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 20) {
-                Image(systemName: "terminal")
-                    .font(.system(size: 48))
-                    .foregroundStyle(.secondary)
-
-                Text("Select a server to start")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-
-                Text("Go to Servers tab and tap on a server to open a terminal session")
-                    .font(.subheadline)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-
-                if !recentServers.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Recent Connections")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-
-                        ForEach(recentServers) { server in
-                            NavigationLink {
-                                TerminalView(server: server)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .fill(Color(hex: server.color))
-                                        .frame(width: 36, height: 36)
-                                        .overlay {
-                                            Image(systemName: "server.rack")
-                                                .foregroundStyle(.white)
-                                                .font(.caption)
-                                        }
-
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(server.name)
-                                            .font(.subheadline)
-                                            .fontWeight(.medium)
-                                        Text(server.displayAddress)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-
-                                    Spacer()
-
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption)
-                                        .foregroundStyle(.tertiary)
-                                }
-                                .padding(.vertical, 4)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.top, 8)
-                    .padding(.horizontal)
-                }
-            }
-            .navigationTitle("Terminal")
-            .onAppear { loadRecentServers() }
-        }
-    }
-
-    private func loadRecentServers() {
-        let descriptor = FetchDescriptor<Server>(
-            predicate: #Predicate { $0.lastConnected != nil },
-            sortBy: [SortDescriptor(\.lastConnected, order: .reverse)]
-        )
+    /// 认证失败 / 取消一律保持锁定，绝不静默放行。
+    @MainActor
+    private func unlock(usePasscode: Bool) async {
         do {
-            recentServers = Array(try modelContext.fetch(descriptor).prefix(5))
+            let reason = String(localized: "Unlock Nexus Shell")
+            let success = usePasscode
+                ? try await BiometricService.shared.authenticateWithDevicePasscode(reason: reason)
+                : try await BiometricService.shared.authenticate(reason: reason)
+            if success {
+                isUnlocked = true
+            } else {
+                errorMessage = String(localized: "Authentication failed")
+                showError = true
+                AppLogger.auth.warning("Unlock verification returned false; staying locked")
+            }
         } catch {
-            AppLogger.database.error("Failed to fetch recent servers: \(error.localizedDescription)")
-            recentServers = []
+            errorMessage = error.localizedDescription
+            showError = true
+            AppLogger.auth.error("Unlock failed: \(error.localizedDescription)")
         }
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self])
+        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self])
 }

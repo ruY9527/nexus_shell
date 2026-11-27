@@ -11,6 +11,8 @@ final class ServerEditViewModel {
     var authMethod: Server.AuthMethod = .password
     var password: String = ""
     var privateKey: String = ""
+    /// 加密私钥的 Passphrase，留空表示"不修改"
+    var passphrase: String = ""
     var selectedGroupId: UUID?
     var tags: [String] = []
     var notes: String = ""
@@ -62,8 +64,9 @@ final class ServerEditViewModel {
                     if let data = try KeychainService.shared.getPrivateKey(for: server.id) {
                         privateKey = String(data: data, encoding: .utf8) ?? ""
                     }
+                    passphrase = try KeychainService.shared.getPassphrase(for: server.id) ?? ""
                 } catch {
-                    AppLogger.keychain.error("Failed to read private key for \(server.id.uuidString): \(error.localizedDescription)")
+                    AppLogger.keychain.error("Failed to read private key/passphrase for \(server.id.uuidString): \(error.localizedDescription)")
                 }
             }
         } else {
@@ -128,9 +131,11 @@ final class ServerEditViewModel {
                     throw error
                 }
             case .privateKey:
-                do { try keychain.deletePrivateKey(for: serverId) }
-                catch {
-                    AppLogger.keychain.error("Failed to clear old private key: \(error.localizedDescription)")
+                do {
+                    try keychain.deletePrivateKey(for: serverId)
+                    try keychain.deletePassphrase(for: serverId)
+                } catch {
+                    AppLogger.keychain.error("Failed to clear old private key/passphrase: \(error.localizedDescription)")
                     throw error
                 }
             }
@@ -150,6 +155,14 @@ final class ServerEditViewModel {
                 do { try keychain.savePrivateKey(Data(privateKey.utf8), for: serverId) }
                 catch {
                     AppLogger.keychain.error("Failed to save private key: \(error.localizedDescription)")
+                    throw error
+                }
+            }
+            // Passphrase 允许独立更新：留空表示保留已存值，不覆盖
+            if !passphrase.isEmpty {
+                do { try keychain.savePassphrase(passphrase, for: serverId) }
+                catch {
+                    AppLogger.keychain.error("Failed to save passphrase: \(error.localizedDescription)")
                     throw error
                 }
             }
@@ -179,7 +192,10 @@ final class ServerEditViewModel {
         testResult = nil
 
         let server = makeDetachedServer()
-        let sshService = SSHService()
+        // 测试连接使用信任全部指纹的临时会话（不写信任基线），避免首次连接被 TOFU 阻断
+        var testConfig = SSHService.SSHConfig()
+        testConfig.trustAllHostKeys = true
+        let sshService = SSHService(config: testConfig)
 
         do {
             switch authMethod {
@@ -197,26 +213,39 @@ final class ServerEditViewModel {
 
             case .privateKey:
                 let keyContent: String
-                if !privateKey.isEmpty {
-                    keyContent = privateKey
-                } else if let existingServer, let data = try KeychainService.shared.getPrivateKey(for: existingServer.id) {
-                    keyContent = String(data: data, encoding: .utf8) ?? ""
+                let resolvedPassphrase: String?
+                if let existingServer {
+                    keyContent = !privateKey.isEmpty
+                        ? privateKey
+                        : (String(data: (try KeychainService.shared.getPrivateKey(for: existingServer.id)) ?? Data(), encoding: .utf8) ?? "")
+                    resolvedPassphrase = !passphrase.isEmpty
+                        ? passphrase
+                        : (try KeychainService.shared.getPassphrase(for: existingServer.id))
                 } else {
-                    keyContent = ""
+                    keyContent = privateKey
+                    resolvedPassphrase = passphrase.isEmpty ? nil : passphrase
                 }
 
                 let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(server.id.uuidString)_test_key")
                 do {
-                    try keyContent.write(to: tempURL, atomically: true, encoding: .utf8)
+                    // 先写空数据后立即设 0600，再写真实内容，避免内容短暂以默认权限落盘
+                    try Data().write(to: tempURL)
                     try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tempURL.path)
                     defer {
+                        // 删除前覆写清空，降低临时私钥残留风险
+                        do {
+                            try Data(repeating: 0, count: max(keyContent.utf8.count, 4096)).write(to: tempURL)
+                        } catch {
+                            AppLogger.ssh.error("Failed to scrub temp private key: \(error.localizedDescription)")
+                        }
                         do {
                             try FileManager.default.removeItem(at: tempURL)
                         } catch {
                             AppLogger.ssh.error("Failed to remove temp private key: \(error.localizedDescription)")
                         }
                     }
-                    try await sshService.connect(to: server, privateKeyPath: tempURL.path)
+                    try keyContent.write(to: tempURL, atomically: false, encoding: .utf8)
+                    try await sshService.connect(to: server, privateKeyPath: tempURL.path, passphrase: resolvedPassphrase)
                 }
             }
 

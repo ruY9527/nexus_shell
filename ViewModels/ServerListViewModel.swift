@@ -146,6 +146,14 @@ final class ServerListViewModel {
         save()
     }
 
+    /// 就地更新分组（名称/图标/颜色），保持 id 与 sortOrder 不变。
+    func updateGroup(_ group: ServerGroup, name: String, icon: String, color: String) {
+        group.name = name
+        group.icon = icon
+        group.color = color
+        save()
+    }
+
     func deleteGroup(_ group: ServerGroup) {
         modelContext.delete(group)
         groups.removeAll { $0.id == group.id }

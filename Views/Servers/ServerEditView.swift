@@ -1,14 +1,21 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 
 struct ServerEditView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @Query(sort: \ServerGroup.sortOrder) private var groups: [ServerGroup]
     @State private var viewModel: ServerEditViewModel
     @State private var showPassword: Bool = false
     @State private var newTag: String = ""
     @State private var showSaveError: Bool = false
+    @State private var showKeyImporter: Bool = false
 
     let onSave: (Server) -> Void
+
+    private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
+    private let presetColors = ["#007AFF", "#34C759", "#FF3B30", "#FF9500", "#AF52DE", "#5AC8FA", "#FF2D55", "#8E8E93"]
 
     /// 由父视图显式传入 modelContext，确保 ViewModel 在 init 时就持有正确的托管上下文。
     /// ViewModel 为 @MainActor，init 也须在 MainActor 上调用。
@@ -20,21 +27,31 @@ struct ServerEditView: View {
 
     var body: some View {
         Form {
-            Section("Server Information") {
-                TextField("Name", text: $viewModel.name)
-                TextField("Host", text: $viewModel.host)
-                    .textContentType(.URL)
-                    .autocapitalization(.none)
-                    .disableAutocorrection(true)
+            previewCard
 
+            Section("Connection") {
+                TextField("Name", text: $viewModel.name)
                 HStack {
-                    Text("Port")
+                    Text("Host").foregroundStyle(palette.secondaryText)
+                    Spacer()
+                    TextField("example.com", text: $viewModel.host)
+                        .textContentType(.URL)
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                        .multilineTextAlignment(.trailing)
+                }
+                HStack {
+                    Text("Port").foregroundStyle(palette.secondaryText)
                     Spacer()
                     TextField("22", text: $viewModel.port)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 80)
                 }
+                TextField("Username", text: $viewModel.username)
+                    .textContentType(.username)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
             }
 
             Section("Authentication") {
@@ -59,42 +76,84 @@ struct ServerEditView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    if viewModel.isEditing {
+                        Text("Leave empty to keep the stored password")
+                            .font(.caption2)
+                            .foregroundStyle(palette.muted)
+                    }
                 } else {
-                    VStack(alignment: .leading) {
-                        Text("Private Key")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 8) {
                         TextEditor(text: $viewModel.privateKey)
-                            .frame(minHeight: 100)
-                            .font(.system(.caption, design: .monospaced))
-                            // 禁止智能引号 / 自动大写 / 自动纠正，避免破坏 PEM 内容
+                            .frame(minHeight: 110)
+                            .font(NexusTheme.mono(11))
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
+                            .scrollContentBackground(.hidden)
+                            .padding(8)
+                            .background(palette.surfaceCanvas)
+                            .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.button))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: NexusTheme.Radius.button)
+                                    .strokeBorder(palette.borderSubtle, lineWidth: 0.5)
+                            }
+
+                        Button {
+                            showKeyImporter = true
+                        } label: {
+                            Label("Import Private Key", systemImage: "folder.badge.plus")
+                                .font(.subheadline)
+                        }
+                        .fileImporter(isPresented: $showKeyImporter, allowedContentTypes: [.plainText, .data]) { result in
+                            switch result {
+                            case .success(let url):
+                                guard url.startAccessingSecurityScopedResource() else { return }
+                                defer { url.stopAccessingSecurityScopedResource() }
+                                do {
+                                    viewModel.privateKey = try String(contentsOf: url, encoding: .utf8)
+                                } catch {
+                                    AppLogger.ui.error("Failed to import private key: \(error.localizedDescription)")
+                                    viewModel.errorMessage = error.localizedDescription
+                                    showSaveError = true
+                                }
+                            case .failure(let error):
+                                AppLogger.ui.error("Private key import failed: \(error.localizedDescription)")
+                            }
+                        }
+
+                        SecureField("Passphrase (optional)", text: $viewModel.passphrase)
+                            .textContentType(.password)
+                            .autocapitalization(.none)
+                            .disableAutocorrection(true)
+                        if viewModel.isEditing {
+                            Text("Leave empty to keep the stored passphrase")
+                                .font(.caption2)
+                                .foregroundStyle(palette.muted)
+                        }
                     }
                 }
             }
 
-            Section("Connection") {
-                TextField("Username", text: $viewModel.username)
-                    .textContentType(.username)
-                    .autocapitalization(.none)
-                    .disableAutocorrection(true)
+            Section("Organization") {
+                Picker("Group", selection: $viewModel.selectedGroupId) {
+                    Text("None").tag(nil as UUID?)
+                    ForEach(groups) { group in
+                        Label(group.name, systemImage: group.icon).tag(group.id as UUID?)
+                    }
+                }
             }
 
             Section("Tags") {
                 ForEach(viewModel.tags, id: \.self) { tag in
                     HStack {
-                        Text(tag)
+                        NXTagCapsule(text: tag)
                         Spacer()
                         Button {
                             viewModel.removeTag(tag)
                         } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.secondary)
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                         }
                     }
                 }
-
                 HStack {
                     TextField("Add tag", text: $newTag)
                     Button("Add") {
@@ -105,44 +164,46 @@ struct ServerEditView: View {
                 }
             }
 
-            Section("Notes") {
-                TextEditor(text: $viewModel.notes)
-                    .frame(minHeight: 60)
-            }
-
-            Section("Color") {
-                ColorPicker("Server Color", selection: Binding(
-                    get: { Color(hex: viewModel.color) },
-                    set: { viewModel.color = $0.hexString }
-                ))
+            Section("Appearance") {
+                HStack(spacing: 10) {
+                    ForEach(presetColors, id: \.self) { c in
+                        Circle()
+                            .fill(Color(hex: c))
+                            .frame(width: 26, height: 26)
+                            .overlay {
+                                if viewModel.color.lowercased() == c.lowercased() {
+                                    Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(.white)
+                                }
+                            }
+                            .onTapGesture { viewModel.color = c }
+                    }
+                    ColorPicker("", selection: Binding(
+                        get: { Color(hex: viewModel.color) },
+                        set: { viewModel.color = $0.hexString }
+                    ))
+                    .labelsHidden()
+                    .frame(width: 26, height: 26)
+                }
+                TextField("Notes", text: $viewModel.notes, axis: .vertical)
+                    .lineLimit(3...6)
             }
 
             Section {
-                Button {
-                    Task { await viewModel.testConnection() }
-                } label: {
-                    HStack {
-                        if viewModel.isTesting {
-                            ProgressView()
-                                .scaleEffect(0.8)
+                HStack {
+                    Button {
+                        Task { await viewModel.testConnection() }
+                    } label: {
+                        HStack {
+                            if viewModel.isTesting { ProgressView().scaleEffect(0.8) }
+                            Text("Test Connection")
                         }
-                        Text("Test Connection")
+                        .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
+                    .disabled(!viewModel.isValid || viewModel.isTesting)
                 }
-                .disabled(!viewModel.isValid || viewModel.isTesting)
 
                 if let result = viewModel.testResult {
-                    switch result {
-                    case .success(let message):
-                        Label(message, systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
-                            .font(.caption)
-                    case .failure(let message):
-                        Label(message, systemImage: "xmark.circle.fill")
-                            .foregroundStyle(.red)
-                            .font(.caption)
-                    }
+                    testBanner(result)
                 }
             }
         }
@@ -154,15 +215,66 @@ struct ServerEditView: View {
             Text(viewModel.errorMessage ?? "")
         }
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    save()
-                }
-                .disabled(!viewModel.isValid)
+                Button("Save") { save() }.disabled(!viewModel.isValid)
             }
+        }
+    }
+
+    /// 顶部实时预览卡
+    private var previewCard: some View {
+        HStack(spacing: 14) {
+            NXServerAvatar(name: viewModel.name.isEmpty ? "?" : viewModel.name,
+                           color: Color(hex: viewModel.color), systemImage: "server.rack")
+            VStack(alignment: .leading, spacing: 4) {
+                Text(viewModel.name.isEmpty ? "New Server" : viewModel.name)
+                    .font(.headline)
+                    .foregroundStyle(palette.primaryText)
+                Text("\(viewModel.username.isEmpty ? "user" : viewModel.username)@\(viewModel.host.isEmpty ? "host" : viewModel.host):\(viewModel.port)")
+                    .font(NexusTheme.mono(12))
+                    .foregroundStyle(palette.secondaryText)
+                HStack(spacing: 5) {
+                    Image(systemName: viewModel.authMethod == .privateKey ? "key.fill" : "lock.fill")
+                        .font(.caption2)
+                    Text(viewModel.authMethod == .privateKey ? "Private Key" : "Password")
+                        .font(.caption2)
+                }
+                .foregroundStyle(palette.muted)
+            }
+            Spacer()
+        }
+        .padding(14)
+        .background(palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: NexusTheme.Radius.card).strokeBorder(palette.borderSubtle, lineWidth: 0.5)
+        }
+        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+        .listRowBackground(Color.clear)
+    }
+
+    @ViewBuilder
+    private func testBanner(_ result: ServerEditViewModel.TestResult) -> some View {
+        switch result {
+        case .success(let message):
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill")
+                Text(message).font(.caption)
+            }
+            .foregroundStyle(palette.connected)
+            .padding(10)
+            .background(palette.connected.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.button))
+        case .failure(let message):
+            HStack(spacing: 8) {
+                Image(systemName: "xmark.circle.fill")
+                Text(message).font(.caption)
+            }
+            .foregroundStyle(palette.error)
+            .padding(10)
+            .background(palette.error.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.button))
         }
     }
 

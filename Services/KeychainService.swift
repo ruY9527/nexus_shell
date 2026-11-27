@@ -116,6 +116,64 @@ final class KeychainService: Sendable {
         return result as? Data
     }
 
+    // MARK: - 私钥 Passphrase（加密私钥的口令）
+
+    func savePassphrase(_ passphrase: String, for serverId: UUID) throws {
+        let data = Data(passphrase.utf8)
+        let account = "\(serverId.uuidString)_passphrase"
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        ]
+        let status = SecItemAdd(query as CFDictionary, nil)
+        if status == errSecDuplicateItem {
+            let updateQuery: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: account
+            ]
+            let updateStatus = SecItemUpdate(updateQuery as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+            if updateStatus != errSecSuccess {
+                throw KeychainError.unexpectedStatus(updateStatus)
+            }
+        } else if status != errSecSuccess {
+            throw KeychainError.unexpectedStatus(status)
+        }
+    }
+
+    func getPassphrase(for serverId: UUID) throws -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: "\(serverId.uuidString)_passphrase",
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound { return nil }
+        if status != errSecSuccess { throw KeychainError.unexpectedStatus(status) }
+        guard let data = result as? Data, let passphrase = String(data: data, encoding: .utf8) else {
+            throw KeychainError.invalidData
+        }
+        return passphrase
+    }
+
+    func deletePassphrase(for serverId: UUID) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: "\(serverId.uuidString)_passphrase"
+        ]
+        let status = SecItemDelete(query as CFDictionary)
+        if status != errSecSuccess && status != errSecItemNotFound {
+            throw KeychainError.unexpectedStatus(status)
+        }
+    }
+
     /// 仅删除密码项，用于切换认证方式时清理旧密码
     func deletePassword(for serverId: UUID) throws {
         let query: [String: Any] = [
@@ -162,6 +220,16 @@ final class KeychainService: Sendable {
         let keyStatus = SecItemDelete(keyQuery as CFDictionary)
         if keyStatus != errSecSuccess && keyStatus != errSecItemNotFound {
             throw KeychainError.unexpectedStatus(keyStatus)
+        }
+
+        let passphraseQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: "\(serverId.uuidString)_passphrase"
+        ]
+        let passphraseStatus = SecItemDelete(passphraseQuery as CFDictionary)
+        if passphraseStatus != errSecSuccess && passphraseStatus != errSecItemNotFound {
+            throw KeychainError.unexpectedStatus(passphraseStatus)
         }
     }
 

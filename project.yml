@@ -29,6 +29,7 @@ targets:
       - path: ViewModels
       - path: Views
       - path: Services
+      - path: Theme
       - path: Utilities
     resources:
       - path: Resources
@@ -39,3 +40,14 @@ targets:
       base:
         INFOPLIST_FILE: Resources/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.nexusshell.app
+
+  nexus_shellTests:
+    type: unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: nexus_shell
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nexusshell.tests

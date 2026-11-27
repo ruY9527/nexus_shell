@@ -17,12 +17,21 @@ final class CommandHistoryService {
             duration: duration
         )
         modelContext.insert(history)
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            AppLogger.database.error("Failed to save command history: \(error.localizedDescription)")
+        }
     }
 
     func getRecentCommands(for serverId: UUID, limit: Int = 50) -> [CommandHistory] {
         let descriptor = CommandHistory.recentCommands(for: serverId, limit: limit)
-        return (try? modelContext.fetch(descriptor)) ?? []
+        do {
+            return try modelContext.fetch(descriptor)
+        } catch {
+            AppLogger.database.error("Failed to fetch recent commands: \(error.localizedDescription)")
+            return []
+        }
     }
 
     func getAllCommands(limit: Int = 200) -> [CommandHistory] {
@@ -30,7 +39,12 @@ final class CommandHistoryService {
             sortBy: [SortDescriptor(\.executedAt, order: .reverse)]
         )
         descriptor.fetchLimit = limit
-        return (try? modelContext.fetch(descriptor)) ?? []
+        do {
+            return try modelContext.fetch(descriptor)
+        } catch {
+            AppLogger.database.error("Failed to fetch all commands: \(error.localizedDescription)")
+            return []
+        }
     }
 
     func searchCommands(_ query: String) -> [CommandHistory] {
@@ -38,21 +52,43 @@ final class CommandHistoryService {
             predicate: #Predicate { $0.command.contains(query) },
             sortBy: [SortDescriptor(\.executedAt, order: .reverse)]
         )
-        return (try? modelContext.fetch(descriptor)) ?? []
+        do {
+            return try modelContext.fetch(descriptor)
+        } catch {
+            AppLogger.database.error("Failed to search commands: \(error.localizedDescription)")
+            return []
+        }
     }
 
     func clearHistory(for serverId: UUID? = nil) {
-        if let serverId {
-            let descriptor = FetchDescriptor<CommandHistory>(
-                predicate: #Predicate { $0.serverId == serverId }
-            )
-            if let items = try? modelContext.fetch(descriptor) {
+        do {
+            if let serverId {
+                let descriptor = FetchDescriptor<CommandHistory>(
+                    predicate: #Predicate { $0.serverId == serverId }
+                )
+                let items = try modelContext.fetch(descriptor)
                 items.forEach { modelContext.delete($0) }
+            } else {
+                try modelContext.delete(model: CommandHistory.self)
             }
-        } else {
-            try? modelContext.delete(model: CommandHistory.self)
+            try modelContext.save()
+        } catch {
+            AppLogger.database.error("Failed to clear command history: \(error.localizedDescription)")
         }
-        try? modelContext.save()
+    }
+
+    /// 删除指定服务器上匹配某条命令的所有历史记录（用于历史弹窗单条删除）。
+    func deleteCommand(_ command: String, serverId: UUID) {
+        do {
+            let descriptor = FetchDescriptor<CommandHistory>(
+                predicate: #Predicate { $0.serverId == serverId && $0.command == command }
+            )
+            let items = try modelContext.fetch(descriptor)
+            items.forEach { modelContext.delete($0) }
+            try modelContext.save()
+        } catch {
+            AppLogger.database.error("Failed to delete command history item: \(error.localizedDescription)")
+        }
     }
 
     func getUniqueCommands(for serverId: UUID, limit: Int = 20) -> [String] {
