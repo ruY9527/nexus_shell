@@ -16,9 +16,9 @@ final class TerminalSessionManagerTests: XCTestCase {
         let secondSession = manager.session(for: second)
 
         XCTAssertEqual(manager.currentSessionID, second.id)
-        XCTAssertTrue(manager.current === secondSession)
-        XCTAssertFalse(manager.current === firstSession)
-        XCTAssertEqual(manager.orderedSessionIDs, [first.id, second.id])
+        XCTAssertTrue(manager.currentSession === secondSession)
+        XCTAssertFalse(manager.currentSession === firstSession)
+        XCTAssertEqual(manager.orderedIDs, [first.id, second.id])
         XCTAssertEqual(manager.sessions.count, 2)
     }
 
@@ -32,9 +32,9 @@ final class TerminalSessionManagerTests: XCTestCase {
         let reopened = manager.session(for: first)
 
         XCTAssertTrue(reopened === firstSession)
-        XCTAssertTrue(manager.current === firstSession)
+        XCTAssertTrue(manager.currentSession === firstSession)
         XCTAssertEqual(manager.currentSessionID, first.id)
-        XCTAssertEqual(manager.orderedSessionIDs, [first.id, second.id])
+        XCTAssertEqual(manager.orderedIDs, [first.id, second.id])
         XCTAssertEqual(manager.sessions.count, 2)
     }
 }

@@ -16,6 +16,7 @@ final class TerminalSessionManager {
 
     /// 取（或创建）某服务器的会话；已存在则直接复用，绝不重建导致断连。
     @discardableResult
+    @MainActor
     func session(for server: Server) -> TerminalViewModel {
         currentSessionID = server.id
         if let existing = sessions[server.id] { return existing }
@@ -26,12 +27,14 @@ final class TerminalSessionManager {
     }
 
     /// 注入 ModelContext 到尚未配置的会话（SwiftUI @State 初始化拿不到 Environment）。
+    @MainActor
     func configureSessions(with modelContext: ModelContext) {
         for viewModel in sessions.values {
             viewModel.configure(modelContext: modelContext)
         }
     }
 
+    @MainActor
     func select(_ id: UUID) {
         guard sessions[id] != nil else { return }
         currentSessionID = id
@@ -43,6 +46,7 @@ final class TerminalSessionManager {
     }
 
     /// 关闭并移除一个会话（主动断开 SSH）。
+    @MainActor
     func closeSession(id: UUID) {
         sessions[id]?.disconnect()
         sessions.removeValue(forKey: id)
@@ -53,6 +57,7 @@ final class TerminalSessionManager {
     }
 
     /// 服务器被删除时调用：断开会话并移除，避免孤儿连接。
+    @MainActor
     func handleServerDeleted(id: UUID) {
         closeSession(id: id)
     }
