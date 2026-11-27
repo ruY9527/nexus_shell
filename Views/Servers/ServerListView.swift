@@ -4,7 +4,7 @@ import SwiftData
 struct ServerListView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel: ServerListViewModel?
-    @State private var showAddServer: Bool = false
+    @State private var sheetMode: ServerSheetMode?
     @State private var selectedServer: Server?
     @State private var showTerminal: Bool = false
     @State private var showDeleteConfirmation: Bool = false
@@ -24,21 +24,17 @@ struct ServerListView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        selectedServer = nil
-                        showAddServer = true
+                        sheetMode = .add
                     } label: {
                         Image(systemName: "plus")
                     }
                 }
             }
-            .sheet(isPresented: $showAddServer) {
+            .sheet(item: $sheetMode) { mode in
                 NavigationStack {
-                    ServerEditView(server: selectedServer) { server in
-                        if selectedServer != nil {
-                            viewModel?.updateServer(server)
-                        } else {
-                            viewModel?.addServer(server)
-                        }
+                    ServerEditView(server: mode.server, modelContext: modelContext) { _ in
+                        // applyChanges 已就地保存（新增也已 insert），这里只需刷新列表。
+                        viewModel?.loadServers()
                     }
                 }
             }
@@ -60,7 +56,15 @@ struct ServerListView: View {
                 if viewModel == nil {
                     viewModel = ServerListViewModel(modelContext: modelContext)
                     viewModel?.loadServers()
+                } else {
+                    // 从终端/编辑页返回时重新拉取，立即反映 lastConnected 与排序变化
+                    viewModel?.loadServers()
                 }
+            }
+            // SwiftData 任意保存（连接成功更新 lastConnected、编辑保存等）后自动刷新列表，
+            // 保证回到列表即看到最新连接时间与排序。
+            .onReceive(NotificationCenter.default.publisher(for: .nexusShellDataDidSave)) { _ in
+                viewModel?.loadServers()
             }
         }
     }
@@ -73,7 +77,7 @@ struct ServerListView: View {
             } description: {
                 Text("Add your first server to get started")
             } actions: {
-                Button("Add Server") { showAddServer = true }
+                Button("Add Server") { sheetMode = .add }
             }
         } else {
             List {
@@ -127,8 +131,7 @@ struct ServerListView: View {
                         showTerminal = true
                     },
                     onEdit: {
-                        selectedServer = server
-                        showAddServer = true
+                        sheetMode = .edit(server)
                     },
                     onDelete: {
                         serverToDelete = server
@@ -136,6 +139,26 @@ struct ServerListView: View {
                     }
                 )
             }
+        }
+    }
+}
+
+/// 区分新增 / 编辑，避免 `showAddServer + selectedServer` 双状态不同步导致编辑态复用残留。
+enum ServerSheetMode: Identifiable {
+    case add
+    case edit(Server)
+
+    var id: String {
+        switch self {
+        case .add: return "add"
+        case .edit(let server): return "edit-\(server.id.uuidString)"
+        }
+    }
+
+    var server: Server? {
+        switch self {
+        case .add: return nil
+        case .edit(let server): return server
         }
     }
 }

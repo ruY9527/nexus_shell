@@ -1,16 +1,21 @@
 import SwiftUI
+import SwiftData
 
 struct ServerEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ServerEditViewModel
     @State private var showPassword: Bool = false
     @State private var newTag: String = ""
+    @State private var showSaveError: Bool = false
 
     let onSave: (Server) -> Void
 
-    init(server: Server? = nil, onSave: @escaping (Server) -> Void) {
-        _viewModel = State(initialValue: ServerEditViewModel(server: server))
+    /// 由父视图显式传入 modelContext，确保 ViewModel 在 init 时就持有正确的托管上下文。
+    /// ViewModel 为 @MainActor，init 也须在 MainActor 上调用。
+    @MainActor
+    init(server: Server? = nil, modelContext: ModelContext, onSave: @escaping (Server) -> Void) {
         self.onSave = onSave
+        _viewModel = State(initialValue: ServerEditViewModel(server: server, modelContext: modelContext))
     }
 
     var body: some View {
@@ -62,6 +67,9 @@ struct ServerEditView: View {
                         TextEditor(text: $viewModel.privateKey)
                             .frame(minHeight: 100)
                             .font(.system(.caption, design: .monospaced))
+                            // 禁止智能引号 / 自动大写 / 自动纠正，避免破坏 PEM 内容
+                            .autocapitalization(.none)
+                            .disableAutocorrection(true)
                     }
                 }
             }
@@ -140,29 +148,52 @@ struct ServerEditView: View {
         }
         .navigationTitle(viewModel.isEditing ? "Edit Server" : "Add Server")
         .navigationBarTitleDisplayMode(.inline)
+        .alert("Error", isPresented: $showSaveError) {
+            Button("OK") { showSaveError = false }
+        } message: {
+            Text(viewModel.errorMessage ?? "")
+        }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
-                    let server = viewModel.buildServer()
-                    do {
-                        try viewModel.saveCredentials(for: server.id)
-                    } catch {
-                        viewModel.errorMessage = error.localizedDescription
-                    }
-                    onSave(server)
-                    dismiss()
+                    save()
                 }
                 .disabled(!viewModel.isValid)
             }
         }
     }
+
+    /// 就地更新托管对象 + 保存凭据；任一失败都留在编辑页并展示错误，绝不 dismiss。
+    private func save() {
+        do {
+            let server = try viewModel.applyChanges()
+            do {
+                try viewModel.saveCredentials(for: server.id)
+            } catch {
+                viewModel.errorMessage = error.localizedDescription
+                showSaveError = true
+                return
+            }
+            onSave(server)
+            dismiss()
+        } catch {
+            showSaveError = true
+        }
+    }
 }
 
 #Preview {
-    NavigationStack {
-        ServerEditView { _ in }
+    ServerEditPreview()
+}
+
+private struct ServerEditPreview: View {
+    @Environment(\.modelContext) private var modelContext
+    var body: some View {
+        NavigationStack {
+            ServerEditView(modelContext: modelContext) { _ in }
+        }
     }
 }

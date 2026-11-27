@@ -29,21 +29,28 @@ extension Color {
     }
 
     var hexString: String {
-        guard let components = UIColor(self).cgColor.components else { return "#000000" }
-        let r: Int
-        let g: Int
-        let b: Int
-        if components.count >= 3 {
-            r = Int(components[0] * 255)
-            g = Int(components[1] * 255)
-            b = Int(components[2] * 255)
-        } else {
-            let gray = Int(components[0] * 255)
-            r = gray
-            g = gray
-            b = gray
+        let uiColor = UIColor(self)
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+
+        // getRed 会把广色域（Display P3）颜色转换到 sRGB 校准空间并返回 0...1，
+        // 直接读 cgColor.components 在广色域下会得到 >1 或负数，乘以 255 后越界。
+        // 再手动 clamp，避免浮点误差导致 Int 截断成负数或超过 255。
+        if uiColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha) {
+            let r = Int(max(0, min(1, red)) * 255)
+            let g = Int(max(0, min(1, green)) * 255)
+            let b = Int(max(0, min(1, blue)) * 255)
+            return String(format: "#%02X%02X%02X", r, g, b)
         }
-        return String(format: "#%02X%02X%02X", r, g, b)
+
+        // 灰度色（systemGray 等）走 getWhite 分支
+        var white: CGFloat = 0
+        var whiteAlpha: CGFloat = 0
+        guard uiColor.getWhite(&white, alpha: &whiteAlpha) else { return "#000000" }
+        let gray = Int(max(0, min(1, white)) * 255)
+        return String(format: "#%02X%02X%02X", gray, gray, gray)
     }
 }
 
@@ -87,18 +94,27 @@ extension View {
 }
 
 enum HapticManager {
+    /// 与 AppDefaults.register() 的 haptic_feedback=true 保持一致。
+    /// 用 object(forKey:) 而非 bool(forKey:) 是为了即使 register 尚未执行也能拿到正确默认值。
+    private static var isEnabled: Bool {
+        guard let value = UserDefaults.standard.object(forKey: "haptic_feedback") as? Bool else {
+            return true
+        }
+        return value
+    }
+
     static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
-        guard UserDefaults.standard.bool(forKey: "haptic_feedback") else { return }
+        guard isEnabled else { return }
         UIImpactFeedbackGenerator(style: style).impactOccurred()
     }
 
     static func notification(_ type: UINotificationFeedbackGenerator.FeedbackType) {
-        guard UserDefaults.standard.bool(forKey: "haptic_feedback") else { return }
+        guard isEnabled else { return }
         UINotificationFeedbackGenerator().notificationOccurred(type)
     }
 
     static func selection() {
-        guard UserDefaults.standard.bool(forKey: "haptic_feedback") else { return }
+        guard isEnabled else { return }
         UISelectionFeedbackGenerator().selectionChanged()
     }
 }
@@ -118,6 +134,15 @@ extension String {
         }
         return self
     }
+}
+
+// MARK: - Notification Names
+
+extension Notification.Name {
+    /// 删除服务器时广播，object 为被删除服务器的 UUID；终端据此断开对应活跃会话。
+    static let nexusShellDidDeleteServer = Notification.Name("nexusShellDidDeleteServer")
+    /// SwiftData 持久化成功后广播，列表页据此重新拉取以刷新排序与 lastConnected。
+    static let nexusShellDataDidSave = Notification.Name("nexusShellDataDidSave")
 }
 
 // MARK: - Array Extensions

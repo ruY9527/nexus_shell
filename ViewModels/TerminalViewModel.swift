@@ -95,7 +95,13 @@ final class TerminalViewModel {
             HapticManager.notification(.success)
 
             server.lastConnected = Date()
-            try? modelContext?.save()
+            do {
+                try modelContext?.save()
+                // 通知列表页刷新排序与「最近连接」时间
+                NotificationCenter.default.post(name: .nexusShellDataDidSave, object: server.id)
+            } catch {
+                AppLogger.database.error("Failed to persist lastConnected: \(error.localizedDescription)")
+            }
 
             buffer.appendOutput(String(localized: "Connected to \(server.displayAddress)\n", comment: "Terminal connection message"))
             buffer.appendOutput(String(localized: "Last login: \(Date().shortFormatted)\n\n", comment: "Terminal last login message"))

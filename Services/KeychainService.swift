@@ -116,20 +116,53 @@ final class KeychainService: Sendable {
         return result as? Data
     }
 
+    /// 仅删除密码项，用于切换认证方式时清理旧密码
+    func deletePassword(for serverId: UUID) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: serverId.uuidString
+        ]
+        let status = SecItemDelete(query as CFDictionary)
+        // errSecItemNotFound 表示本来就没有，视为成功
+        if status != errSecSuccess && status != errSecItemNotFound {
+            throw KeychainError.unexpectedStatus(status)
+        }
+    }
+
+    /// 仅删除私钥项，用于切换认证方式时清理旧私钥
+    func deletePrivateKey(for serverId: UUID) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: "\(serverId.uuidString)_privatekey"
+        ]
+        let status = SecItemDelete(query as CFDictionary)
+        if status != errSecSuccess && status != errSecItemNotFound {
+            throw KeychainError.unexpectedStatus(status)
+        }
+    }
+
     func deleteCredentials(for serverId: UUID) throws {
         let passwordQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: serverId.uuidString
         ]
-        SecItemDelete(passwordQuery as CFDictionary)
+        let passwordStatus = SecItemDelete(passwordQuery as CFDictionary)
+        if passwordStatus != errSecSuccess && passwordStatus != errSecItemNotFound {
+            throw KeychainError.unexpectedStatus(passwordStatus)
+        }
 
         let keyQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: "\(serverId.uuidString)_privatekey"
         ]
-        SecItemDelete(keyQuery as CFDictionary)
+        let keyStatus = SecItemDelete(keyQuery as CFDictionary)
+        if keyStatus != errSecSuccess && keyStatus != errSecItemNotFound {
+            throw KeychainError.unexpectedStatus(keyStatus)
+        }
     }
 
     private func updatePassword(_ password: String, for serverId: UUID) throws {

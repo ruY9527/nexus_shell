@@ -7,6 +7,14 @@ struct SettingsView: View {
     @State private var showClearHistory: Bool = false
     @State private var showResetDefaults: Bool = false
 
+    /// 从 Bundle 动态读取版本信息，不再硬编码 1.0.0 / 1
+    private var versionString: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+    private var buildString: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "—"
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -16,7 +24,8 @@ struct SettingsView: View {
                             if viewModel.biometricType != .none {
                                 Toggle(isOn: Binding(
                                     get: { viewModel.biometricEnabled },
-                                    set: { _ in Task { await viewModel.toggleBiometric() } }
+                                    // 传入开关目标值，两向都由 ViewModel 验证身份后再提交
+                                    set: { newValue in Task { await viewModel.setBiometricEnabled(newValue) } }
                                 )) {
                                     Label(String(localized: "Lock with \(viewModel.biometricType.displayName)", comment: "Toggle label"), systemImage: "lock.fill")
                                 }
@@ -44,7 +53,10 @@ struct SettingsView: View {
                                 Spacer()
                                 TextField("22", text: Binding(
                                     get: { viewModel.defaultPort },
-                                    set: { viewModel.defaultPort = $0; viewModel.saveSettings() }
+                                    set: { newValue in
+                                        viewModel.defaultPort = newValue
+                                        viewModel.saveSettings()
+                                    }
                                 ))
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
@@ -93,10 +105,11 @@ struct SettingsView: View {
                                 get: { viewModel.terminalFontName },
                                 set: { viewModel.terminalFontName = $0; viewModel.saveSettings() }
                             )) {
+                                // 去掉 iOS 不存在的 Monaco，改用系统实际可用的等宽字体
                                 Text("Menlo").tag("Menlo")
                                 Text("SF Mono").tag("SF Mono")
+                                Text("Courier New").tag("Courier New")
                                 Text("Courier").tag("Courier")
-                                Text("Monaco").tag("Monaco")
                             }
 
                             Toggle(isOn: Binding(
@@ -141,7 +154,9 @@ struct SettingsView: View {
                                 }
                             }
                             .onDelete { offsets in
-                                offsets.forEach { viewModel.deleteQuickCommand(viewModel.quickCommands[$0]) }
+                                // 先快照再删，避免实时移除导致后续索引越界
+                                let itemsToDelete = offsets.map { viewModel.quickCommands[$0] }
+                                itemsToDelete.forEach { viewModel.deleteQuickCommand($0) }
                             }
 
                             NavigationLink("Add Quick Command") {
@@ -169,19 +184,21 @@ struct SettingsView: View {
                             HStack {
                                 Text("Version")
                                 Spacer()
-                                Text("1.0.0")
+                                Text(versionString)
                                     .foregroundStyle(.secondary)
                             }
 
                             HStack {
                                 Text("Build")
                                 Spacer()
-                                Text("1")
+                                Text(buildString)
                                     .foregroundStyle(.secondary)
                             }
 
-                            Link(destination: URL(string: "https://github.com/nexusshell")!) {
-                                Label("GitHub", systemImage: "link")
+                            if let githubURL = URL(string: "https://github.com/nexusshell") {
+                                Link(destination: githubURL) {
+                                    Label("GitHub", systemImage: "link")
+                                }
                             }
                         }
                     }
@@ -190,6 +207,15 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            // 持久化 / 生物识别验证失败的统一 UI 反馈
+            .alert("Error", isPresented: Binding(
+                get: { viewModel?.errorMessage != nil },
+                set: { if !$0 { viewModel?.errorMessage = nil } }
+            )) {
+                Button("OK") { viewModel?.errorMessage = nil }
+            } message: {
+                Text(viewModel?.errorMessage ?? "")
+            }
             .alert("Clear History?", isPresented: $showClearHistory) {
                 Button("Cancel", role: .cancel) { }
                 Button("Clear", role: .destructive) {
@@ -201,7 +227,10 @@ struct SettingsView: View {
             .alert("Reset Settings?", isPresented: $showResetDefaults) {
                 Button("Cancel", role: .cancel) { }
                 Button("Reset", role: .destructive) {
-                    viewModel?.resetToDefaults()
+                    // 重置会关闭安全锁，先做身份核验；失败则保持设置不变
+                    Task {
+                        _ = (await viewModel?.resetToDefaultsWithAuthentication()) ?? false
+                    }
                 }
             } message: {
                 Text("This will reset all settings to their default values.")

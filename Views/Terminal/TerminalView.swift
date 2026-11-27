@@ -125,6 +125,12 @@ struct TerminalView: View {
         .onDisappear {
             viewModel.disconnect()
         }
+        // 服务器被删除时立即断开对应会话并退出终端页，避免孤儿连接残留
+        .onReceive(NotificationCenter.default.publisher(for: .nexusShellDidDeleteServer)) { output in
+            guard let deletedId = output.object as? UUID, deletedId == server.id else { return }
+            viewModel.disconnect()
+            dismiss()
+        }
     }
 }
 

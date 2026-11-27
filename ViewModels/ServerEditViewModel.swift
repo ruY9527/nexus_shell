@@ -1,5 +1,7 @@
 import Foundation
+import SwiftData
 
+@MainActor
 @Observable
 final class ServerEditViewModel {
     var name: String = ""
@@ -24,13 +26,18 @@ final class ServerEditViewModel {
         case failure(String)
     }
 
-    private var serverId: UUID?
-    private var createdAt: Date?
+    /// 编辑时直接持有原托管对象，保存时就地更新，绝不重建游离对象。
+    private let existingServer: Server?
+    private let modelContext: ModelContext
+    /// 打开编辑时的认证方式，用于判断切换认证方式时是否要清理旧凭据
+    private var originalAuthMethod: Server.AuthMethod?
 
-    init(server: Server? = nil) {
+    init(server: Server? = nil, modelContext: ModelContext) {
+        self.modelContext = modelContext
+        self.existingServer = server
+
         if let server {
             isEditing = true
-            serverId = server.id
             name = server.name
             host = server.host
             port = String(server.port)
@@ -40,7 +47,28 @@ final class ServerEditViewModel {
             tags = server.tags
             notes = server.notes
             color = server.color
-            createdAt = server.createdAt
+            originalAuthMethod = server.authMethod
+
+            // 编辑时从 Keychain 预填已存凭据；留空即表示"不修改"，保存时不会被清空
+            switch server.authMethod {
+            case .password:
+                do {
+                    password = try KeychainService.shared.getPassword(for: server.id) ?? ""
+                } catch {
+                    AppLogger.keychain.error("Failed to read password for \(server.id.uuidString): \(error.localizedDescription)")
+                }
+            case .privateKey:
+                do {
+                    if let data = try KeychainService.shared.getPrivateKey(for: server.id) {
+                        privateKey = String(data: data, encoding: .utf8) ?? ""
+                    }
+                } catch {
+                    AppLogger.keychain.error("Failed to read private key for \(server.id.uuidString): \(error.localizedDescription)")
+                }
+            }
+        } else {
+            // 新建服务器使用设置里的默认端口
+            port = UserDefaults.standard.string(forKey: "default_port") ?? "22"
         }
     }
 
@@ -48,16 +76,90 @@ final class ServerEditViewModel {
         !name.trimmingCharacters(in: .whitespaces).isEmpty &&
         !host.trimmingCharacters(in: .whitespaces).isEmpty &&
         !username.trimmingCharacters(in: .whitespaces).isEmpty &&
-        (Int(port) ?? 0) > 0 && (Int(port) ?? 0) <= 65535
+        portNumber > 0 && portNumber <= 65535
     }
 
     var portNumber: Int {
         Int(port) ?? 22
     }
 
-    func buildServer() -> Server {
+    /// 就地更新托管实体（编辑）或新建插入（新增），保留 id / createdAt / lastConnected。
+    @discardableResult
+    func applyChanges() throws -> Server {
+        let target: Server
+        if let existingServer {
+            target = existingServer
+        } else {
+            target = Server()
+            modelContext.insert(target)
+        }
+
+        target.name = name.trimmingCharacters(in: .whitespaces)
+        target.host = host.trimmingCharacters(in: .whitespaces)
+        target.port = portNumber
+        target.username = username.trimmingCharacters(in: .whitespaces)
+        target.authMethod = authMethod
+        target.groupId = selectedGroupId
+        target.tags = tags
+        target.notes = notes
+        target.color = color
+        // 刻意不触碰 target.id / target.createdAt / target.lastConnected
+
+        do {
+            try modelContext.save()
+        } catch {
+            AppLogger.database.error("Failed to save server: \(error.localizedDescription)")
+            errorMessage = error.localizedDescription
+            throw error
+        }
+        return target
+    }
+
+    /// 凭据留空表示"不修改"，绝不覆盖已有值；切换认证方式时清理另一种凭据。
+    func saveCredentials(for serverId: UUID) throws {
+        let keychain = KeychainService.shared
+
+        if let original = originalAuthMethod, original != authMethod {
+            switch original {
+            case .password:
+                do { try keychain.deletePassword(for: serverId) }
+                catch {
+                    AppLogger.keychain.error("Failed to clear old password: \(error.localizedDescription)")
+                    throw error
+                }
+            case .privateKey:
+                do { try keychain.deletePrivateKey(for: serverId) }
+                catch {
+                    AppLogger.keychain.error("Failed to clear old private key: \(error.localizedDescription)")
+                    throw error
+                }
+            }
+        }
+
+        switch authMethod {
+        case .password:
+            if !password.isEmpty {
+                do { try keychain.savePassword(password, for: serverId) }
+                catch {
+                    AppLogger.keychain.error("Failed to save password: \(error.localizedDescription)")
+                    throw error
+                }
+            }
+        case .privateKey:
+            if !privateKey.isEmpty {
+                do { try keychain.savePrivateKey(Data(privateKey.utf8), for: serverId) }
+                catch {
+                    AppLogger.keychain.error("Failed to save private key: \(error.localizedDescription)")
+                    throw error
+                }
+            }
+        }
+    }
+
+    /// 供测试连接使用的游离对象（不插入 context），仅携带连接所需字段。
+    private func makeDetachedServer() -> Server {
         Server(
-            id: serverId ?? UUID(),
+            id: existingServer?.id ?? UUID(),
             name: name.trimmingCharacters(in: .whitespaces),
             host: host.trimmingCharacters(in: .whitespaces),
             port: portNumber,
@@ -65,43 +167,64 @@ final class ServerEditViewModel {
             authMethod: authMethod,
             groupId: selectedGroupId,
             tags: tags,
-            createdAt: createdAt ?? Date(),
+            lastConnected: existingServer?.lastConnected,
+            createdAt: existingServer?.createdAt ?? Date(),
             notes: notes,
             color: color
         )
-    }
-
-    func saveCredentials(for serverId: UUID) throws {
-        let keychain = KeychainService.shared
-
-        if authMethod == .password {
-            try keychain.savePassword(password, for: serverId)
-        } else if !privateKey.isEmpty {
-            try keychain.savePrivateKey(Data(privateKey.utf8), for: serverId)
-        }
     }
 
     func testConnection() async {
         isTesting = true
         testResult = nil
 
-        let server = buildServer()
+        let server = makeDetachedServer()
         let sshService = SSHService()
 
         do {
-            if authMethod == .password {
-                try await sshService.connect(to: server, password: password)
-            } else {
+            switch authMethod {
+            case .password:
+                let resolvedPassword: String
+                if !password.isEmpty {
+                    resolvedPassword = password
+                } else if let existingServer {
+                    // 留空时回退读取 Keychain 中已存密码
+                    resolvedPassword = (try KeychainService.shared.getPassword(for: existingServer.id)) ?? ""
+                } else {
+                    resolvedPassword = ""
+                }
+                try await sshService.connect(to: server, password: resolvedPassword)
+
+            case .privateKey:
+                let keyContent: String
+                if !privateKey.isEmpty {
+                    keyContent = privateKey
+                } else if let existingServer, let data = try KeychainService.shared.getPrivateKey(for: existingServer.id) {
+                    keyContent = String(data: data, encoding: .utf8) ?? ""
+                } else {
+                    keyContent = ""
+                }
+
                 let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(server.id.uuidString)_test_key")
-                try privateKey.write(to: tempURL, atomically: true, encoding: .utf8)
-                try await sshService.connect(to: server, privateKeyPath: tempURL.path)
-                try? FileManager.default.removeItem(at: tempURL)
+                do {
+                    try keyContent.write(to: tempURL, atomically: true, encoding: .utf8)
+                    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tempURL.path)
+                    defer {
+                        do {
+                            try FileManager.default.removeItem(at: tempURL)
+                        } catch {
+                            AppLogger.ssh.error("Failed to remove temp private key: \(error.localizedDescription)")
+                        }
+                    }
+                    try await sshService.connect(to: server, privateKeyPath: tempURL.path)
+                }
             }
 
             let output = try await sshService.execute("echo 'Connection successful'")
             sshService.disconnect()
             testResult = .success(String(localized: "Connected! Response: \(output.trimmingCharacters(in: .whitespacesAndNewlines))", comment: "Test connection success"))
         } catch {
+            AppLogger.ssh.error("Test connection failed: \(error.localizedDescription)")
             testResult = .failure(error.localizedDescription)
         }
 

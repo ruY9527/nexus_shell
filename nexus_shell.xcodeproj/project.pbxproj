@@ -23,6 +23,7 @@
 		5FF64798F1272F68346564EB /* ServerGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EEC1BC76981EBFCD9EF8F6 /* ServerGroup.swift */; };
 		6157D09056EECD28926D0824 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37759FA35EB46019D59FB369 /* KeychainService.swift */; };
 		73A6549A5BF03B81398668C1 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBD4BEFD77F1EEB907F5723 /* Extensions.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* AppLogger.swift */; };
 		76832ADADFB0408249FD7653 /* ServerEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA07DCA6FC3A1B6D6090010 /* ServerEditView.swift */; };
 		905890E2E642282178EF48E9 /* NexusShellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BE672260524AAA6E5C7075 /* NexusShellApp.swift */; };
 		966F964B6D1D4C57AC57A585 /* TerminalViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C646576F960ACE0292CB7CB1 /* TerminalViewModel.swift */; };
@@ -46,6 +47,7 @@
 		559BDB4F88D57414FE4EBD6F /* ServerEditViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerEditViewModel.swift; sourceTree = "<group>"; };
 		60BE672260524AAA6E5C7075 /* NexusShellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NexusShellApp.swift; sourceTree = "<group>"; };
 		7FBD4BEFD77F1EEB907F5723 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5D /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
 		8170B22A008CA1FA208129F1 /* CommandHistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandHistoryService.swift; sourceTree = "<group>"; };
 		A5EEC1BC76981EBFCD9EF8F6 /* ServerGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerGroup.swift; sourceTree = "<group>"; };
 		ADE49C45DACE5E830D786291 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
@@ -195,6 +197,7 @@
 			isa = PBXGroup;
 			children = (
 				53659BAF42180CAD764F9FBD /* ANSIParser.swift */,
+				A1B2C3D4E5F60718293A4B5D /* AppLogger.swift */,
 				7FBD4BEFD77F1EEB907F5723 /* Extensions.swift */,
 			);
 			path = Utilities;
@@ -261,6 +264,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				20D59D125C6E478ADAD132A9 /* ANSIParser.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* AppLogger.swift in Sources */,
 				040370BB9175E698FED545C1 /* BiometricService.swift in Sources */,
 				A997F4174DD816FEA585F38A /* CommandHistory.swift in Sources */,
 				0A7ADB1CD20F8566AC92A83D /* CommandHistoryService.swift in Sources */,
