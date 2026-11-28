@@ -413,6 +413,11 @@ struct SettingsView: View {
     private var dataSection: some View {
         Section("Data") {
             NavigationLink {
+                KeyVaultView()
+            } label: {
+                Label("SSH Key Vault", systemImage: "key.fill")
+            }
+            NavigationLink {
                 BackupView { viewModel?.loadSettings() }
             } label: {
                 Label("Backup & Restore", systemImage: "shippingbox.and.arrow.backward")

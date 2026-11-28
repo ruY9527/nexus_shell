@@ -6,6 +6,7 @@ struct ServerEditView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Query(sort: \ServerGroup.sortOrder) private var groups: [ServerGroup]
+    @Query(sort: \SSHKey.name) private var sshKeys: [SSHKey]
     @State private var viewModel: ServerEditViewModel
     @State private var showPassword: Bool = false
     @State private var newTag: String = ""
@@ -15,6 +16,9 @@ struct ServerEditView: View {
     let onSave: (Server) -> Void
 
     private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
+    private var canSave: Bool {
+        viewModel.isValid && (viewModel.authMethod == .password || viewModel.selectedSSHKeyID != nil || !viewModel.privateKey.isEmpty || viewModel.hasLegacyPrivateKey)
+    }
     private let presetColors = ["#007AFF", "#34C759", "#FF3B30", "#FF9500", "#AF52DE", "#5AC8FA", "#FF2D55", "#8E8E93"]
 
     /// 由父视图显式传入 modelContext，确保 ViewModel 在 init 时就持有正确的托管上下文。
@@ -82,52 +86,65 @@ struct ServerEditView: View {
                             .foregroundStyle(palette.muted)
                     }
                 } else {
-                    VStack(alignment: .leading, spacing: 8) {
-                        TextEditor(text: $viewModel.privateKey)
-                            .frame(minHeight: 110)
-                            .font(NexusTheme.mono(11))
-                            .autocapitalization(.none)
-                            .disableAutocorrection(true)
-                            .scrollContentBackground(.hidden)
-                            .padding(8)
-                            .background(palette.surfaceCanvas)
-                            .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.button))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: NexusTheme.Radius.button)
-                                    .strokeBorder(palette.borderSubtle, lineWidth: 0.5)
-                            }
-
-                        Button {
-                            showKeyImporter = true
-                        } label: {
-                            Label("Import Private Key", systemImage: "folder.badge.plus")
-                                .font(.subheadline)
+                    Picker("Key Source", selection: $viewModel.selectedSSHKeyID) {
+                        Text("Server-specific Key").tag(nil as UUID?)
+                        ForEach(sshKeys) { key in
+                            Text(key.name).tag(key.id as UUID?)
                         }
-                        .fileImporter(isPresented: $showKeyImporter, allowedContentTypes: [.plainText, .data]) { result in
-                            switch result {
-                            case .success(let url):
-                                guard url.startAccessingSecurityScopedResource() else { return }
-                                defer { url.stopAccessingSecurityScopedResource() }
-                                do {
-                                    viewModel.privateKey = try String(contentsOf: url, encoding: .utf8)
-                                } catch {
-                                    AppLogger.ui.error("Failed to import private key: \(error.localizedDescription)")
-                                    viewModel.errorMessage = error.localizedDescription
-                                    showSaveError = true
+                    }
+
+                    if viewModel.selectedSSHKeyID != nil {
+                        Label("This server uses a key from SSH Key Vault. Its contents stay hidden.", systemImage: "key.fill")
+                            .font(.caption)
+                            .foregroundStyle(palette.secondaryText)
+                    } else {
+                        VStack(alignment: .leading, spacing: 8) {
+                            TextEditor(text: $viewModel.privateKey)
+                                .frame(minHeight: 110)
+                                .font(NexusTheme.mono(11))
+                                .autocapitalization(.none)
+                                .disableAutocorrection(true)
+                                .scrollContentBackground(.hidden)
+                                .padding(8)
+                                .background(palette.surfaceCanvas)
+                                .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.button))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: NexusTheme.Radius.button)
+                                        .strokeBorder(palette.borderSubtle, lineWidth: 0.5)
                                 }
-                            case .failure(let error):
-                                AppLogger.ui.error("Private key import failed: \(error.localizedDescription)")
-                            }
-                        }
 
-                        SecureField("Passphrase (optional)", text: $viewModel.passphrase)
-                            .textContentType(.password)
-                            .autocapitalization(.none)
-                            .disableAutocorrection(true)
-                        if viewModel.isEditing {
-                            Text("Leave empty to keep the stored passphrase")
-                                .font(.caption2)
-                                .foregroundStyle(palette.muted)
+                            Button {
+                                showKeyImporter = true
+                            } label: {
+                                Label("Import Private Key", systemImage: "folder.badge.plus")
+                                    .font(.subheadline)
+                            }
+                            .fileImporter(isPresented: $showKeyImporter, allowedContentTypes: [.plainText, .data]) { result in
+                                switch result {
+                                case .success(let url):
+                                    guard url.startAccessingSecurityScopedResource() else { return }
+                                    defer { url.stopAccessingSecurityScopedResource() }
+                                    do {
+                                        viewModel.privateKey = try String(contentsOf: url, encoding: .utf8)
+                                    } catch {
+                                        AppLogger.ui.error("Failed to import private key: \(error.localizedDescription)")
+                                        viewModel.errorMessage = error.localizedDescription
+                                        showSaveError = true
+                                    }
+                                case .failure(let error):
+                                    AppLogger.ui.error("Private key import failed: \(error.localizedDescription)")
+                                }
+                            }
+
+                            SecureField("Passphrase (optional)", text: $viewModel.passphrase)
+                                .textContentType(.password)
+                                .autocapitalization(.none)
+                                .disableAutocorrection(true)
+                            if viewModel.isEditing {
+                                Text("Leave empty to keep the stored passphrase")
+                                    .font(.caption2)
+                                    .foregroundStyle(palette.muted)
+                            }
                         }
                     }
                 }
@@ -199,7 +216,7 @@ struct ServerEditView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .disabled(!viewModel.isValid || viewModel.isTesting)
+                    .disabled(!canSave || viewModel.isTesting)
                 }
 
                 if let result = viewModel.testResult {
@@ -217,7 +234,7 @@ struct ServerEditView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }.disabled(!viewModel.isValid)
+                Button("Save") { save() }.disabled(!canSave)
             }
         }
     }

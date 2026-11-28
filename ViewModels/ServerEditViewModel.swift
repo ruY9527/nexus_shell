@@ -22,6 +22,7 @@ final class ServerEditViewModel {
     var isTesting: Bool = false
     var testResult: TestResult?
     var errorMessage: String?
+    var selectedSSHKeyID: UUID?
 
     enum TestResult {
         case success(String)
@@ -45,6 +46,7 @@ final class ServerEditViewModel {
             port = String(server.port)
             username = server.username
             authMethod = server.authMethod
+            selectedSSHKeyID = server.sshKeyId
             selectedGroupId = server.groupId
             tags = server.tags
             notes = server.notes
@@ -60,13 +62,16 @@ final class ServerEditViewModel {
                     AppLogger.keychain.error("Failed to read password for \(server.id.uuidString): \(error.localizedDescription)")
                 }
             case .privateKey:
-                do {
-                    if let data = try KeychainService.shared.getPrivateKey(for: server.id) {
-                        privateKey = String(data: data, encoding: .utf8) ?? ""
+                // Vault 私钥永不回显到服务器编辑框；旧版 server.id 私钥保持原编辑体验。
+                if server.sshKeyId == nil {
+                    do {
+                        if let data = try KeychainService.shared.getPrivateKey(for: server.id) {
+                            privateKey = String(data: data, encoding: .utf8) ?? ""
+                        }
+                        passphrase = try KeychainService.shared.getPassphrase(for: server.id) ?? ""
+                    } catch {
+                        AppLogger.keychain.error("Failed to read private key/passphrase for \(server.id.uuidString): \(error.localizedDescription)")
                     }
-                    passphrase = try KeychainService.shared.getPassphrase(for: server.id) ?? ""
-                } catch {
-                    AppLogger.keychain.error("Failed to read private key/passphrase for \(server.id.uuidString): \(error.localizedDescription)")
                 }
             }
         } else {
@@ -86,6 +91,16 @@ final class ServerEditViewModel {
         Int(port) ?? 22
     }
 
+    var hasLegacyPrivateKey: Bool {
+        guard let existingServer else { return false }
+        do {
+            return try KeychainService.shared.getPrivateKey(for: existingServer.id) != nil
+        } catch {
+            AppLogger.keychain.error("Failed to inspect legacy private key: \(error.localizedDescription)")
+            return false
+        }
+    }
+
     /// 就地更新托管实体（编辑）或新建插入（新增），保留 id / createdAt / lastConnected。
     @discardableResult
     func applyChanges() throws -> Server {
@@ -102,6 +117,7 @@ final class ServerEditViewModel {
         target.port = portNumber
         target.username = username.trimmingCharacters(in: .whitespaces)
         target.authMethod = authMethod
+        target.sshKeyId = authMethod == .privateKey ? selectedSSHKeyID : nil
         target.groupId = selectedGroupId
         target.tags = tags
         target.notes = notes
@@ -151,6 +167,8 @@ final class ServerEditViewModel {
                 }
             }
         case .privateKey:
+            // 绑定 Vault 时只保存引用，密钥材料继续由 Key Vault 的 Keychain 项管理。
+            guard selectedSSHKeyID == nil else { return }
             if !privateKey.isEmpty {
                 do { try keychain.savePrivateKey(Data(privateKey.utf8), for: serverId) }
                 catch {
@@ -178,6 +196,7 @@ final class ServerEditViewModel {
             port: portNumber,
             username: username.trimmingCharacters(in: .whitespaces),
             authMethod: authMethod,
+            sshKeyId: selectedSSHKeyID,
             groupId: selectedGroupId,
             tags: tags,
             lastConnected: existingServer?.lastConnected,
@@ -214,7 +233,10 @@ final class ServerEditViewModel {
             case .privateKey:
                 let keyContent: String
                 let resolvedPassphrase: String?
-                if let existingServer {
+                if let selectedSSHKeyID {
+                    keyContent = String(data: (try KeychainService.shared.getPrivateKey(for: selectedSSHKeyID)) ?? Data(), encoding: .utf8) ?? ""
+                    resolvedPassphrase = try KeychainService.shared.getPassphrase(for: selectedSSHKeyID)
+                } else if let existingServer {
                     keyContent = !privateKey.isEmpty
                         ? privateKey
                         : (String(data: (try KeychainService.shared.getPrivateKey(for: existingServer.id)) ?? Data(), encoding: .utf8) ?? "")

@@ -58,6 +58,10 @@
 		B3010000000000000000007 /* BatchCommandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000007 /* BatchCommandView.swift */; };
 		B3010000000000000000008 /* BackupServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000008 /* BackupServiceTests.swift */; };
 		B3010000000000000000009 /* BatchCommandServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000009 /* BatchCommandServiceTests.swift */; };
+		D40100000000000000000001 /* SSHKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40200000000000000000001 /* SSHKey.swift */; };
+		D40100000000000000000002 /* KeyVaultViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40200000000000000000002 /* KeyVaultViewModel.swift */; };
+		D40100000000000000000003 /* KeyVaultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40200000000000000000003 /* KeyVaultView.swift */; };
+		D40100000000000000000004 /* SSHKeyVaultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40200000000000000000004 /* SSHKeyVaultTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -114,6 +118,10 @@
 		B3020000000000000000007 /* BatchCommandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandView.swift; sourceTree = "<group>"; };
 		B3020000000000000000008 /* BackupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupServiceTests.swift; sourceTree = "<group>"; };
 		B3020000000000000000009 /* BatchCommandServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandServiceTests.swift; sourceTree = "<group>"; };
+		D40200000000000000000001 /* SSHKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKey.swift; sourceTree = "<group>"; };
+		D40200000000000000000002 /* KeyVaultViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyVaultViewModel.swift; sourceTree = "<group>"; };
+		D40200000000000000000003 /* KeyVaultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyVaultView.swift; sourceTree = "<group>"; };
+		D40200000000000000000004 /* SSHKeyVaultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyVaultTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -145,6 +153,7 @@
 				EE90FEE0A81621EBDCF77C46 /* CommandHistory.swift */,
 				41A492B9FECA7C8B0F7A5C37 /* QuickCommand.swift */,
 				D3BD482D026C826B03E9E0A2 /* Server.swift */,
+				D40200000000000000000001 /* SSHKey.swift */,
 				A5EEC1BC76981EBFCD9EF8F6 /* ServerGroup.swift */,
 				B2C3D4E5F60718293A4B5C7E /* KnownHost.swift */,
 				4C413FC7E2F562BBD7930CDE /* TerminalBuffer.swift */,
@@ -218,6 +227,7 @@
 				A1020000000000000000007 /* TerminalSessionManagerTests.swift */,
 				C2020000000000000000004 /* RemoteFileItemTests.swift */,
 				A1020000000000000000008 /* CommandCompletionServiceTests.swift */,
+				D40200000000000000000004 /* SSHKeyVaultTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -251,6 +261,7 @@
 			children = (
 				B3020000000000000000006 /* BatchCommandViewModel.swift */,
 				B3020000000000000000002 /* BackupViewModel.swift */,
+				D40200000000000000000002 /* KeyVaultViewModel.swift */,
 				559BDB4F88D57414FE4EBD6F /* ServerEditViewModel.swift */,
 				10BD9DF326C63E2B98689078 /* ServerListViewModel.swift */,
 				ADE49C45DACE5E830D786291 /* SettingsViewModel.swift */,
@@ -264,6 +275,7 @@
 			isa = PBXGroup;
 			children = (
 				B3020000000000000000003 /* BackupView.swift */,
+				D40200000000000000000003 /* KeyVaultView.swift */,
 				F76CA4FA5E5C33A3E9310F01 /* SettingsView.swift */,
 			);
 			path = Settings;
@@ -401,6 +413,9 @@
 				B3010000000000000000005 /* BatchCommandService.swift in Sources */,
 				B3010000000000000000006 /* BatchCommandViewModel.swift in Sources */,
 				B3010000000000000000007 /* BatchCommandView.swift in Sources */,
+				D40100000000000000000001 /* SSHKey.swift in Sources */,
+				D40100000000000000000002 /* KeyVaultViewModel.swift in Sources */,
+				D40100000000000000000003 /* KeyVaultView.swift in Sources */,
 				20D59D125C6E478ADAD132A9 /* ANSIParser.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* AppLogger.swift in Sources */,
 				B2C3D4E5F60718293A4B5C6D /* KnownHost.swift in Sources */,
@@ -442,6 +457,7 @@
 			files = (
 				B3010000000000000000008 /* BackupServiceTests.swift in Sources */,
 				B3010000000000000000009 /* BatchCommandServiceTests.swift in Sources */,
+				D40100000000000000000004 /* SSHKeyVaultTests.swift in Sources */,
 				A1010000000000000000001 /* ANSIParserTests.swift in Sources */,
 				A1010000000000000000002 /* ANSIStyleTests.swift in Sources */,
 				A1010000000000000000003 /* TerminalBufferTests.swift in Sources */,

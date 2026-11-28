@@ -4247,6 +4247,414 @@
           }
         }
       }
+    },
+    "SSH Key Vault": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "SSH Key Vault"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "SSH 密钥库"
+                }
+            }
+        }
+    },
+    "Key Vault": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Key Vault"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "密钥库"
+                }
+            }
+        }
+    },
+    "Import Key": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Import Key"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "导入密钥"
+                }
+            }
+        }
+    },
+    "Key Name": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Key Name"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "密钥名称"
+                }
+            }
+        }
+    },
+    "Key Source": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Key Source"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "密钥来源"
+                }
+            }
+        }
+    },
+    "Legacy": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Legacy"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "旧版"
+                }
+            }
+        }
+    },
+    "Vault": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Vault"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "密钥库"
+                }
+            }
+        }
+    },
+    "Key imported": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Key imported"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "密钥已导入"
+                }
+            }
+        }
+    },
+    "Private key is required when using a vault key.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Private key is required when using a vault key."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "使用密钥库时必须提供私钥。"
+                }
+            }
+        }
+    },
+    "Private key is stored in Key Vault.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Private key is stored in Key Vault."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "私钥保存在密钥库中。"
+                }
+            }
+        }
+    },
+    "Key is in use by %d server(s).": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Key is in use by %d server(s)."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "该密钥仍被 %d 台服务器使用。"
+                }
+            }
+        }
+    },
+    "Delete Key": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Delete Key"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "删除密钥"
+                }
+            }
+        }
+    },
+    "Delete this key? Servers using it cannot connect.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Delete this key? Servers using it cannot connect."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "删除此密钥？使用它的服务器将无法连接。"
+                }
+            }
+        }
+    },
+    "No SSH keys": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "No SSH keys"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "暂无 SSH 密钥"
+                }
+            }
+        }
+    },
+    "Import an OpenSSH or PEM private key": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Import an OpenSSH or PEM private key"
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "导入 OpenSSH 或 PEM 私钥"
+                }
+            }
+        }
+    },
+    "SSH keys could not be loaded. Please retry.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "SSH keys could not be loaded. Please retry."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "SSH 密钥加载失败，请重试。"
+                }
+            }
+        }
+    },
+    "Enter a name for this SSH key.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Enter a name for this SSH key."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "请输入 SSH 密钥名称。"
+                }
+            }
+        }
+    },
+    "The selected file does not contain a private key.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "The selected file does not contain a private key."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "所选文件不包含私钥。"
+                }
+            }
+        }
+    },
+    "An SSH key with this name already exists.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "An SSH key with this name already exists."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "同名 SSH 密钥已存在。"
+                }
+            }
+        }
+    },
+    "Importing the SSH key failed. Please retry.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Importing the SSH key failed. Please retry."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "导入 SSH 密钥失败，请重试。"
+                }
+            }
+        }
+    },
+    "SSH key usage could not be checked. Please retry.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "SSH key usage could not be checked. Please retry."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "无法检查 SSH 密钥引用，请重试。"
+                }
+            }
+        }
+    },
+    "This key is used by a server. Change the server authentication before deleting it.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "This key is used by a server. Change the server authentication before deleting it."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "该密钥仍被服务器使用，请先更改服务器认证方式再删除。"
+                }
+            }
+        }
+    },
+    "Deleting the SSH key failed. Please retry.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Deleting the SSH key failed. Please retry."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "删除 SSH 密钥失败，请重试。"
+                }
+            }
+        }
+    },
+    "Key metadata was deleted, but Keychain cleanup failed.": {
+        "extractionState": "manual",
+        "localizations": {
+            "en": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "Key metadata was deleted, but Keychain cleanup failed."
+                }
+            },
+            "zh-Hans": {
+                "stringUnit": {
+                    "state": "translated",
+                    "value": "密钥元数据已删除，但钥匙串清理失败。"
+                }
+            }
+        }
     }
   },
   "version": "1.0"

@@ -23,7 +23,8 @@ struct NexusShellApp: App {
             ServerGroup.self,
             CommandHistory.self,
             QuickCommand.self,
-            KnownHost.self
+            KnownHost.self,
+            SSHKey.self
         ])
     }
 

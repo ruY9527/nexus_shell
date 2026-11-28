@@ -171,9 +171,10 @@ final class TerminalViewModel {
             if currentServer.authMethod == .password {
                 password = try keychainService.getPassword(for: currentServer.id)
             } else {
-                if let keyData = try keychainService.getPrivateKey(for: currentServer.id) {
+                let credentialID = currentServer.privateKeyCredentialID
+                if let keyData = try keychainService.getPrivateKey(for: credentialID) {
                     let keyByteCount = keyData.count
-                    passphrase = try keychainService.getPassphrase(for: currentServer.id)
+                    passphrase = try keychainService.getPassphrase(for: credentialID)
                     let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(currentServer.id.uuidString)_key")
                     // 在任何文件写入前安装清理逻辑；即使创建、授权或写盘失败也会执行。
                     cleanupTempKey = {

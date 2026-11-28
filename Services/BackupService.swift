@@ -46,6 +46,8 @@ struct ServerBackup: Codable, Equatable, Sendable {
     var port: Int
     var username: String
     var authMethod: Server.AuthMethod
+    /// 仅备份非敏感引用，不导出对应私钥或 passphrase。
+    var sshKeyId: UUID?
     var groupId: UUID?
     var tags: [String]
     var lastConnected: Date?
@@ -55,7 +57,7 @@ struct ServerBackup: Codable, Equatable, Sendable {
 
     init(server: Server) {
         id = server.id; name = server.name; host = server.host; port = server.port
-        username = server.username; authMethod = server.authMethod; groupId = server.groupId
+        username = server.username; authMethod = server.authMethod; sshKeyId = server.sshKeyId; groupId = server.groupId
         tags = server.tags; lastConnected = server.lastConnected; createdAt = server.createdAt
         notes = server.notes; color = server.color
     }
@@ -149,13 +151,14 @@ enum BackupService {
             if let server = serversByID[backup.id] {
                 server.name = backup.name; server.host = backup.host; server.port = backup.port
                 server.username = backup.username; server.authMethod = backup.authMethod
+                server.sshKeyId = backup.sshKeyId
                 server.groupId = backup.groupId; server.tags = backup.tags
                 server.lastConnected = backup.lastConnected; server.createdAt = backup.createdAt
                 server.notes = backup.notes; server.color = backup.color
                 updatedServers += 1
             } else {
                 modelContext.insert(Server(id: backup.id, name: backup.name, host: backup.host, port: backup.port,
-                                           username: backup.username, authMethod: backup.authMethod, groupId: backup.groupId,
+                                           username: backup.username, authMethod: backup.authMethod, sshKeyId: backup.sshKeyId, groupId: backup.groupId,
                                            tags: backup.tags, lastConnected: backup.lastConnected, createdAt: backup.createdAt,
                                            notes: backup.notes, color: backup.color))
                 insertedServers += 1

@@ -9,6 +9,8 @@ final class Server: Identifiable, Codable {
     var port: Int
     var username: String
     var authMethod: AuthMethod
+    /// Key Vault 绑定；nil 表示继续使用 server.id 对应的旧版 Keychain 私钥。
+    var sshKeyId: UUID?
     var groupId: UUID?
     var tags: [String]
     var lastConnected: Date?
@@ -94,6 +96,11 @@ extension Server {
 
     var isValid: Bool {
         !name.isEmpty && !host.isEmpty && !username.isEmpty && port > 0 && port <= 65535
+    }
+
+    /// 新绑定读取 Vault key id；旧数据没有 sshKeyId 时回退 server.id。
+    var privateKeyCredentialID: UUID {
+        sshKeyId ?? id
     }
 
     static var preview: Server {

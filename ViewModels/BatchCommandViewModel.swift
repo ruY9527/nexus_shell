@@ -38,18 +38,23 @@ final class BatchCommandViewModel {
             var preparationResults: [BatchCommandResult] = []
             for server in selected {
                 do {
-                    let password = server.authMethod == .password ? try KeychainService.shared.password(for: server.id) : nil
-                    let passphrase = try KeychainService.shared.passphrase(for: server.id)
+                    let password = server.authMethod == .password ? try KeychainService.shared.getPassword(for: server.id) : nil
+                    let credentialID = server.privateKeyCredentialID
+                    let passphrase = server.authMethod == .privateKey ? try KeychainService.shared.getPassphrase(for: credentialID) : nil
                     var keyPath: String?
-                    if server.authMethod == .privateKey, let keyData = try KeychainService.shared.keyData(for: server.id) {
+                    if server.authMethod == .privateKey, let keyData = try KeychainService.shared.getPrivateKey(for: credentialID) {
                         let keyURL = FileManager.default.temporaryDirectory.appendingPathComponent("nx_batch_\(UUID().uuidString)")
-                        FileManager.default.createFile(atPath: keyURL.path, contents: nil)
+                        guard FileManager.default.createFile(atPath: keyURL.path, contents: nil) else {
+                            throw CocoaError(.fileWriteUnknown)
+                        }
                         cleanupHandlers.append {
-                            try? Data(repeating: 0, count: keyData.count).write(to: keyURL)
-                            try? FileManager.default.removeItem(at: keyURL)
+                            do { try Data(repeating: 0, count: keyData.count).write(to: keyURL) }
+                            catch { AppLogger.keychain.error("Failed to scrub batch private key: \(error.localizedDescription)") }
+                            do { try FileManager.default.removeItem(at: keyURL) }
+                            catch { AppLogger.keychain.error("Failed to remove batch private key: \(error.localizedDescription)") }
                         }
                         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: keyURL.path)
-                        try keyData.write(to: keyURL, options: .atomic)
+                        try keyData.write(to: keyURL, options: [])
                         keyPath = keyURL.path
                     }
                     targets.append(BatchCommandTarget(id: server.id, name: server.name,

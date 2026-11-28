@@ -4,7 +4,9 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedTab: Tab = .servers
+    @State private var selectedRootSection: Tab? = .servers
     // 冷启动即按锁屏配置决定初始状态：
     // 未开启锁屏 → 直接进主界面（不再闪现锁屏页）；已开启 → 直接是锁屏页（不再闪现主界面）。
     @State private var isUnlocked: Bool = !UserDefaults.standard.bool(forKey: "biometric_enabled")
@@ -23,33 +25,8 @@ struct ContentView: View {
     var body: some View {
         Group {
             if isUnlocked {
-                TabView(selection: $selectedTab) {
-                    ServerListView(onOpenTerminal: { server in
-                        _ = sessionManager.session(for: server)
-                        sessionManager.configureSessions(with: modelContext)
-                        selectedTab = .terminal
-                    })
-                    .tabItem {
-                        Label("Servers", systemImage: "server.rack")
-                    }
-                    .tag(Tab.servers)
-
-                    TerminalWorkspaceView(sessionManager: sessionManager) {
-                        selectedTab = .servers
-                    }
-                    .tabItem {
-                        Label("Terminal", systemImage: "terminal")
-                    }
-                    .tag(Tab.terminal)
-
-                    SettingsView()
-                        .tabItem {
-                            Label("Settings", systemImage: "gearshape.fill")
-                        }
-                        .tag(Tab.settings)
-                }
-                .tint(.accentColor)
-                .environment(\.terminalSessionManager, sessionManager)
+                unlockedContent
+                    .environment(\.terminalSessionManager, sessionManager)
             } else {
                 LockScreenView(isUnlocked: $isUnlocked)
             }
@@ -75,6 +52,69 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .nexusShellDidDeleteServer)) { output in
             guard let deletedId = output.object as? UUID else { return }
             sessionManager.handleServerDeleted(id: deletedId)
+        }
+    }
+
+    @ViewBuilder
+    private var unlockedContent: some View {
+        if horizontalSizeClass == .regular {
+            NavigationSplitView {
+                List(selection: $selectedRootSection) {
+                    ForEach(Tab.allCases, id: \.self) { section in
+                        Label(section.rawValue, systemImage: icon(for: section)).tag(section)
+                    }
+                }
+                .navigationTitle("Nexus Shell")
+                .navigationSplitViewColumnWidth(min: 210, ideal: 250, max: 300)
+            } detail: {
+                detailContent(for: selectedRootSection ?? .servers)
+            }
+        } else {
+            TabView(selection: $selectedTab) {
+                serverList
+                    .tabItem { Label("Servers", systemImage: "server.rack") }
+                    .tag(Tab.servers)
+                terminalWorkspace
+                    .tabItem { Label("Terminal", systemImage: "terminal") }
+                    .tag(Tab.terminal)
+                SettingsView()
+                    .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+                    .tag(Tab.settings)
+            }
+            .tint(.accentColor)
+        }
+    }
+
+    private var serverList: some View {
+        ServerListView(onOpenTerminal: { server in
+            _ = sessionManager.session(for: server)
+            sessionManager.configureSessions(with: modelContext)
+            selectedTab = .terminal
+            selectedRootSection = .terminal
+        })
+    }
+
+    private var terminalWorkspace: some View {
+        TerminalWorkspaceView(sessionManager: sessionManager) {
+            selectedTab = .servers
+            selectedRootSection = .servers
+        }
+    }
+
+    @ViewBuilder
+    private func detailContent(for section: Tab) -> some View {
+        switch section {
+        case .servers: serverList
+        case .terminal: terminalWorkspace
+        case .settings: SettingsView()
+        }
+    }
+
+    private func icon(for section: Tab) -> String {
+        switch section {
+        case .servers: return "server.rack"
+        case .terminal: return "terminal"
+        case .settings: return "gearshape.fill"
         }
     }
 

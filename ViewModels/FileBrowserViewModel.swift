@@ -58,9 +58,9 @@ final class FileBrowserViewModel {
             var passphrase: String?
             if server.authMethod == .password {
                 password = try keychainService.getPassword(for: server.id)
-            } else if let keyData = try keychainService.getPrivateKey(for: server.id) {
+            } else if let keyData = try keychainService.getPrivateKey(for: server.privateKeyCredentialID) {
                 let keyByteCount = keyData.count
-                passphrase = try keychainService.getPassphrase(for: server.id)
+                passphrase = try keychainService.getPassphrase(for: server.privateKeyCredentialID)
                 let tempURL = FileManager.default.temporaryDirectory
                     .appendingPathComponent("sftp_\(server.id.uuidString)_key")
                 cleanupTempKey = {
