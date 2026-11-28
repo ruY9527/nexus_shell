@@ -45,6 +45,10 @@
 		BADCE4BA8F140D13117F3D44 /* TerminalBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C413FC7E2F562BBD7930CDE /* TerminalBuffer.swift */; };
 		C9963165F83211CA117C74A7 /* QuickCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A492B9FECA7C8B0F7A5C37 /* QuickCommand.swift */; };
 		F93C47AD7F949DDB647C58A6 /* TerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49E6DD6166A5EE6C18209583 /* TerminalView.swift */; };
+		C2010000000000000000001 /* SFTPService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2020000000000000000001 /* SFTPService.swift */; };
+		C2010000000000000000002 /* FileBrowserViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2020000000000000000002 /* FileBrowserViewModel.swift */; };
+		C2010000000000000000003 /* FileBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2020000000000000000003 /* FileBrowserView.swift */; };
+		C2010000000000000000004 /* RemoteFileItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2020000000000000000004 /* RemoteFileItemTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -88,6 +92,10 @@
 		EE90FEE0A81621EBDCF77C46 /* CommandHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandHistory.swift; sourceTree = "<group>"; };
 		F76CA4FA5E5C33A3E9310F01 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		FCFAF17743E97CEDA8B98797 /* SSHService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHService.swift; sourceTree = "<group>"; };
+		C2020000000000000000001 /* SFTPService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPService.swift; sourceTree = "<group>"; };
+		C2020000000000000000002 /* FileBrowserViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserViewModel.swift; sourceTree = "<group>"; };
+		C2020000000000000000003 /* FileBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserView.swift; sourceTree = "<group>"; };
+		C2020000000000000000004 /* RemoteFileItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFileItemTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -105,6 +113,7 @@
 		05A558EC1B256E8AD6C191D9 /* Servers */ = {
 			isa = PBXGroup;
 			children = (
+				C2020000000000000000003 /* FileBrowserView.swift */,
 				AFA07DCA6FC3A1B6D6090010 /* ServerEditView.swift */,
 				C658DE27CBBE0ADE45F5C1DB /* ServerListView.swift */,
 			);
@@ -130,6 +139,7 @@
 				C88A3565513161E905FB8228 /* BiometricService.swift */,
 				8170B22A008CA1FA208129F1 /* CommandHistoryService.swift */,
 				B2020000000000000000001 /* CommandCompletionService.swift */,
+				C2020000000000000000001 /* SFTPService.swift */,
 				37759FA35EB46019D59FB369 /* KeychainService.swift */,
 				FCFAF17743E97CEDA8B98797 /* SSHService.swift */,
 				D4E5F60718293A4B5C6D7E90 /* TerminalSessionManager.swift */,
@@ -183,6 +193,7 @@
 				A1020000000000000000005 /* ServerListViewModelTests.swift */,
 				A1020000000000000000006 /* ColorAndThemeTests.swift */,
 				A1020000000000000000007 /* TerminalSessionManagerTests.swift */,
+				C2020000000000000000004 /* RemoteFileItemTests.swift */,
 				A1020000000000000000008 /* CommandCompletionServiceTests.swift */,
 			);
 			path = Tests;
@@ -219,6 +230,7 @@
 				10BD9DF326C63E2B98689078 /* ServerListViewModel.swift */,
 				ADE49C45DACE5E830D786291 /* SettingsViewModel.swift */,
 				C646576F960ACE0292CB7CB1 /* TerminalViewModel.swift */,
+				C2020000000000000000002 /* FileBrowserViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -366,6 +378,9 @@
 				A997F4174DD816FEA585F38A /* CommandHistory.swift in Sources */,
 				0A7ADB1CD20F8566AC92A83D /* CommandHistoryService.swift in Sources */,
 				B2010000000000000000001 /* CommandCompletionService.swift in Sources */,
+				C2010000000000000000001 /* SFTPService.swift in Sources */,
+				C2010000000000000000002 /* FileBrowserViewModel.swift in Sources */,
+				C2010000000000000000003 /* FileBrowserView.swift in Sources */,
 				59DC8F7DDEEBE7E8AF73433A /* ContentView.swift in Sources */,
 				73A6549A5BF03B81398668C1 /* Extensions.swift in Sources */,
 				6157D09056EECD28926D0824 /* KeychainService.swift in Sources */,
@@ -398,6 +413,7 @@
 				A1010000000000000000005 /* ServerListViewModelTests.swift in Sources */,
 				A1010000000000000000006 /* ColorAndThemeTests.swift in Sources */,
 				A1010000000000000000007 /* TerminalSessionManagerTests.swift in Sources */,
+				C2010000000000000000004 /* RemoteFileItemTests.swift in Sources */,
 				A1010000000000000000008 /* CommandCompletionServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

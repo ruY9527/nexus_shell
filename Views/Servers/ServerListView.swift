@@ -11,6 +11,7 @@ struct ServerListView: View {
     @State private var showTerminal: Bool = false
     @State private var showDeleteConfirmation: Bool = false
     @State private var serverToDelete: Server?
+    @State private var fileBrowserServer: Server?
     /// 分组编辑状态
     @State private var groupSheetMode: GroupSheetMode?
     @State private var groupToDelete: ServerGroup?
@@ -70,6 +71,9 @@ struct ServerListView: View {
                 NavigationStack {
                     GroupEditorSheet(mode: mode, viewModel: viewModel)
                 }
+            }
+            .sheet(item: $fileBrowserServer) { server in
+                FileBrowserView(server: server)
             }
             .navigationDestination(isPresented: $showTerminal) {
                 if let selectedServer {
@@ -241,7 +245,8 @@ struct ServerListView: View {
                     onSelect: { HapticManager.selection(); openTerminal(server) },
                     onEdit: { sheetMode = .edit(server) },
                     onDelete: { serverToDelete = server; showDeleteConfirmation = true },
-                    onCopySSH: { copySSHCommand(server) }
+                    onCopySSH: { copySSHCommand(server) },
+                    onBrowseFiles: { fileBrowserServer = server }
                 )
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                 .listRowSeparator(.hidden)
@@ -280,6 +285,7 @@ private struct ServerCard: View {
     let onEdit: () -> Void
     let onDelete: () -> Void
     let onCopySSH: () -> Void
+    let onBrowseFiles: () -> Void
 
     private var serverSessions: [TerminalViewModel] {
         sessionManager.sessions.values.filter { $0.server.id == server.id }
@@ -355,6 +361,7 @@ private struct ServerCard: View {
         }
         .contextMenu {
             Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
+            Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
             Button { onEdit() } label: { Label("Edit", systemImage: "pencil") }
             Button { onCopySSH() } label: { Label("Copy SSH Command", systemImage: "doc.on.doc") }
             Divider()

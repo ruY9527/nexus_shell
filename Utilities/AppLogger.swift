@@ -7,5 +7,6 @@ enum AppLogger {
     static let database = Logger(subsystem: "com.nexusshell.app", category: "Database")
     static let keychain = Logger(subsystem: "com.nexusshell.app", category: "Keychain")
     static let ssh = Logger(subsystem: "com.nexusshell.app", category: "SSH")
+    static let sftp = Logger(subsystem: "com.nexusshell.app", category: "SFTP")
     static let ui = Logger(subsystem: "com.nexusshell.app", category: "UI")
 }
