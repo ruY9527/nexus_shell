@@ -175,7 +175,7 @@ final class TerminalViewModel {
                 if let keyData = try keychainService.getPrivateKey(for: credentialID) {
                     let keyByteCount = keyData.count
                     passphrase = try keychainService.getPassphrase(for: credentialID)
-                    let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(currentServer.id.uuidString)_key")
+                    let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(currentServer.id.uuidString)_\(UUID().uuidString)_key")
                     // 在任何文件写入前安装清理逻辑；即使创建、授权或写盘失败也会执行。
                     cleanupTempKey = {
                         do {
@@ -308,8 +308,7 @@ final class TerminalViewModel {
     // MARK: - Host Key TOFU
 
     /// 用户确认信任（首次保存 / 变更接受），持久化 KnownHost 并重连
-    func trustHostKeyAndReconnect() async {
-        guard let decision = pendingHostKey else { return }
+    func trustHostKeyAndReconnect(_ decision: HostKeyDecision) async {
         let host: String
         let port: Int
         let fingerprint: String
@@ -318,26 +317,24 @@ final class TerminalViewModel {
             host = h; port = p; fingerprint = f
         }
 
-        // 持久化（变更时更新已有记录，首次新增）
-        var existing: KnownHost?
-        if let modelContext {
-            do {
-                existing = try modelContext.fetch(FetchDescriptor<KnownHost>(predicate: #Predicate { $0.host == host && $0.port == port })).first
-            } catch {
-                AppLogger.database.error("Failed to fetch known host: \(error.localizedDescription)")
-            }
-        }
-        if let existing {
-            existing.fingerprint = fingerprint
-            existing.lastSeenAt = Date()
-        } else if let modelContext {
-            let entry = KnownHost(host: host, port: port, fingerprint: fingerprint)
-            modelContext.insert(entry)
+        // 必须先持久化信任基线；失败时保持阻断，不加入运行时信任。
+        guard let modelContext else {
+            buffer.appendOutput("\n" + String(localized: "Could not save host key. Connection remains blocked.", comment: "Host key persistence error") + "\n")
+            return
         }
         do {
-            try modelContext?.save()
+            let existing = try modelContext.fetch(FetchDescriptor<KnownHost>(predicate: #Predicate { $0.host == host && $0.port == port })).first
+            if let existing {
+                existing.fingerprint = fingerprint
+                existing.lastSeenAt = Date()
+            } else {
+                modelContext.insert(KnownHost(host: host, port: port, fingerprint: fingerprint))
+            }
+            try modelContext.save()
         } catch {
-            AppLogger.database.error("Failed to save known host: \(error.localizedDescription)")
+            AppLogger.database.error("Failed to persist known host: \(error.localizedDescription)")
+            buffer.appendOutput("\n" + String(localized: "Could not save host key. Connection remains blocked.", comment: "Host key persistence error") + " " + error.localizedDescription + "\n")
+            return
         }
 
         sshService.rememberFingerprint(host: host, port: port, fingerprint: fingerprint)
@@ -396,6 +393,7 @@ final class TerminalViewModel {
     }
 
     func resizeTerminal(width: Int, height: Int) {
+        guard width > 0, height > 0 else { return }
         buffer.resize(columns: width, rows: height)
         sshService.resizeTerminal(width: width, height: height)
     }

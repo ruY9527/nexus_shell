@@ -120,6 +120,7 @@ plan/
 # SPM
 .swiftpm/
 Package.resolved
+Vendor/NMSSH/
 
 # Misc
 *.log

@@ -24,7 +24,7 @@ final class Server: Identifiable, Codable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, host, port, username, authMethod, groupId, tags
+        case id, name, host, port, username, authMethod, sshKeyId, groupId, tags
         case lastConnected, createdAt, notes, color
     }
 
@@ -35,6 +35,7 @@ final class Server: Identifiable, Codable {
         port: Int = 22,
         username: String = "",
         authMethod: AuthMethod = .password,
+        sshKeyId: UUID? = nil,
         groupId: UUID? = nil,
         tags: [String] = [],
         lastConnected: Date? = nil,
@@ -48,6 +49,7 @@ final class Server: Identifiable, Codable {
         self.port = port
         self.username = username
         self.authMethod = authMethod
+        self.sshKeyId = sshKeyId
         self.groupId = groupId
         self.tags = tags
         self.lastConnected = lastConnected
@@ -64,6 +66,7 @@ final class Server: Identifiable, Codable {
         port = try container.decode(Int.self, forKey: .port)
         username = try container.decode(String.self, forKey: .username)
         authMethod = try container.decode(AuthMethod.self, forKey: .authMethod)
+        sshKeyId = try container.decodeIfPresent(UUID.self, forKey: .sshKeyId)
         groupId = try container.decodeIfPresent(UUID.self, forKey: .groupId)
         tags = try container.decode([String].self, forKey: .tags)
         lastConnected = try container.decodeIfPresent(Date.self, forKey: .lastConnected)
@@ -80,6 +83,7 @@ final class Server: Identifiable, Codable {
         try container.encode(port, forKey: .port)
         try container.encode(username, forKey: .username)
         try container.encode(authMethod, forKey: .authMethod)
+        try container.encodeIfPresent(sshKeyId, forKey: .sshKeyId)
         try container.encodeIfPresent(groupId, forKey: .groupId)
         try container.encode(tags, forKey: .tags)
         try container.encodeIfPresent(lastConnected, forKey: .lastConnected)

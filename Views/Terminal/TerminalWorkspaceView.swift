@@ -213,5 +213,5 @@ struct TerminalWorkspaceView: View {
 
 #Preview {
     TerminalWorkspaceView(sessionManager: TerminalSessionManager())
-        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self])
+        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, SSHKey.self])
 }

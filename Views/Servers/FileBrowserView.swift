@@ -170,14 +170,14 @@ struct FileBrowserView: View {
             return Alert(
                 title: Text("New Host Key"),
                 message: Text("First time connecting to \(host):\(port).\nFingerprint: \(fingerprint)\nTrust this host?"),
-                primaryButton: .default(Text("Trust")) { Task { await viewModel.trustHostKeyAndReconnect() } },
+                primaryButton: .default(Text("Trust")) { Task { await viewModel.trustHostKeyAndReconnect(decision) } },
                 secondaryButton: .cancel { viewModel.rejectHostKey() }
             )
         case .changed(let host, let port, let previous, let current):
             return Alert(
                 title: Text("Host Key Changed"),
                 message: Text("WARNING: The host key for \(host):\(port) changed. This may indicate a man-in-the-middle attack.\nPrevious: \(previous)\nCurrent: \(current)\nDo you trust the new key?"),
-                primaryButton: .destructive(Text("Trust New Key")) { Task { await viewModel.trustHostKeyAndReconnect() } },
+                primaryButton: .destructive(Text("Trust New Key")) { Task { await viewModel.trustHostKeyAndReconnect(decision) } },
                 secondaryButton: .cancel { viewModel.rejectHostKey() }
             )
         }

@@ -41,7 +41,7 @@ struct KeyVaultView: View {
                     }
                     .overlay {
                         if viewModel.keys.isEmpty {
-                            ContentUnavailableView("No SSH Keys", systemImage: "key", description: Text("Import a private key to reuse it across servers."))
+                            ContentUnavailableView("No SSH keys", systemImage: "key", description: Text("Import a private key to reuse it across servers."))
                         }
                     }
                     .overlay(alignment: .top) {
@@ -105,15 +105,15 @@ private struct ImportSSHKeyView: View {
             Form {
                 Section("Key Details") {
                     TextField("Key Name", text: $name)
-                    SecureField("Passphrase (Optional)", text: $passphrase)
+                    SecureField("Passphrase (optional)", text: $passphrase)
                     Button {
                         showFileImporter = true
                     } label: {
                         Label(selectedURL?.lastPathComponent ?? String(localized: "Choose Private Key File"), systemImage: "doc.badge.plus")
                     }
                 }
-                if let localError {
-                    Text(localError).font(.caption).foregroundStyle(.red)
+                if let error = localError ?? viewModel?.errorMessage {
+                    Text(error).font(.caption).foregroundStyle(.red)
                 }
                 Section {
                     Text("Private keys and passphrases are stored only in Keychain and are never shown again.")

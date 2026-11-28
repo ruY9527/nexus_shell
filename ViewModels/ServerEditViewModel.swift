@@ -215,6 +215,7 @@ final class ServerEditViewModel {
         var testConfig = SSHService.SSHConfig()
         testConfig.trustAllHostKeys = true
         let sshService = SSHService(config: testConfig)
+        defer { sshService.disconnect() }
 
         do {
             switch authMethod {
@@ -248,7 +249,7 @@ final class ServerEditViewModel {
                     resolvedPassphrase = passphrase.isEmpty ? nil : passphrase
                 }
 
-                let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(server.id.uuidString)_test_key")
+                let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(server.id.uuidString)_\(UUID().uuidString)_test_key")
                 do {
                     // 先写空数据后立即设 0600，再写真实内容，避免内容短暂以默认权限落盘
                     try Data().write(to: tempURL)
@@ -272,7 +273,6 @@ final class ServerEditViewModel {
             }
 
             let output = try await sshService.execute("echo 'Connection successful'")
-            sshService.disconnect()
             testResult = .success(String(localized: "Connected! Response: \(output.trimmingCharacters(in: .whitespacesAndNewlines))", comment: "Test connection success"))
         } catch {
             AppLogger.ssh.error("Test connection failed: \(error.localizedDescription)")

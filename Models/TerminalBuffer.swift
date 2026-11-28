@@ -17,6 +17,7 @@ struct TerminalLine: Identifiable {
 
 /// 终端缓冲区：维护一个字符网格（screen grid），把 ANSI 令牌作用到网格上，
 /// 再把网格行转成可渲染的 TerminalLine。这样 \r 覆写、\b 退格、清屏、清行都能正确工作。
+@MainActor
 @Observable
 final class TerminalBuffer {
     var lines: [TerminalLine] = []

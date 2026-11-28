@@ -270,7 +270,7 @@ extension TerminalView {
                 title: Text(String(localized: "New Host Key", comment: "Host key alert title")),
                 message: Text(String(localized: "First time connecting to \(host):\(port).\nFingerprint: \(fingerprint)\nTrust this host?", comment: "Host key first trust message")),
                 primaryButton: .default(Text(String(localized: "Trust", comment: "Trust host key"))) {
-                    Task { await viewModel.trustHostKeyAndReconnect() }
+                    Task { await viewModel.trustHostKeyAndReconnect(decision) }
                 },
                 secondaryButton: .cancel(Text(String(localized: "Cancel", comment: "Cancel button"))) {
                     viewModel.rejectHostKey()
@@ -281,7 +281,7 @@ extension TerminalView {
                 title: Text(String(localized: "Host Key Changed", comment: "Host key changed title")),
                 message: Text(String(localized: "WARNING: The host key for \(host):\(port) changed. This may indicate a man-in-the-middle attack.\nPrevious: \(previous)\nCurrent: \(current)\nDo you trust the new key?", comment: "Host key changed warning")),
                 primaryButton: .destructive(Text(String(localized: "Trust New Key", comment: "Trust changed key"))) {
-                    Task { await viewModel.trustHostKeyAndReconnect() }
+                    Task { await viewModel.trustHostKeyAndReconnect(decision) }
                 },
                 secondaryButton: .cancel(Text(String(localized: "Cancel", comment: "Cancel button"))) {
                     viewModel.rejectHostKey()

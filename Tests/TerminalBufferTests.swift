@@ -4,6 +4,7 @@ import UIKit
 @testable import nexus_shell
 
 /// 终端缓冲区测试：覆盖流式拼接、\r 覆写、\b 退格、清屏、清行、主题/字体、resize。
+@MainActor
 final class TerminalBufferTests: XCTestCase {
 
     func testAppendPlainText() {

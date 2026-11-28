@@ -59,7 +59,7 @@ final class BatchCommandViewModel {
                     }
                     targets.append(BatchCommandTarget(id: server.id, name: server.name,
                         connection: SSHConnectionTarget(host: server.host, port: server.port, username: server.username),
-                        authMethod: server.authMethod, password: password, privateKeyPath: keyPath,
+                        password: password, privateKeyPath: keyPath,
                         passphrase: passphrase, knownFingerprints: fingerprints))
                 } catch {
                     AppLogger.keychain.error("Batch credential preparation failed for \(server.name, privacy: .public): \(error.localizedDescription, privacy: .public)")

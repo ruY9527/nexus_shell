@@ -18,6 +18,23 @@ final class SSHKeyVaultTests: XCTestCase {
         XCTAssertNotEqual(server.privateKeyCredentialID, server.id)
     }
 
+    func testLegacyCodableWithoutSSHKeyIDRemainsCompatible() throws {
+        let json = #"{"id":"00000000-0000-0000-0000-000000000001","name":"Legacy","host":"legacy.local","port":22,"username":"root","authMethod":"privateKey","tags":[],"createdAt":0,"notes":"","color":"#007AFF"}"#
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        let server = try decoder.decode(Server.self, from: Data(json.utf8))
+        XCTAssertNil(server.sshKeyId)
+        XCTAssertEqual(server.privateKeyCredentialID, server.id)
+    }
+
+    func testServerCodableRoundTripPreservesSSHKeyID() throws {
+        let keyID = UUID()
+        let original = Server(name: "Vault", host: "vault.local", username: "root", authMethod: .privateKey, sshKeyId: keyID)
+        let data = try JSONEncoder().encode(original)
+        let restored = try JSONDecoder().decode(Server.self, from: data)
+        XCTAssertEqual(restored.sshKeyId, keyID)
+    }
+
     func testReferencedVaultKeyCannotBeDeleted() throws {
         let container = try ModelContainer(for: Server.self, SSHKey.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
@@ -42,9 +59,12 @@ final class SSHKeyVaultTests: XCTestCase {
         _ = try BackupService.importBackup(from: data, modelContext: ModelContext(target), defaults: makeDefaults())
         let restored = try ModelContext(target).fetch(FetchDescriptor<Server>()).first
         XCTAssertEqual(restored?.sshKeyId, keyID)
-        let text = String(decoding: data, as: UTF8.self)
-        XCTAssertFalse(text.contains("privateKey"))
-        XCTAssertFalse(text.contains("passphrase"))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let serverObject = try XCTUnwrap((json["servers"] as? [[String: Any]])?.first)
+        XCTAssertEqual(serverObject["authMethod"] as? String, "privateKey")
+        XCTAssertEqual(serverObject["sshKeyId"] as? String, keyID.uuidString)
+        XCTAssertNil(serverObject["privateKey"])
+        XCTAssertNil(serverObject["passphrase"])
         _ = container
     }
 

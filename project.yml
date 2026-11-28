@@ -17,7 +17,7 @@ settings:
 
 packages:
   NMSSH:
-    path: /tmp/NMSSH
+    path: Vendor/NMSSH
 
 targets:
   nexus_shell:

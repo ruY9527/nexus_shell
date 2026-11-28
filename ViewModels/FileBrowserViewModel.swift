@@ -7,7 +7,7 @@ import Observation
 final class FileBrowserViewModel {
     let server: Server
     private let sftpService = SFTPService()
-    private let keychainService = KeychainService()
+    private let keychainService: KeychainService = .shared
     private var modelContext: ModelContext?
 
     var files: [RemoteFileItem] = []
@@ -62,7 +62,7 @@ final class FileBrowserViewModel {
                 let keyByteCount = keyData.count
                 passphrase = try keychainService.getPassphrase(for: server.privateKeyCredentialID)
                 let tempURL = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("sftp_\(server.id.uuidString)_key")
+                    .appendingPathComponent("sftp_\(server.id.uuidString)_\(UUID().uuidString)_key")
                 cleanupTempKey = {
                     do {
                         try Data(repeating: 0, count: max(keyByteCount, 4096)).write(to: tempURL)
@@ -174,8 +174,7 @@ final class FileBrowserViewModel {
         }
     }
 
-    func trustHostKeyAndReconnect() async {
-        guard let decision = pendingHostKey else { return }
+    func trustHostKeyAndReconnect(_ decision: HostKeyDecision) async {
         let host: String
         let port: Int
         let fingerprint: String
@@ -183,20 +182,22 @@ final class FileBrowserViewModel {
         case .newHost(let h, let p, let f), .changed(let h, let p, _, let f):
             host = h; port = p; fingerprint = f
         }
+        guard let modelContext else {
+            errorMessage = String(localized: "Could not save host key. Connection remains blocked.", comment: "Host key persistence error")
+            return
+        }
         do {
-            if let modelContext {
-                let descriptor = FetchDescriptor<KnownHost>(predicate: #Predicate { $0.host == host && $0.port == port })
-                if let existing = try modelContext.fetch(descriptor).first {
-                    existing.fingerprint = fingerprint
-                    existing.lastSeenAt = Date()
-                } else {
-                    modelContext.insert(KnownHost(host: host, port: port, fingerprint: fingerprint))
-                }
-                try modelContext.save()
+            let descriptor = FetchDescriptor<KnownHost>(predicate: #Predicate { $0.host == host && $0.port == port })
+            if let existing = try modelContext.fetch(descriptor).first {
+                existing.fingerprint = fingerprint
+                existing.lastSeenAt = Date()
+            } else {
+                modelContext.insert(KnownHost(host: host, port: port, fingerprint: fingerprint))
             }
+            try modelContext.save()
         } catch {
             AppLogger.database.error("Failed to save SFTP host key: \(error.localizedDescription)")
-            errorMessage = error.localizedDescription
+            errorMessage = String(localized: "Could not save host key. Connection remains blocked.", comment: "Host key persistence error") + " " + error.localizedDescription
             return
         }
         sftpService.rememberFingerprint(host: host, port: port, fingerprint: fingerprint)

@@ -4,7 +4,6 @@ struct BatchCommandTarget: Sendable, Identifiable {
     let id: UUID
     let name: String
     let connection: SSHConnectionTarget
-    let authMethod: Server.AuthMethod
     let password: String?
     let privateKeyPath: String?
     let passphrase: String?

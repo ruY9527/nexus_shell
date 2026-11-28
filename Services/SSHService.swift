@@ -273,8 +273,8 @@ final class SSHService: NSObject, @unchecked Sendable {
     // MARK: - 断开（异步，绝不阻塞主线程）
 
     func disconnect() {
-        sshQueue.async { [weak self] in
-            guard let self else { return }
+        // 强持有到串行清理完成，避免局部服务在异步断连前释放。
+        sshQueue.async {
             self.stopKeepAlive()
             self.shellChannel?.closeShell()
             self.session?.disconnect()
@@ -323,6 +323,7 @@ final class SSHService: NSObject, @unchecked Sendable {
     }
 
     func resizeTerminal(width: Int, height: Int) {
+        guard width > 0, height > 0 else { return }
         sshQueue.async { [weak self] in
             guard let self else { return }
             self.lastSize = (width, height)
@@ -361,7 +362,7 @@ final class SSHService: NSObject, @unchecked Sendable {
         }
     }
 
-    // MARK: - 协议层保活（绝不写 stdin）
+    // MARK: - 连接活性监测（绝不写 stdin）
 
     private func startKeepAlive() {
         stopKeepAlive()
