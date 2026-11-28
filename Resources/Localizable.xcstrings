@@ -3424,6 +3424,48 @@
         }
       }
     },
+    "Command suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Command suggestions" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "命令建议" } }
+      }
+    },
+    "Create another terminal session": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create another terminal session" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "创建另一个终端会话" } }
+      }
+    },
+    "Fill command without sending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fill command without sending" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "仅填入命令，不发送" } }
+      }
+    },
+    "New Session": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New Session" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "新建会话" } }
+      }
+    },
+    "New session for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New session for %@" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "为 %@ 新建会话" } }
+      }
+    },
+    "New session for current server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New session for current server" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "为当前服务器新建会话" } }
+      }
+    },
     "Write failed": {
       "extractionState": "manual",
       "localizations": {

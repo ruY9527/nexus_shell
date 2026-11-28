@@ -4,6 +4,8 @@ import SwiftData
 @MainActor
 @Observable
 final class TerminalViewModel {
+    /// 独立于 Server.id，允许同一服务器同时打开多个终端会话。
+    let sessionID = UUID()
     var buffer = TerminalBuffer()
     var currentInput: String = ""
     var commandHistoryIndex: Int = -1
@@ -27,6 +29,16 @@ final class TerminalViewModel {
     private var allowsAutoReconnect = true
     private let maxReconnectAttempts = 3
     private let reconnectDelay: TimeInterval = 2.0
+    private let commandCompletionService = CommandCompletionService()
+
+    /// 只生成建议，不在此处发送命令。历史优先，其次为 Quick Commands 与常用命令。
+    var commandSuggestions: [String] {
+        commandCompletionService.suggestions(
+            for: currentInput,
+            history: recentCommands,
+            quickCommands: quickCommands
+        )
+    }
 
     init(server: Server, modelContext: ModelContext? = nil) {
         self.server = server

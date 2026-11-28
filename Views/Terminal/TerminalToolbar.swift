@@ -56,6 +56,10 @@ struct TerminalToolbar: View {
             }
             .background(palette.elevated)
 
+            if !viewModel.commandSuggestions.isEmpty {
+                commandSuggestionsRow
+            }
+
             // 命令输入行：$ 前缀 + 输入框 + 独立发送按钮（支持空回车）
             HStack(spacing: 8) {
                 Text("$")
@@ -88,6 +92,40 @@ struct TerminalToolbar: View {
             .background(palette.card)
         }
         .onAppear { isInputFocused = true }
+    }
+
+    /// 点击建议只回填输入框，不调用 sendCommand。
+    private var commandSuggestionsRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(viewModel.commandSuggestions, id: \.self) { command in
+                    Button {
+                        viewModel.currentInput = command
+                        HapticManager.selection()
+                    } label: {
+                        Text(command)
+                            .font(NexusTheme.mono(12))
+                            .foregroundStyle(palette.primaryText)
+                            .lineLimit(1)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(palette.elevated)
+                            .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.keycap))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: NexusTheme.Radius.keycap)
+                                    .strokeBorder(palette.borderSubtle, lineWidth: 0.5)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(command)
+                    .accessibilityHint("Fill command without sending")
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+        }
+        .background(palette.card)
+        .accessibilityLabel("Command suggestions")
     }
 
     /// 固定控制键始终直接发送控制字符，与 CTRL 锁定状态无关。

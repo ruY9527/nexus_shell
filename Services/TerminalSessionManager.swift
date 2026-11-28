@@ -1,68 +1,78 @@
 import SwiftUI
 import SwiftData
 
-/// App 级全局多会话管理器：持有所有活跃 SSH 会话，切换 Tab 不断连。
-///
-/// 使用约定：本类只从 SwiftUI View / @MainActor Task 中访问（均在实体主线程），
-/// 因此所有状态变更天然发生在主线程，符合「禁止后台线程改 @Observable」的约束。
-/// 未标注 @MainActor 是为了能在 ContentView 的 @State 初始化器中直接构造并注入环境。
+/// 终端会话统一管理器。会话使用独立 sessionID，允许同一服务器同时存在多个会话。
 @Observable
 final class TerminalSessionManager {
-    /// 以服务器 id 为键的活跃会话。会话在首次连接后一直保留，直到用户显式关闭或删除服务器。
     private(set) var sessions: [UUID: TerminalViewModel] = [:]
-    /// 会话创建顺序，供 Tab 栏稳定排序。
     private(set) var orderedIDs: [UUID] = []
     private(set) var currentSessionID: UUID?
 
-    /// 取（或创建）某服务器的会话；已存在则直接复用，绝不重建导致断连。
-    @discardableResult
-    @MainActor
-    func session(for server: Server) -> TerminalViewModel {
-        currentSessionID = server.id
-        if let existing = sessions[server.id] { return existing }
-        let viewModel = TerminalViewModel(server: server)
-        sessions[server.id] = viewModel
-        orderedIDs.append(server.id)
-        return viewModel
+    var currentSession: TerminalViewModel? {
+        guard let currentSessionID else { return nil }
+        return sessions[currentSessionID]
     }
 
-    /// 注入 ModelContext 到尚未配置的会话（SwiftUI @State 初始化拿不到 Environment）。
+    var orderedSessions: [TerminalViewModel] {
+        orderedIDs.compactMap { sessions[$0] }
+    }
+
+    var hasActiveSessions: Bool { !orderedIDs.isEmpty }
+
+    /// 打开服务器时聚焦其最近会话；没有会话时才创建。
     @MainActor
-    func configureSessions(with modelContext: ModelContext) {
-        for viewModel in sessions.values {
-            viewModel.configure(modelContext: modelContext)
+    func session(for server: Server) -> TerminalViewModel {
+        if let existing = orderedIDs.lazy.compactMap({ sessions[$0] }).last(where: { $0.server.id == server.id }) {
+            currentSessionID = existing.sessionID
+            return existing
+        }
+        return createNewSession(for: server)
+    }
+
+    /// 始终创建新会话，即使该服务器已有打开的标签页。
+    @MainActor
+    @discardableResult
+    func createNewSession(for server: Server) -> TerminalViewModel {
+        let session = TerminalViewModel(server: server)
+        sessions[session.sessionID] = session
+        orderedIDs.append(session.sessionID)
+        currentSessionID = session.sessionID
+        return session
+    }
+
+    @MainActor
+    func configureSessions(with context: ModelContext) {
+        for session in sessions.values {
+            session.configure(modelContext: context)
         }
     }
 
     @MainActor
-    func select(_ id: UUID) {
+    func select(_ session: TerminalViewModel) {
+        select(id: session.sessionID)
+    }
+
+    @MainActor
+    func select(id: UUID) {
         guard sessions[id] != nil else { return }
         currentSessionID = id
     }
 
-    var currentSession: TerminalViewModel? {
-        guard let id = currentSessionID else { return nil }
-        return sessions[id]
-    }
-
-    /// 关闭并移除一个会话（主动断开 SSH）。
     @MainActor
     func closeSession(id: UUID) {
-        sessions[id]?.disconnect()
-        sessions.removeValue(forKey: id)
+        guard sessions[id] != nil else { return }
+        sessions.removeValue(forKey: id)?.disconnect()
         orderedIDs.removeAll { $0 == id }
-        if currentSessionID == id {
-            currentSessionID = orderedIDs.last
-        }
+        guard currentSessionID == id else { return }
+
+        currentSessionID = orderedIDs.last
     }
 
-    /// 服务器被删除时调用：断开会话并移除，避免孤儿连接。
     @MainActor
     func handleServerDeleted(id: UUID) {
-        closeSession(id: id)
+        let affectedIDs = orderedIDs.filter { sessions[$0]?.server.id == id }
+        affectedIDs.forEach { closeSession(id: $0) }
     }
-
-    var hasActiveSessions: Bool { !sessions.isEmpty }
 }
 
 // MARK: - 环境注入

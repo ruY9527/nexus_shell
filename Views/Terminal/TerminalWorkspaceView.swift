@@ -45,7 +45,7 @@ struct TerminalWorkspaceView: View {
             sessionTabBar
             Divider()
             TerminalView(server: current.server, viewModel: current)
-                .id(current.server.id) // 切换会话时重建视图树，但共享同一个 ViewModel（连接保留）
+                .id(current.sessionID) // 每个会话独立视图身份，ViewModel 与连接由管理器保留
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -64,6 +64,7 @@ struct TerminalWorkspaceView: View {
                 ForEach(orderedSessions, id: \.id) { entry in
                     sessionTab(id: entry.id, viewModel: entry.viewModel)
                 }
+                newSessionMenu
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -79,7 +80,7 @@ struct TerminalWorkspaceView: View {
             Circle()
                 .fill(viewModel.isConnected ? Color.green : (viewModel.isConnecting ? Color.orange : Color.gray))
                 .frame(width: 6, height: 6)
-            Text(viewModel.server.name)
+            Text(tabTitle(for: viewModel))
                 .font(.subheadline.weight(isCurrent ? .semibold : .regular))
                 .lineLimit(1)
             Button {
@@ -108,6 +109,49 @@ struct TerminalWorkspaceView: View {
         .onTapGesture {
             sessionManager.select(id)
         }
+    }
+
+    private var newSessionMenu: some View {
+        Menu {
+            if let current = sessionManager.currentSession {
+                Button {
+                    createSession(for: current.server)
+                } label: {
+                    Label("New session for current server", systemImage: "plus.rectangle.on.rectangle")
+                }
+                Divider()
+            }
+            ForEach(servers) { server in
+                Button {
+                    createSession(for: server)
+                } label: {
+                    Label(server.name, systemImage: "server.rack")
+                }
+                .accessibilityLabel("New session for \(server.name)")
+            }
+        } label: {
+            Image(systemName: "plus")
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 34, height: 34)
+                .background(Color.accentColor.opacity(0.14))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+        .accessibilityLabel("New Session")
+        .accessibilityHint("Create another terminal session")
+    }
+
+    private func createSession(for server: Server) {
+        let session = sessionManager.createNewSession(for: server)
+        session.configure(modelContext: modelContext)
+    }
+
+    private func tabTitle(for session: TerminalViewModel) -> String {
+        let sameServerSessions = sessionManager.orderedSessions.filter { $0.server.id == session.server.id }
+        guard sameServerSessions.count > 1,
+              let index = sameServerSessions.firstIndex(where: { $0.sessionID == session.sessionID }) else {
+            return session.server.name
+        }
+        return "\(session.server.name) #\(index + 1)"
     }
 
     // MARK: - 快速启动台

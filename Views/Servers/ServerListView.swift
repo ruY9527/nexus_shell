@@ -281,10 +281,14 @@ private struct ServerCard: View {
     let onDelete: () -> Void
     let onCopySSH: () -> Void
 
-    private var isSessionActive: Bool { sessionManager.sessions[server.id] != nil }
+    private var serverSessions: [TerminalViewModel] {
+        sessionManager.sessions.values.filter { $0.server.id == server.id }
+    }
+    private var isSessionActive: Bool { !serverSessions.isEmpty }
     private var sessionStatus: NXConnectionStatus {
-        guard let vm = sessionManager.sessions[server.id] else { return .disconnected }
-        return vm.isConnected ? .connected : (vm.isConnecting ? .connecting : .disconnected)
+        if serverSessions.contains(where: { $0.isConnected }) { return .connected }
+        if serverSessions.contains(where: { $0.isConnecting }) { return .connecting }
+        return .disconnected
     }
 
     var body: some View {
