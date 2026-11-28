@@ -49,6 +49,15 @@
 		C2010000000000000000002 /* FileBrowserViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2020000000000000000002 /* FileBrowserViewModel.swift */; };
 		C2010000000000000000003 /* FileBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2020000000000000000003 /* FileBrowserView.swift */; };
 		C2010000000000000000004 /* RemoteFileItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2020000000000000000004 /* RemoteFileItemTests.swift */; };
+		B3010000000000000000001 /* BackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000001 /* BackupService.swift */; };
+		B3010000000000000000002 /* BackupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000002 /* BackupViewModel.swift */; };
+		B3010000000000000000003 /* BackupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000003 /* BackupView.swift */; };
+		B3010000000000000000004 /* DataFileDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000004 /* DataFileDocument.swift */; };
+		B3010000000000000000005 /* BatchCommandService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000005 /* BatchCommandService.swift */; };
+		B3010000000000000000006 /* BatchCommandViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000006 /* BatchCommandViewModel.swift */; };
+		B3010000000000000000007 /* BatchCommandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000007 /* BatchCommandView.swift */; };
+		B3010000000000000000008 /* BackupServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000008 /* BackupServiceTests.swift */; };
+		B3010000000000000000009 /* BatchCommandServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3020000000000000000009 /* BatchCommandServiceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -96,6 +105,15 @@
 		C2020000000000000000002 /* FileBrowserViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserViewModel.swift; sourceTree = "<group>"; };
 		C2020000000000000000003 /* FileBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserView.swift; sourceTree = "<group>"; };
 		C2020000000000000000004 /* RemoteFileItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFileItemTests.swift; sourceTree = "<group>"; };
+		B3020000000000000000001 /* BackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupService.swift; sourceTree = "<group>"; };
+		B3020000000000000000002 /* BackupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupViewModel.swift; sourceTree = "<group>"; };
+		B3020000000000000000003 /* BackupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupView.swift; sourceTree = "<group>"; };
+		B3020000000000000000004 /* DataFileDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataFileDocument.swift; sourceTree = "<group>"; };
+		B3020000000000000000005 /* BatchCommandService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandService.swift; sourceTree = "<group>"; };
+		B3020000000000000000006 /* BatchCommandViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandViewModel.swift; sourceTree = "<group>"; };
+		B3020000000000000000007 /* BatchCommandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandView.swift; sourceTree = "<group>"; };
+		B3020000000000000000008 /* BackupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupServiceTests.swift; sourceTree = "<group>"; };
+		B3020000000000000000009 /* BatchCommandServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandServiceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,6 +131,7 @@
 		05A558EC1B256E8AD6C191D9 /* Servers */ = {
 			isa = PBXGroup;
 			children = (
+				B3020000000000000000007 /* BatchCommandView.swift */,
 				C2020000000000000000003 /* FileBrowserView.swift */,
 				AFA07DCA6FC3A1B6D6090010 /* ServerEditView.swift */,
 				C658DE27CBBE0ADE45F5C1DB /* ServerListView.swift */,
@@ -136,6 +155,8 @@
 		3F0430A12C2315FD7E2F4AD9 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				B3020000000000000000005 /* BatchCommandService.swift */,
+				B3020000000000000000001 /* BackupService.swift */,
 				C88A3565513161E905FB8228 /* BiometricService.swift */,
 				8170B22A008CA1FA208129F1 /* CommandHistoryService.swift */,
 				B2020000000000000000001 /* CommandCompletionService.swift */,
@@ -186,6 +207,8 @@
 		A1040000000000000000001 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				B3020000000000000000009 /* BatchCommandServiceTests.swift */,
+				B3020000000000000000008 /* BackupServiceTests.swift */,
 				A1020000000000000000001 /* ANSIParserTests.swift */,
 				A1020000000000000000002 /* ANSIStyleTests.swift */,
 				A1020000000000000000003 /* TerminalBufferTests.swift */,
@@ -226,6 +249,8 @@
 		A999E32B12FAC2E23BFA27D2 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
+				B3020000000000000000006 /* BatchCommandViewModel.swift */,
+				B3020000000000000000002 /* BackupViewModel.swift */,
 				559BDB4F88D57414FE4EBD6F /* ServerEditViewModel.swift */,
 				10BD9DF326C63E2B98689078 /* ServerListViewModel.swift */,
 				ADE49C45DACE5E830D786291 /* SettingsViewModel.swift */,
@@ -238,6 +263,7 @@
 		CC3383BBC2B021F6DAA62050 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				B3020000000000000000003 /* BackupView.swift */,
 				F76CA4FA5E5C33A3E9310F01 /* SettingsView.swift */,
 			);
 			path = Settings;
@@ -265,6 +291,7 @@
 		FBAE4AEBE7D7DC38711853D2 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				B3020000000000000000004 /* DataFileDocument.swift */,
 				53659BAF42180CAD764F9FBD /* ANSIParser.swift */,
 				A1B2C3D4E5F60718293A4B5D /* AppLogger.swift */,
 				7FBD4BEFD77F1EEB907F5723 /* Extensions.swift */,
@@ -367,6 +394,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B3010000000000000000001 /* BackupService.swift in Sources */,
+				B3010000000000000000002 /* BackupViewModel.swift in Sources */,
+				B3010000000000000000003 /* BackupView.swift in Sources */,
+				B3010000000000000000004 /* DataFileDocument.swift in Sources */,
+				B3010000000000000000005 /* BatchCommandService.swift in Sources */,
+				B3010000000000000000006 /* BatchCommandViewModel.swift in Sources */,
+				B3010000000000000000007 /* BatchCommandView.swift in Sources */,
 				20D59D125C6E478ADAD132A9 /* ANSIParser.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* AppLogger.swift in Sources */,
 				B2C3D4E5F60718293A4B5C6D /* KnownHost.swift in Sources */,
@@ -406,6 +440,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B3010000000000000000008 /* BackupServiceTests.swift in Sources */,
+				B3010000000000000000009 /* BatchCommandServiceTests.swift in Sources */,
 				A1010000000000000000001 /* ANSIParserTests.swift in Sources */,
 				A1010000000000000000002 /* ANSIStyleTests.swift in Sources */,
 				A1010000000000000000003 /* TerminalBufferTests.swift in Sources */,

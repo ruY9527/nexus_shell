@@ -12,6 +12,7 @@ struct ServerListView: View {
     @State private var showDeleteConfirmation: Bool = false
     @State private var serverToDelete: Server?
     @State private var fileBrowserServer: Server?
+    @State private var showBatchCommand = false
     /// 分组编辑状态
     @State private var groupSheetMode: GroupSheetMode?
     @State private var groupToDelete: ServerGroup?
@@ -42,6 +43,13 @@ struct ServerListView: View {
             .navigationTitle("Servers")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
+                ToolbarItem(placement: .secondaryAction) {
+                    Button { showBatchCommand = true } label: {
+                        Image(systemName: "play.rectangle.on.rectangle")
+                    }
+                    .accessibilityLabel(String(localized: "Batch Command"))
+                    .disabled(viewModel?.servers.isEmpty ?? true)
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button {
@@ -74,6 +82,9 @@ struct ServerListView: View {
             }
             .sheet(item: $fileBrowserServer) { server in
                 FileBrowserView(server: server)
+            }
+            .sheet(isPresented: $showBatchCommand) {
+                BatchCommandView(servers: viewModel?.servers ?? [])
             }
             .navigationDestination(isPresented: $showTerminal) {
                 if let selectedServer {

@@ -60,6 +60,13 @@ private struct ConnectionParams: Sendable {
     let passphrase: String?
 }
 
+/// 不含 SwiftData 对象的连接快照，可安全传入批量命令的并发任务。
+struct SSHConnectionTarget: Sendable {
+    let host: String
+    let port: Int
+    let username: String
+}
+
 // MARK: - SSHService
 
 @Observable
@@ -183,9 +190,17 @@ final class SSHService: NSObject, @unchecked Sendable {
                  password: String? = nil,
                  privateKeyPath: String? = nil,
                  passphrase: String? = nil) async throws {
-        let params = ConnectionParams(host: server.host,
-                                      port: server.port,
-                                      username: server.username,
+        let target = SSHConnectionTarget(host: server.host, port: server.port, username: server.username)
+        try await connect(to: target, password: password, privateKeyPath: privateKeyPath, passphrase: passphrase)
+    }
+
+    func connect(to target: SSHConnectionTarget,
+                 password: String? = nil,
+                 privateKeyPath: String? = nil,
+                 passphrase: String? = nil) async throws {
+        let params = ConnectionParams(host: target.host,
+                                      port: target.port,
+                                      username: target.username,
                                       password: password,
                                       privateKeyPath: privateKeyPath,
                                       passphrase: passphrase)

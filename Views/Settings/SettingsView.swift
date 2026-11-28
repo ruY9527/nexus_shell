@@ -412,6 +412,11 @@ struct SettingsView: View {
 
     private var dataSection: some View {
         Section("Data") {
+            NavigationLink {
+                BackupView { viewModel?.loadSettings() }
+            } label: {
+                Label("Backup & Restore", systemImage: "shippingbox.and.arrow.backward")
+            }
             Button {
                 showClearHistory = true
             } label: {
