@@ -8,8 +8,8 @@ struct TerminalTheme: Identifiable, Equatable {
     let foreground: Color
     let cursor: Color
     let selection: Color
-    let palette: [Color]
     let isDark: Bool
+    let palette: [Color]
 
     /// 取 ANSI 色板中的颜色；索引越界时回退前景色。
     func color(index: Int) -> Color {
@@ -72,7 +72,7 @@ enum TerminalThemeStore {
     }
 
     static var current: TerminalTheme {
-        TerminalTheme.all.first { $0.id == currentID } ?? .tokyoNight
+        TerminalTheme.all.first(where: { $0.id == currentID }) ?? .tokyoNight
     }
 
     static func select(_ id: String) {

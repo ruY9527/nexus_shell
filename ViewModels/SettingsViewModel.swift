@@ -5,7 +5,7 @@ import SwiftData
 @Observable
 final class SettingsViewModel {
     var biometricEnabled: Bool = false
-    var biometricType: BiometricType = .none
+    var biometricType: BiometricService.BiometricType = .none
     var autoLockTimeout: TimeInterval = 300
     var defaultPort: String = "22"
     var sshConnectionTimeout: TimeInterval = 10
