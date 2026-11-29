@@ -22,7 +22,7 @@ final class TerminalSessionManager {
     /// 打开服务器时聚焦其最近会话；没有会话时才创建。
     @MainActor
     func session(for server: Server) -> TerminalViewModel {
-        if let existing = orderedIDs.lazy.compactMap({ sessions[$0] }).last(where: { $0.server.id == server.id }) {
+        if let existing = orderedIDs.lazy.compactMap({ self.sessions[$0] }).last(where: { $0.server.id == server.id }) {
             currentSessionID = existing.sessionID
             return existing
         }

@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 
+@MainActor
 struct FileBrowserView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -20,7 +21,7 @@ struct FileBrowserView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                palette.background.ignoresSafeArea()
+                palette.surfaceCanvas.ignoresSafeArea()
                 VStack(spacing: 0) {
                     pathBar
                     if let error = viewModel.errorMessage { errorBanner(error) }
@@ -101,7 +102,7 @@ struct FileBrowserView: View {
             }
             .disabled(viewModel.currentPath == "/" || viewModel.currentPath == "~" || viewModel.isBusy)
             .accessibilityLabel("Parent Directory")
-            Image(systemName: "folder.fill").foregroundStyle(NexusTheme.brand)
+            Image(systemName: "folder.fill").foregroundStyle(palette.brand)
             Text(viewModel.currentPath)
                 .font(.system(.caption, design: .monospaced))
                 .lineLimit(1)
@@ -110,7 +111,7 @@ struct FileBrowserView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
-        .background(palette.cardBackground)
+        .background(palette.card)
     }
 
     private var fileList: some View {
@@ -124,7 +125,7 @@ struct FileBrowserView: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: item.isDirectory ? "folder.fill" : "doc")
-                        .foregroundStyle(item.isDirectory ? NexusTheme.brand : palette.secondaryText)
+                        .foregroundStyle(item.isDirectory ? palette.brand : palette.secondaryText)
                         .frame(width: 24)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.name).foregroundStyle(palette.primaryText)
@@ -142,7 +143,7 @@ struct FileBrowserView: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(item.isDirectory ? "Open folder \(item.name)" : "Download \(item.name)")
-            .listRowBackground(palette.cardBackground)
+            .listRowBackground(palette.card)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -155,13 +156,13 @@ struct FileBrowserView: View {
 
     private func errorBanner(_ message: String) -> some View {
         HStack(alignment: .top) {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(NexusTheme.danger)
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(palette.error)
             Text(message).font(.caption).foregroundStyle(palette.primaryText)
             Spacer()
             Button("Retry") { Task { await viewModel.connect() } }.font(.caption.bold())
         }
         .padding()
-        .background(NexusTheme.danger.opacity(0.1))
+        .background(palette.error.opacity(0.1))
     }
 
     private func hostKeyAlert(_ decision: HostKeyDecision) -> Alert {

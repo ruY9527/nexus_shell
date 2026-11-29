@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 
+@MainActor
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
@@ -167,6 +168,7 @@ struct ContentView: View {
     }
 }
 
+@MainActor
 struct LockScreenView: View {
     @Binding var isUnlocked: Bool
     @State private var showError: Bool = false

@@ -107,7 +107,7 @@ struct TerminalWorkspaceView: View {
         .background(isCurrent ? Color.accentColor.opacity(0.16) : Color.secondary.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .onTapGesture {
-            sessionManager.select(id)
+            sessionManager.select(id: id)
         }
     }
 

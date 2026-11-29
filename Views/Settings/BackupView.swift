@@ -6,7 +6,7 @@ struct BackupView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
     @State private var viewModel: BackupViewModel?
-    let onImport: () -> Void
+    let onImport: @MainActor () -> Void
 
     private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
 

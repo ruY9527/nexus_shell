@@ -149,7 +149,7 @@ final class SFTPService: NSObject, @unchecked Sendable {
         pendingHostKey = nil
         cachedHomeDirectory = nil
 
-        try await cleanup()
+        await cleanup()
 
         // TOFU 配置：鉴权回调拿不到目标地址，连接前注入。
         validator.setConnectionHost(host, port: port)

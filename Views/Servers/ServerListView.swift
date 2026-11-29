@@ -1,6 +1,8 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
+@MainActor
 struct ServerListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
@@ -17,7 +19,7 @@ struct ServerListView: View {
     @State private var groupSheetMode: GroupSheetMode?
     @State private var groupToDelete: ServerGroup?
 
-    var onOpenTerminal: ((Server) -> Void)?
+    var onOpenTerminal: (@MainActor (Server) -> Void)?
 
     private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
 
@@ -288,6 +290,7 @@ struct ServerListView: View {
 
 // MARK: - 服务器卡片
 
+@MainActor
 private struct ServerCard: View {
     let server: Server
     let sessionManager: TerminalSessionManager

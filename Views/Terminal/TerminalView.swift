@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 
+@MainActor
 struct TerminalView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -291,6 +292,7 @@ extension TerminalView {
     }
 }
 
+@MainActor
 struct ConnectionStatusBar: View {
     @Bindable var viewModel: TerminalViewModel
     @Environment(\.colorScheme) private var colorScheme
@@ -345,6 +347,7 @@ struct ConnectionStatusBar: View {
     private var server: Server { viewModel.server }
 }
 
+@MainActor
 struct QuickCommandsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
@@ -443,6 +446,7 @@ struct QuickCommandsSheet: View {
     }
 }
 
+@MainActor
 struct CommandHistorySheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme

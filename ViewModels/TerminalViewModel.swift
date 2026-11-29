@@ -193,7 +193,7 @@ final class TerminalViewModel {
                     // 先创建空文件并设置 0600，再写入真实内容，避免默认权限窗口
                     try Data().write(to: tempURL)
                     try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tempURL.path)
-                    try keyData.write(to: tempURL, atomically: false)
+                    try keyData.write(to: tempURL, options: [])
                     privateKeyPath = tempURL.path
                 }
             }

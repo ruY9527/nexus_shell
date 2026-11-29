@@ -18,18 +18,18 @@ struct KeyVaultView: View {
                     List(viewModel.keys) { key in
                         HStack(spacing: 12) {
                             Image(systemName: "key.fill")
-                                .foregroundStyle(palette.accent)
+                                .foregroundStyle(palette.brandAccent)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(key.name).font(.body.weight(.semibold))
                                 Text(key.createdAt, style: .date)
                                     .font(.caption)
-                                    .foregroundStyle(palette.textSecondary)
+                                    .foregroundStyle(palette.secondaryText)
                             }
                             Spacer()
                             let count = viewModel.referenceCount(for: key)
                             Text(String(localized: "\(count) server(s)"))
                                 .font(.caption)
-                                .foregroundStyle(palette.textSecondary)
+                                .foregroundStyle(palette.secondaryText)
                         }
                         .padding(.vertical, 4)
                         .accessibilityLabel(String(localized: "SSH key \(key.name)"))
@@ -91,6 +91,7 @@ struct KeyVaultView: View {
     }
 }
 
+@MainActor
 private struct ImportSSHKeyView: View {
     @Environment(\.dismiss) private var dismiss
     let viewModel: KeyVaultViewModel?
@@ -138,7 +139,7 @@ private struct ImportSSHKeyView: View {
                 }
             }
             .onChange(of: viewModel?.didImportKey) { _, imported in
-                if imported { dismiss() }
+                if imported == true { dismiss() }
             }
         }
     }

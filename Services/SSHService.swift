@@ -402,7 +402,7 @@ final class SSHService: NSObject, @unchecked Sendable {
             terminalRowHeight: height,
             terminalPixelWidth: 0,
             terminalPixelHeight: 0,
-            terminalModes: [:]
+            terminalModes: SSHTerminalModes([:])
         )
 
         let task = Task { [weak self] in
@@ -487,15 +487,11 @@ final class SSHService: NSObject, @unchecked Sendable {
 
 // MARK: - Helper Extensions
 
-extension String {
-    init(buffer: ByteBuffer) {
-        var buffer = buffer
-        self = buffer.readString(length: buffer.readableBytes) ?? ""
-    }
-}
-
 /// Simple timeout helper
-private func withTimeout<T>(_ interval: TimeInterval, operation: @escaping () async throws -> T) async throws -> T {
+private func withTimeout<T: Sendable>(
+    _ interval: TimeInterval,
+    operation: @escaping @Sendable () async throws -> T
+) async throws -> T {
     try await withThrowingTaskGroup(of: T.self) { group in
         group.addTask {
             try await operation()

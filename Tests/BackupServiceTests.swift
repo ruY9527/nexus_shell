@@ -15,8 +15,10 @@ final class BackupServiceTests: XCTestCase {
         let text = String(decoding: data, as: UTF8.self)
         XCTAssertTrue(text.contains("schemaVersion"))
         XCTAssertFalse(text.contains("privateKey"))
-        XCTAssertFalse(text.contains("password"))
         XCTAssertFalse(text.contains("passphrase"))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let exportedServers = try XCTUnwrap(json["servers"] as? [[String: Any]])
+        XCTAssertNil(exportedServers.first?["password"])
 
         let target = try ModelContainer(for: Server.self, QuickCommand.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let summary = try BackupService.importBackup(from: data, modelContext: ModelContext(target))

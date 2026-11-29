@@ -34,8 +34,10 @@ final class FileBrowserViewModel {
     func configure(modelContext: ModelContext) {
         self.modelContext = modelContext
         do {
+            let host = server.host
+            let port = server.port
             let descriptor = FetchDescriptor<KnownHost>(predicate: #Predicate {
-                $0.host == server.host && $0.port == server.port
+                $0.host == host && $0.port == port
             })
             let entries = try modelContext.fetch(descriptor)
             sftpService.configureKnownHosts(entries.map { ($0.host, $0.port, $0.fingerprint) })
@@ -77,7 +79,7 @@ final class FileBrowserViewModel {
                 }
                 try Data().write(to: tempURL)
                 try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tempURL.path)
-                try keyData.write(to: tempURL, atomically: false)
+                try keyData.write(to: tempURL, options: [])
                 privateKeyPath = tempURL.path
             }
 

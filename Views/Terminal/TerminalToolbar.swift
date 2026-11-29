@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// 机械键帽风辅助工具栏：CTRL 锁定态 + 方向键 + 常用控制键 + 符号 + 命令输入行。
+@MainActor
 struct TerminalToolbar: View {
     @Bindable var viewModel: TerminalViewModel
     @Environment(\.colorScheme) private var colorScheme

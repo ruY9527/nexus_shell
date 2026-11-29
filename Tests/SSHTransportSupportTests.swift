@@ -154,7 +154,8 @@ final class SSHTransportSupportTests: XCTestCase {
         XCTAssertTrue(fingerprint.hasPrefix("SHA256:"))
         let base64Part = String(fingerprint.dropFirst("SHA256:".count))
         XCTAssertFalse(base64Part.contains("="))
-        XCTAssertNotNil(Data(base64Encoded: base64Part))
+        let padded = base64Part + String(repeating: "=", count: (4 - base64Part.count % 4) % 4)
+        XCTAssertNotNil(Data(base64Encoded: padded))
     }
 
     // MARK: - Private Key Loader Tests
