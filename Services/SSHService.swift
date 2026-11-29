@@ -1,5 +1,7 @@
 import Foundation
-@preconcurrency import NMSSH
+import Citadel
+import NIOCore
+import NIOSSH
 
 // MARK: - 错误与状态
 
@@ -67,6 +69,52 @@ struct SSHConnectionTarget: Sendable {
     let username: String
 }
 
+// MARK: - PTY 就绪门闩
+
+/// 用锁保护的就绪门闩，消除 startShell 里 continuation 的数据竞争与丢失唤醒。
+private final class PTYReadyGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Void, Error>?
+    private var isReady = false
+    private var pendingError: Error?
+
+    func wait() async throws {
+        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+            lock.lock()
+            if let error = pendingError {
+                lock.unlock()
+                cont.resume(throwing: error)
+                return
+            }
+            if isReady {
+                lock.unlock()
+                cont.resume()
+                return
+            }
+            continuation = cont
+            lock.unlock()
+        }
+    }
+
+    func signalReady() {
+        lock.lock()
+        isReady = true
+        let cont = continuation
+        continuation = nil
+        lock.unlock()
+        cont?.resume()
+    }
+
+    func signalFailure(_ error: Error) {
+        lock.lock()
+        pendingError = error
+        let cont = continuation
+        continuation = nil
+        lock.unlock()
+        cont?.resume(throwing: error)
+    }
+}
+
 // MARK: - SSHService
 
 @Observable
@@ -91,45 +139,22 @@ final class SSHService: NSObject, @unchecked Sendable {
     }
     private let config: SSHConfig
 
-    // MARK: 并发保护
-    /// 专用串行队列：所有 NMSSHSession / NMSSHChannel 操作在此串行执行。
-    private let sshQueue = DispatchQueue(label: "com.nexusshell.ssh", qos: .userInitiated)
-    /// 保护元数据（闭包、指纹表、参数快照、尺寸、重试计数），避免 delegate 线程与主线程 data race。
-    private let metadataLock = NSLock()
-
-    // 仅在 sshQueue 上访问
-    private var session: NMSSHSession?
-    private var shellChannel: NMSSHChannel?
-    private var keepAliveTimer: DispatchSourceTimer?
-
-    // 由 metadataLock 保护
-    private var _outputHandler: ((String) -> Void)?
-    private var _connectionParams: ConnectionParams?
-    private var _knownFingerprints: [String: String] = [:]
-    private var _lastSize: (width: Int, height: Int)?
-    /// 指纹被阻断时记录待确认决策，供 performConnect 判定失败原因
-    private var _pendingHostKey: HostKeyDecision?
-
-    private var outputHandler: ((String) -> Void)? {
-        get { metadataLock.lock(); defer { metadataLock.unlock() }; return _outputHandler }
-        set { metadataLock.lock(); _outputHandler = newValue; metadataLock.unlock() }
-    }
-    private var connectionParams: ConnectionParams? {
-        get { metadataLock.lock(); defer { metadataLock.unlock() }; return _connectionParams }
-        set { metadataLock.lock(); _connectionParams = newValue; metadataLock.unlock() }
-    }
-    private var lastSize: (width: Int, height: Int)? {
-        get { metadataLock.lock(); defer { metadataLock.unlock() }; return _lastSize }
-        set { metadataLock.lock(); _lastSize = newValue; metadataLock.unlock() }
-    }
+    // MARK: 内部状态（全部由 connectionLock 保护）
+    private var client: SSHClient?
+    private var ttyWriter: TTYStdinWriter?
+    private var ptyTask: Task<Void, Never>?
+    private var lastSize: (width: Int, height: Int)?
+    private var isIntentionalDisconnect = false
+    private let validator = TOFUHostKeyValidator()
+    private let connectionLock = NSLock()
+    private var connectionParams: ConnectionParams?
 
     init(config: SSHConfig = SSHConfig()) {
         self.config = config
-        super.init()
     }
 
     deinit {
-        keepAliveTimer?.cancel()
+        ptyTask?.cancel()
     }
 
     // MARK: - 状态更新（统一回主线程）
@@ -151,37 +176,13 @@ final class SSHService: NSObject, @unchecked Sendable {
     // MARK: - 指纹基线注入（TOFU）
 
     func configureKnownHosts(_ entries: [(host: String, port: Int, fingerprint: String)]) {
-        metadataLock.lock()
-        _knownFingerprints = Dictionary(uniqueKeysWithValues: entries.map { ("\($0.host):\($0.port)", $0.fingerprint) })
-        metadataLock.unlock()
+        let fingerprints = Dictionary(uniqueKeysWithValues: entries.map { ("\($0.host):\($0.port)", $0.fingerprint) })
+        validator.updateKnownFingerprints(fingerprints)
     }
 
     /// 用户确认信任后调用：写入基线，下一次连接生效。
     func rememberFingerprint(host: String, port: Int, fingerprint: String) {
-        metadataLock.lock()
-        _knownFingerprints["\(host):\(port)"] = fingerprint
-        _pendingHostKey = nil
-        metadataLock.unlock()
-    }
-
-    private func trustedFingerprint(for key: String) -> String? {
-        metadataLock.lock()
-        defer { metadataLock.unlock() }
-        return _knownFingerprints[key]
-    }
-
-    private func setPendingHostKey(_ decision: HostKeyDecision?) {
-        metadataLock.lock()
-        _pendingHostKey = decision
-        metadataLock.unlock()
-    }
-
-    private func takePendingHostKey() -> HostKeyDecision? {
-        metadataLock.lock()
-        defer { metadataLock.unlock() }
-        let value = _pendingHostKey
-        _pendingHostKey = nil
-        return value
+        validator.remember(host: host, port: port, fingerprint: fingerprint)
     }
 
     // MARK: - 连接
@@ -209,7 +210,17 @@ final class SSHService: NSObject, @unchecked Sendable {
             throw SSHError.invalidConfiguration
         }
 
+        connectionLock.lock()
+        if let existingClient = client {
+            isIntentionalDisconnect = true
+            ptyTask?.cancel()
+            ttyWriter = nil
+            Task { try? await existingClient.close() }
+            client = nil
+        }
         connectionParams = params
+        connectionLock.unlock()
+
         applyState(.connecting)
 
         do {
@@ -223,63 +234,85 @@ final class SSHService: NSObject, @unchecked Sendable {
         }
     }
 
-    /// 在 sshQueue 上完成 socket + 认证（同步阻塞调用包进 continuation）。
+    /// 建立 SSH 连接并进行认证。
     private func performConnect(_ params: ConnectionParams) async throws {
-        try await withCheckedThrowingContinuation { continuation in
-            sshQueue.async { [weak self] in
-                guard let self else {
-                    continuation.resume(throwing: SSHError.notConnected)
-                    return
+        // TOFU 配置：目标地址在鉴权回调里拿不到，连接前注入。
+        validator.setConnectionHost(params.host, port: params.port)
+        validator.updateTrustAllHostKeys(config.trustAllHostKeys)
+        validator.setOnHostKeyDecision(onHostKeyDecision)
+
+        let authMethod: SSHAuthenticationMethod
+        if let privateKeyPath = params.privateKeyPath {
+            authMethod = try SSHPrivateKeyLoader.loadPrivateKey(
+                from: privateKeyPath,
+                passphrase: params.passphrase,
+                username: params.username
+            )
+        } else if let password = params.password {
+            authMethod = .passwordBased(username: params.username, password: password)
+        } else {
+            throw SSHError.authenticationFailed(String(localized: "No credentials provided", comment: "SSH auth error"))
+        }
+
+        // Citadel 0.12.1: init 只有四个标签；connectTimeout 是初始化后可写属性。
+        var settings = SSHClientSettings(
+            host: params.host,
+            port: params.port,
+            authenticationMethod: { authMethod },
+            hostKeyValidator: .custom(validator)
+        )
+        settings.connectTimeout = TimeAmount.seconds(Int64(config.connectionTimeout))
+
+        do {
+            let client = try await SSHClient.connect(to: settings)
+            connectionLock.lock()
+            self.client = client
+            // 新连接已就绪，后续断开视为意外断开（旧连接的抑制标志到此结束）。
+            self.isIntentionalDisconnect = false
+            connectionLock.unlock()
+
+            // onDisconnect 是 @Sendable () -> Void，无参数。
+            // 仅当断开的正是当前 client 时才处理，避免旧连接的延迟回调干扰新会话。
+            client.onDisconnect { [weak self] in
+                guard let self else { return }
+                self.connectionLock.lock()
+                let isCurrent = self.client === client
+                self.connectionLock.unlock()
+                if isCurrent {
+                    self.handleUnexpectedDisconnect()
                 }
-
-                let session = NMSSHSession(host: params.host, port: params.port, andUsername: params.username)
-                session.timeout = NSNumber(value: self.config.connectionTimeout)
-                session.delegate = self
-                session.connect()
-
-                guard session.isConnected else {
-                    // 若因 Host Key 未确认而阻断，返回专门错误，避免误报"连接失败"
-                    let pending = self.takePendingHostKey()
-                    if pending != nil {
-                        continuation.resume(throwing: SSHError.hostKeyPending)
-                    } else {
-                        continuation.resume(throwing: SSHError.connectionFailed(
-                            String(localized: "Could not connect to \(params.host):\(params.port)", comment: "SSH connection detail")))
-                    }
-                    return
-                }
-
-                if let privateKeyPath = params.privateKeyPath {
-                    // 私钥场景：andPassword 即私钥 Passphrase
-                    _ = session.authenticate(byPublicKey: nil, privateKey: privateKeyPath, andPassword: params.passphrase)
-                } else if let password = params.password {
-                    _ = session.authenticate(byPassword: password)
-                }
-
-                guard session.isAuthorized else {
-                    session.disconnect()
-                    continuation.resume(throwing: SSHError.authenticationFailed(
-                        String(localized: "Invalid credentials for \(params.username)", comment: "SSH auth detail")))
-                    return
-                }
-
-                self.session = session
-                self.startKeepAlive()
-                continuation.resume()
             }
+        } catch {
+            if validator.takePendingDecision() != nil || error is TOFUValidationError {
+                throw SSHError.hostKeyPending
+            }
+            let message = error.localizedDescription
+            let lowered = message.lowercased()
+            if lowered.contains("timeout") || lowered.contains("timed out") {
+                throw SSHError.timeout
+            }
+            if lowered.contains("auth") || lowered.contains("password") || lowered.contains("permission denied") {
+                throw SSHError.authenticationFailed(message)
+            }
+            throw SSHError.connectionFailed(message)
         }
     }
 
     // MARK: - 断开（异步，绝不阻塞主线程）
 
     func disconnect() {
-        // 强持有到串行清理完成，避免局部服务在异步断连前释放。
-        sshQueue.async {
-            self.stopKeepAlive()
-            self.shellChannel?.closeShell()
-            self.session?.disconnect()
-            self.shellChannel = nil
-            self.session = nil
+        connectionLock.lock()
+        isIntentionalDisconnect = true
+        let client = self.client
+        let task = self.ptyTask
+        self.client = nil
+        self.ttyWriter = nil
+        self.ptyTask = nil
+        connectionLock.unlock()
+
+        task?.cancel()
+        Task {
+            try? await client?.close()
             self.applyState(.disconnected)
         }
     }
@@ -287,177 +320,194 @@ final class SSHService: NSObject, @unchecked Sendable {
     // MARK: - 执行命令 / 交互输入（接入 commandTimeout）
 
     func execute(_ command: String) async throws -> String {
-        try await withCheckedThrowingContinuation { continuation in
-            sshQueue.async { [weak self] in
-                guard let self, let session = self.session, session.isConnected else {
-                    continuation.resume(throwing: SSHError.notConnected)
-                    return
-                }
-                var error: NSError?
-                let response: String? = session.channel.execute(command,
-                                                               error: &error,
-                                                               timeout: NSNumber(value: self.config.commandTimeout))
-                if let error {
-                    continuation.resume(throwing: SSHError.commandFailed(error.localizedDescription))
-                } else {
-                    continuation.resume(returning: response ?? "")
-                }
+        connectionLock.lock()
+        let client = self.client
+        connectionLock.unlock()
+
+        guard let client = client else {
+            throw SSHError.notConnected
+        }
+
+        do {
+            let output = try await withTimeout(config.commandTimeout) {
+                try await client.executeCommand(command)
             }
+            return String(buffer: output)
+        } catch {
+            if error is TimeoutError {
+                throw SSHError.timeout
+            }
+            throw SSHError.commandFailed(error.localizedDescription)
         }
     }
 
+    /// 仅发送用户真实输入——绝不向 PTY stdin 写任何保活字节。
     func sendInput(_ input: String) {
-        sshQueue.async { [weak self] in
-            guard let self, let channel = self.shellChannel else {
-                self?.setLastError(String(localized: "Shell not connected", comment: "SSH shell error"))
-                return
-            }
-            var error: NSError?
-            let success = channel.write(input, error: &error, timeout: NSNumber(value: self.config.commandTimeout))
-            if !success || error != nil {
-                let message = error?.localizedDescription ?? String(localized: "Write failed", comment: "SSH write error")
+        connectionLock.lock()
+        let writer = self.ttyWriter
+        connectionLock.unlock()
+
+        guard let writer = writer else {
+            setLastError(String(localized: "Shell not connected", comment: "SSH shell error"))
+            return
+        }
+
+        Task {
+            do {
+                // TTYStdinWriter.write 签名为 write(_ buffer: ByteBuffer)，非 inout。
+                try await writer.write(ByteBuffer(string: input))
+            } catch {
+                let message = error.localizedDescription
                 AppLogger.ssh.error("Shell write failed: \(message, privacy: .public)")
-                self.setLastError(message)
+                setLastError(message)
             }
         }
     }
 
     func resizeTerminal(width: Int, height: Int) {
         guard width > 0, height > 0 else { return }
-        sshQueue.async { [weak self] in
-            guard let self else { return }
-            self.lastSize = (width, height)
-            _ = self.shellChannel?.requestSizeWidth(UInt(width), height: UInt(height))
+        connectionLock.lock()
+        lastSize = (width, height)
+        let writer = self.ttyWriter
+        connectionLock.unlock()
+
+        if let writer = writer {
+            Task {
+                try? await writer.changeSize(cols: width, rows: height, pixelWidth: 0, pixelHeight: 0)
+            }
         }
     }
 
     // MARK: - Shell
 
     func startShell(outputHandler: @escaping (String) -> Void) async throws {
-        self.outputHandler = outputHandler
+        connectionLock.lock()
+        let client = self.client
+        let size = self.lastSize
+        connectionLock.unlock()
 
-        try await withCheckedThrowingContinuation { continuation in
-            sshQueue.async { [weak self] in
-                guard let self, let session = self.session, session.isConnected else {
-                    continuation.resume(throwing: SSHError.notConnected)
-                    return
-                }
-                let channel = NMSSHChannel(session: session)
-                channel.requestPty = true
-                channel.delegate = self
-                do {
-                    try channel.startShell()
-                    self.shellChannel = channel
-                    // 连接建立后立即同步一次 PTY 尺寸
-                    if let size = self.lastSize {
-                        _ = channel.requestSizeWidth(UInt(size.width), height: UInt(size.height))
+        guard let client = client else {
+            throw SSHError.notConnected
+        }
+
+        let gate = PTYReadyGate()
+        let term = "xterm-256color"
+        let width = size?.width ?? 80
+        let height = size?.height ?? 24
+
+        let ptyRequest = SSHChannelRequestEvent.PseudoTerminalRequest(
+            wantReply: true,
+            term: term,
+            terminalCharacterWidth: width,
+            terminalRowHeight: height,
+            terminalPixelWidth: 0,
+            terminalPixelHeight: 0,
+            terminalModes: [:]
+        )
+
+        let task = Task { [weak self] in
+            do {
+                // withPTY 的 perform 闭包返回后通道即关闭，所有输出处理都在闭包内完成。
+                try await client.withPTY(ptyRequest) { inbound, outbound in
+                    // 先放行就绪门闩：即使 self 已释放，startShell 的 wait() 也不会挂死。
+                    // signalReady 与写入 ttyWriter 之间没有挂起点，wait() 恢复执行前
+                    // ttyWriter 必定已就位。
+                    gate.signalReady()
+                    guard let self else { return }
+                    self.connectionLock.lock()
+                    self.ttyWriter = outbound
+                    let currentSize = self.lastSize
+                    self.connectionLock.unlock()
+
+                    if let currentSize {
+                        try? await outbound.changeSize(
+                            cols: currentSize.width,
+                            rows: currentSize.height,
+                            pixelWidth: 0,
+                            pixelHeight: 0
+                        )
                     }
-                    continuation.resume()
-                } catch {
-                    AppLogger.ssh.error("Failed to start shell: \(error.localizedDescription, privacy: .public)")
-                    continuation.resume(throwing: SSHError.commandFailed(
-                        String(localized: "Failed to start shell", comment: "SSH shell error")))
+
+                    for try await output in inbound {
+                        switch output {
+                        case .stdout(let buffer):
+                            let text = String(buffer: buffer)
+                            DispatchQueue.main.async { outputHandler(text) }
+                        case .stderr(let buffer):
+                            let text = String(buffer: buffer)
+                            DispatchQueue.main.async { outputHandler("[ERROR] \(text)") }
+                        }
+                    }
                 }
+                self?.handlePTYEnded()
+            } catch {
+                gate.signalFailure(SSHError.commandFailed(error.localizedDescription))
+                self?.handlePTYEnded()
             }
+        }
+
+        connectionLock.lock()
+        ptyTask = task
+        connectionLock.unlock()
+
+        try await gate.wait()
+    }
+
+    private func handlePTYEnded() {
+        connectionLock.lock()
+        ptyTask = nil
+        ttyWriter = nil
+        let intentional = isIntentionalDisconnect
+        connectionLock.unlock()
+
+        if !intentional {
+            handleUnexpectedDisconnect()
         }
     }
 
     // MARK: - 连接活性监测（绝不写 stdin）
 
-    private func startKeepAlive() {
-        stopKeepAlive()
-        let timer = DispatchSource.makeTimerSource(queue: sshQueue)
-        timer.schedule(deadline: .now() + config.keepAliveInterval, repeating: config.keepAliveInterval)
-        timer.setEventHandler { [weak self] in
-            guard let self else { return }
-            // 只检测连接活性；不向 shellChannel 写任何字节（避免破坏 vim/nano/top）
-            guard self.session?.isConnected == true else {
-                self.handleUnexpectedDisconnect()
-                return
-            }
-        }
-        timer.resume()
-        keepAliveTimer = timer
-    }
-
-    private func stopKeepAlive() {
-        keepAliveTimer?.cancel()
-        keepAliveTimer = nil
-    }
-
-    // MARK: - 意外断线与自动重连
-
     private func handleUnexpectedDisconnect() {
-        // 调用方保证在 sshQueue 上下文
-        stopKeepAlive()
-        shellChannel?.closeShell()
-        shellChannel = nil
-        session = nil
-        applyState(.disconnected)
-        DispatchQueue.main.async { [weak self] in
-            self?.onUnexpectedDisconnect?()
-        }
-    }
-}
+        connectionLock.lock()
+        let wasConnected = self.client != nil
+        ptyTask?.cancel()
+        ptyTask = nil
+        ttyWriter = nil
+        client = nil
+        connectionLock.unlock()
 
-// MARK: - NMSSHChannelDelegate（输出回到主线程）
-
-extension SSHService: NMSSHChannelDelegate {
-    func channel(_ channel: NMSSHChannel, didReadData message: String) {
-        let handler = outputHandler
-        DispatchQueue.main.async { handler?(message) }
-    }
-
-    func channel(_ channel: NMSSHChannel, didReadError error: String) {
-        let handler = outputHandler
-        DispatchQueue.main.async { handler?("[ERROR] \(error)") }
-    }
-
-    func channelDidClose(_ channel: NMSSHChannel) {
-        sshQueue.async { [weak self] in
-            guard let self, self.shellChannel === channel else { return }
-            self.handleUnexpectedDisconnect()
-        }
-    }
-}
-
-// MARK: - NMSSHSessionDelegate（Host Key TOFU）
-
-extension SSHService: NMSSHSessionDelegate {
-    func session(_ session: NMSSHSession, shouldConnectToHostWithFingerprint fingerprint: String) -> Bool {
-        let host = connectionParams?.host ?? "unknown"
-        let port = connectionParams?.port ?? 0
-        let key = "\(host):\(port)"
-
-        if config.trustAllHostKeys { return true }
-
-        if let known = trustedFingerprint(for: key) {
-            if known == fingerprint { return true }
-            // 指纹变更：默认阻断，强警告 MITM 风险
-            let decision = HostKeyDecision.changed(host: host, port: port, previous: known, current: fingerprint)
-            setPendingHostKey(decision)
+        if wasConnected {
+            applyState(.disconnected)
             DispatchQueue.main.async { [weak self] in
-                self?.onHostKeyDecision?(decision)
+                self?.onUnexpectedDisconnect?()
             }
-            return false
-        }
-
-        // 首次连接：阻断并向 UI 请求确认
-        let decision = HostKeyDecision.newHost(host: host, port: port, fingerprint: fingerprint)
-        setPendingHostKey(decision)
-        DispatchQueue.main.async { [weak self] in
-            self?.onHostKeyDecision?(decision)
-        }
-        return false
-    }
-
-    func session(_ session: NMSSHSession, didDisconnectWithError error: Error?) {
-        sshQueue.async { [weak self] in
-            guard let self, self.session === session else { return }
-            if let error {
-                AppLogger.ssh.error("Unexpected session disconnect: \(error.localizedDescription, privacy: .public)")
-            }
-            self.handleUnexpectedDisconnect()
         }
     }
 }
+
+// MARK: - Helper Extensions
+
+extension String {
+    init(buffer: ByteBuffer) {
+        var buffer = buffer
+        self = buffer.readString(length: buffer.readableBytes) ?? ""
+    }
+}
+
+/// Simple timeout helper
+private func withTimeout<T>(_ interval: TimeInterval, operation: @escaping () async throws -> T) async throws -> T {
+    try await withThrowingTaskGroup(of: T.self) { group in
+        group.addTask {
+            try await operation()
+        }
+        group.addTask {
+            try await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+            throw TimeoutError()
+        }
+        let result = try await group.next()!
+        group.cancelAll()
+        return result
+    }
+}
+
+private struct TimeoutError: Error {}

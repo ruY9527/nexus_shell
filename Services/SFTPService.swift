@@ -1,5 +1,7 @@
 import Foundation
-@preconcurrency import NMSSH
+import Citadel
+import NIOCore
+import NIOSSH
 
 struct RemoteFileItem: Identifiable, Equatable, Sendable {
     let name: String
@@ -90,15 +92,15 @@ private struct SFTPConnectionParams: Sendable {
     let passphrase: String?
 }
 
-/// 独立 SFTP 通道。NMSSHSession/NMSFTP 的创建、认证和读写全部限定在 sftpQueue。
+/// 独立 SFTP 通道。Citadel SSHClient/SFTPClient 的创建、认证和读写全部在 SFTPService 内部管理。
 final class SFTPService: NSObject, @unchecked Sendable {
-    private let sftpQueue = DispatchQueue(label: "com.nexusshell.sftp", qos: .userInitiated)
     private let metadataLock = NSLock()
-    private var session: NMSSHSession?
-    private var sftp: NMSFTP?
+    private var sshClient: SSHClient?
+    private var sftpClient: SFTPClient?
     private var _params: SFTPConnectionParams?
     private var _knownFingerprints: [String: String] = [:]
     private var _pendingHostKey: HostKeyDecision?
+    private let validator = TOFUHostKeyValidator()
 
     var onHostKeyDecision: ((HostKeyDecision) -> Void)?
 
@@ -111,11 +113,15 @@ final class SFTPService: NSObject, @unchecked Sendable {
         set { metadataLock.lock(); _pendingHostKey = newValue; metadataLock.unlock() }
     }
 
+    // 缓存的 home 目录，用于展开 ~ 路径
+    private var cachedHomeDirectory: String?
+
     func configureKnownHosts(_ entries: [(host: String, port: Int, fingerprint: String)]) {
         let mapped = Dictionary(uniqueKeysWithValues: entries.map { ("\($0.host):\($0.port)", $0.fingerprint) })
         metadataLock.lock()
         _knownFingerprints = mapped
         metadataLock.unlock()
+        validator.updateKnownFingerprints(mapped)
     }
 
     func rememberFingerprint(host: String, port: Int, fingerprint: String) {
@@ -123,6 +129,8 @@ final class SFTPService: NSObject, @unchecked Sendable {
         _knownFingerprints["\(host):\(port)"] = fingerprint
         _pendingHostKey = nil
         metadataLock.unlock()
+        // 通过公开 API 更新 validator 的基线，避免访问私有属性。
+        validator.remember(host: host, port: port, fingerprint: fingerprint)
     }
 
     func connect(
@@ -139,166 +147,166 @@ final class SFTPService: NSObject, @unchecked Sendable {
         )
         params = connection
         pendingHostKey = nil
+        cachedHomeDirectory = nil
 
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            sftpQueue.async { [weak self] in
-                guard let self else {
-                    continuation.resume(throwing: SFTPError.notConnected)
-                    return
-                }
-                self.sftp?.disconnect()
-                self.session?.disconnect()
-                self.sftp = nil
-                self.session = nil
+        try await cleanup()
 
-                let session = NMSSHSession(host: connection.host, port: connection.port, andUsername: connection.username)
-                session.timeout = 10
-                session.delegate = self
-                session.connect()
-                guard session.isConnected else {
-                    if self.pendingHostKey != nil {
-                        continuation.resume(throwing: SFTPError.hostKeyPending)
-                    } else {
-                        continuation.resume(throwing: SFTPError.connectionFailed("\(connection.host):\(connection.port)"))
-                    }
-                    return
-                }
+        // TOFU 配置：鉴权回调拿不到目标地址，连接前注入。
+        validator.setConnectionHost(host, port: port)
+        // SFTP 走正式连接，不跳过 TOFU。
+        validator.updateTrustAllHostKeys(false)
+        validator.setOnHostKeyDecision(onHostKeyDecision)
 
-                if let keyPath = connection.privateKeyPath {
-                    _ = session.authenticate(byPublicKey: nil, privateKey: keyPath, andPassword: connection.passphrase)
-                } else if let password = connection.password {
-                    _ = session.authenticate(byPassword: password)
-                }
-                guard session.isAuthorized else {
-                    session.disconnect()
-                    continuation.resume(throwing: SFTPError.authenticationFailed)
-                    return
-                }
-
-                let sftp = NMSFTP(session: session)
-                guard sftp.connect() else {
-                    session.disconnect()
-                    continuation.resume(throwing: SFTPError.connectionFailed(String(localized: "Could not open SFTP channel")))
-                    return
-                }
-                self.session = session
-                self.sftp = sftp
-                continuation.resume()
-            }
+        let authMethod: SSHAuthenticationMethod
+        if let privateKeyPath = connection.privateKeyPath {
+            authMethod = try SSHPrivateKeyLoader.loadPrivateKey(
+                from: privateKeyPath,
+                passphrase: connection.passphrase,
+                username: connection.username
+            )
+        } else if let password = connection.password {
+            authMethod = .passwordBased(username: connection.username, password: password)
+        } else {
+            throw SFTPError.authenticationFailed
         }
+
+        // Citadel 0.12.1: init 只有四个标签；connectTimeout 是初始化后可写属性。
+        var settings = SSHClientSettings(
+            host: connection.host,
+            port: connection.port,
+            authenticationMethod: { authMethod },
+            hostKeyValidator: .custom(validator)
+        )
+        settings.connectTimeout = TimeAmount.seconds(10)
+
+        do {
+            let sshClient = try await SSHClient.connect(to: settings)
+            let sftpClient = try await sshClient.openSFTP()
+            metadataLock.lock()
+            self.sshClient = sshClient
+            self.sftpClient = sftpClient
+            metadataLock.unlock()
+        } catch {
+            if validator.takePendingDecision() != nil || error is TOFUValidationError {
+                throw SFTPError.hostKeyPending
+            }
+            let lowered = error.localizedDescription.lowercased()
+            if lowered.contains("auth") || lowered.contains("password") || lowered.contains("permission denied") {
+                throw SFTPError.authenticationFailed
+            }
+            throw SFTPError.connectionFailed(error.localizedDescription)
+        }
+    }
+
+    /// 清理已有连接
+    private func cleanup() async {
+        metadataLock.lock()
+        let sftp = sftpClient
+        let ssh = sshClient
+        sftpClient = nil
+        sshClient = nil
+        metadataLock.unlock()
+
+        if let sftp = sftp {
+            try? await sftp.close()
+        }
+        if let ssh = ssh {
+            try? await ssh.close()
+        }
+        cachedHomeDirectory = nil
+    }
+
+    /// 解析远程路径，展开 ~ 为绝对路径
+    private func resolveRemotePath(_ path: String) async throws -> String {
+        let normalized = RemoteFileItem.normalized(path: path)
+
+        if normalized == "~" || normalized.hasPrefix("~/") {
+            metadataLock.lock()
+            let cached = cachedHomeDirectory
+            metadataLock.unlock()
+
+            let home: String
+            if let cached = cached {
+                home = cached
+            } else {
+                guard let sftp = sftpClient else { throw SFTPError.notConnected }
+                let resolved = try await sftp.getRealPath(atPath: ".")
+                metadataLock.lock()
+                cachedHomeDirectory = resolved
+                metadataLock.unlock()
+                home = resolved
+            }
+            if normalized == "~" { return home }
+            let suffix = String(normalized.dropFirst(2))
+            return "\(home)/\(suffix)"
+        }
+        return normalized
     }
 
     func listFiles(at path: String) async throws -> [RemoteFileItem] {
-        let directory = RemoteFileItem.normalized(path: path)
-        return try await withCheckedThrowingContinuation { continuation in
-            sftpQueue.async { [weak self] in
-                guard let self, let sftp = self.sftp, sftp.isConnected else {
-                    continuation.resume(throwing: SFTPError.notConnected)
-                    return
+        let resolvedPath = try await resolveRemotePath(path)
+        guard let sftp = sftpClient else { throw SFTPError.notConnected }
+
+        let entries = try await sftp.listDirectory(atPath: resolvedPath)
+        var items: [RemoteFileItem] = []
+        for entry in entries {
+            // Citadel 0.12.1: SFTPMessage.Name 只公开 components；条目字段在 SFTPPathComponent 上。
+            for component in entry.components {
+                let filename = component.filename
+                guard filename != ".", filename != ".." else { continue }
+
+                // 通过 POSIX 文件类型位判断目录，longname 以 d 开头作为兜底。
+                let isDirectory: Bool
+                if let permissions = component.attributes.permissions {
+                    isDirectory = (permissions & 0o170000) == 0o040000
+                } else {
+                    isDirectory = component.longname.hasPrefix("d")
                 }
-                guard let files = sftp.contentsOfDirectory(atPath: directory) else {
-                    let detail = self.session?.lastError?.localizedDescription ?? directory
-                    continuation.resume(throwing: SFTPError.operationFailed(detail))
-                    return
-                }
-                let items = files.compactMap { file -> RemoteFileItem? in
-                    guard file.filename != ".", file.filename != ".." else { return nil }
-                    return RemoteFileItem(
-                        name: file.filename,
-                        path: RemoteFileItem.join(directory: directory, name: file.filename),
-                        isDirectory: file.isDirectory,
-                        size: file.fileSize?.int64Value ?? 0,
-                        modificationDate: file.modificationDate
-                    )
-                }
-                continuation.resume(returning: RemoteFileItem.sortedForDisplay(items))
+
+                let size = Int64(component.attributes.size ?? 0)
+                // AccessModificationTime.modificationTime 本身就是 Date。
+                let modDate = component.attributes.accessModificationTime?.modificationTime
+
+                items.append(RemoteFileItem(
+                    name: filename,
+                    path: RemoteFileItem.join(directory: resolvedPath, name: filename),
+                    isDirectory: isDirectory,
+                    size: size,
+                    modificationDate: modDate
+                ))
             }
         }
+        return RemoteFileItem.sortedForDisplay(items)
     }
 
     func download(at path: String) async throws -> Data {
-        try await withCheckedThrowingContinuation { continuation in
-            sftpQueue.async { [weak self] in
-                guard let self, let sftp = self.sftp, sftp.isConnected else {
-                    continuation.resume(throwing: SFTPError.notConnected)
-                    return
-                }
-                guard let data = sftp.contents(atPath: path) else {
-                    let detail = self.session?.lastError?.localizedDescription ?? path
-                    continuation.resume(throwing: SFTPError.operationFailed(detail))
-                    return
-                }
-                continuation.resume(returning: data)
-            }
+        let resolvedPath = try await resolveRemotePath(path)
+        guard let sftp = sftpClient else { throw SFTPError.notConnected }
+
+        return try await sftp.withFile(filePath: resolvedPath, flags: .read) { file in
+            let buffer = try await file.readAll()
+            return Data(buffer.readableBytesView)
         }
     }
 
     func upload(_ data: Data, to path: String) async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            sftpQueue.async { [weak self] in
-                guard let self, let sftp = self.sftp, sftp.isConnected else {
-                    continuation.resume(throwing: SFTPError.notConnected)
-                    return
-                }
-                guard sftp.writeContents(data, toFileAtPath: path) else {
-                    let detail = self.session?.lastError?.localizedDescription ?? path
-                    continuation.resume(throwing: SFTPError.operationFailed(detail))
-                    return
-                }
-                continuation.resume()
-            }
+        let resolvedPath = try await resolveRemotePath(path)
+        guard let sftp = sftpClient else { throw SFTPError.notConnected }
+
+        try await sftp.withFile(filePath: resolvedPath, flags: [.write, .create, .truncate]) { file in
+            var buffer = ByteBufferAllocator().buffer(capacity: data.count)
+            buffer.writeBytes(data)
+            try await file.write(buffer)
         }
     }
 
     func createDirectory(at path: String) async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            sftpQueue.async { [weak self] in
-                guard let self, let sftp = self.sftp, sftp.isConnected else {
-                    continuation.resume(throwing: SFTPError.notConnected)
-                    return
-                }
-                guard sftp.createDirectory(atPath: path) else {
-                    let detail = self.session?.lastError?.localizedDescription ?? path
-                    continuation.resume(throwing: SFTPError.operationFailed(detail))
-                    return
-                }
-                continuation.resume()
-            }
-        }
+        let resolvedPath = try await resolveRemotePath(path)
+        guard let sftp = sftpClient else { throw SFTPError.notConnected }
+        try await sftp.createDirectory(atPath: resolvedPath)
     }
 
     func disconnect() async {
-        await withCheckedContinuation { continuation in
-            sftpQueue.async { [weak self] in
-                self?.sftp?.disconnect()
-                self?.session?.disconnect()
-                self?.sftp = nil
-                self?.session = nil
-                continuation.resume()
-            }
-        }
-    }
-}
-
-extension SFTPService: NMSSHSessionDelegate {
-    func session(_ session: NMSSHSession, shouldConnectToHostWithFingerprint fingerprint: String) -> Bool {
-        guard let params else { return false }
-        let key = "\(params.host):\(params.port)"
-        metadataLock.lock()
-        let known = _knownFingerprints[key]
-        metadataLock.unlock()
-
-        if let known {
-            if known == fingerprint { return true }
-            let decision = HostKeyDecision.changed(host: params.host, port: params.port, previous: known, current: fingerprint)
-            pendingHostKey = decision
-            DispatchQueue.main.async { [weak self] in self?.onHostKeyDecision?(decision) }
-            return false
-        }
-
-        let decision = HostKeyDecision.newHost(host: params.host, port: params.port, fingerprint: fingerprint)
-        pendingHostKey = decision
-        DispatchQueue.main.async { [weak self] in self?.onHostKeyDecision?(decision) }
-        return false
+        await cleanup()
     }
 }

@@ -7,10 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA0000000000000000000002 /* SSHTransportSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* SSHTransportSupport.swift */; };
+		AA0000000000000000000004 /* SSHTransportSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* SSHTransportSupportTests.swift */; };
 		040370BB9175E698FED545C1 /* BiometricService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C88A3565513161E905FB8228 /* BiometricService.swift */; };
 		0A7ADB1CD20F8566AC92A83D /* CommandHistoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8170B22A008CA1FA208129F1 /* CommandHistoryService.swift */; };
 		B20100000000000000000001 /* CommandCompletionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20200000000000000000001 /* CommandCompletionService.swift */; };
-		0BAC4FFA873666E8DDD8F65A /* NMSSH in Frameworks */ = {isa = PBXBuildFile; productRef = 8766A577433679077D6B5FC9 /* NMSSH */; };
+		0BAC4FFA873666E8DDD8F65A /* Citadel in Frameworks */ = {isa = PBXBuildFile; productRef = 8766A577433679077D6B5FC9 /* Citadel */; };
+		AA0000000000000000000005 /* Citadel in Frameworks */ = {isa = PBXBuildFile; productRef = 8766A577433679077D6B5FC9 /* Citadel */; };
 		20D59D125C6E478ADAD132A9 /* ANSIParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53659BAF42180CAD764F9FBD /* ANSIParser.swift */; };
 		24BAA7D86012FFA6CEDA91C0 /* ServerListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BD9DF326C63E2B98689078 /* ServerListViewModel.swift */; };
 		271CB2DFDCCB5AACE4BD86B3 /* TerminalToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35F2B18568E4226812CE780C /* TerminalToolbar.swift */; };
@@ -67,6 +70,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		AA0000000000000000000001 /* SSHTransportSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransportSupport.swift; sourceTree = "<group>"; };
+		AA0000000000000000000003 /* SSHTransportSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransportSupportTests.swift; sourceTree = "<group>"; };
 		10BD9DF326C63E2B98689078 /* ServerListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListViewModel.swift; sourceTree = "<group>"; };
 		26CEA5E3E4D2C14E46C30299 /* nexus_shell.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = nexus_shell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10300000000000000000001 /* nexus_shellTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = nexus_shellTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -74,7 +79,6 @@
 		A10200000000000000000008 /* CommandCompletionServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCompletionServiceTests.swift; sourceTree = "<group>"; };
 		35F2B18568E4226812CE780C /* TerminalToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalToolbar.swift; sourceTree = "<group>"; };
 		37759FA35EB46019D59FB369 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
-		3D067ED4A916BC4A23B0FA31 /* NMSSH */ = {isa = PBXFileReference; lastKnownFileType = folder; name = NMSSH; path = Vendor/NMSSH; sourceTree = SOURCE_ROOT; };
 		41A492B9FECA7C8B0F7A5C37 /* QuickCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCommand.swift; sourceTree = "<group>"; };
 		49E6DD6166A5EE6C18209583 /* TerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalView.swift; sourceTree = "<group>"; };
 		4C413FC7E2F562BBD7930CDE /* TerminalBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalBuffer.swift; sourceTree = "<group>"; };
@@ -133,7 +137,15 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0BAC4FFA873666E8DDD8F65A /* NMSSH in Frameworks */,
+				0BAC4FFA873666E8DDD8F65A /* Citadel in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000005 /* Citadel in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -186,6 +198,7 @@
 				8170B22A008CA1FA208129F1 /* CommandHistoryService.swift */,
 				B20200000000000000000001 /* CommandCompletionService.swift */,
 				C20200000000000000000001 /* SFTPService.swift */,
+			AA0000000000000000000001 /* SSHTransportSupport.swift */,
 				37759FA35EB46019D59FB369 /* KeychainService.swift */,
 				FCFAF17743E97CEDA8B98797 /* SSHService.swift */,
 				D4E5F60718293A4B5C6D7E90 /* TerminalSessionManager.swift */,
@@ -215,7 +228,6 @@
 		534F8D8F062660B0F3453E06 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				3D067ED4A916BC4A23B0FA31 /* NMSSH */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -244,6 +256,7 @@
 				C20200000000000000000004 /* RemoteFileItemTests.swift */,
 				A10200000000000000000008 /* CommandCompletionServiceTests.swift */,
 				D40200000000000000000004 /* SSHKeyVaultTests.swift */,
+			AA0000000000000000000003 /* SSHTransportSupportTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -354,7 +367,7 @@
 			);
 			name = nexus_shell;
 			packageProductDependencies = (
-				8766A577433679077D6B5FC9 /* NMSSH */,
+				8766A577433679077D6B5FC9 /* Citadel */,
 			);
 			productName = nexus_shell;
 			productReference = 26CEA5E3E4D2C14E46C30299 /* nexus_shell.app */;
@@ -365,6 +378,7 @@
 			buildConfigurationList = A10700000000000000000001 /* Build configuration list for PBXNativeTarget "nexus_shellTests" */;
 			buildPhases = (
 				A10500000000000000000001 /* Sources */,
+				AA0000000000000000000006 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -372,6 +386,9 @@
 				A10800000000000000000001 /* PBXTargetDependency */,
 			);
 			name = nexus_shellTests;
+			packageProductDependencies = (
+				8766A577433679077D6B5FC9 /* Citadel */,
+			);
 			productName = nexus_shellTests;
 			productReference = A10300000000000000000001 /* nexus_shellTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -417,7 +434,7 @@
 			mainGroup = 6E9122393B76F781B57EFC5A;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				F4D7C9AEA37B54C67B06A3B7 /* XCLocalSwiftPackageReference "Vendor/NMSSH" */,
+				F4D7C9AEA37B54C67B06A3B7 /* XCRemoteSwiftPackageReference "Citadel" */,
 			);
 			preferredProjectObjectVersion = 54;
 			projectDirPath = "";
@@ -464,6 +481,7 @@
 				905890E2E642282178EF48E9 /* NexusShellApp.swift in Sources */,
 				C9963165F83211CA117C74A7 /* QuickCommand.swift in Sources */,
 				59DCF89F5ED43BC460A163F5 /* SSHService.swift in Sources */,
+				AA0000000000000000000002 /* SSHTransportSupport.swift in Sources */,
 				9B9D88FF55C7FD62E4C65845 /* Server.swift in Sources */,
 				76832ADADFB0408249FD7653 /* ServerEditView.swift in Sources */,
 				4EDBD53D16EED3467AE63851 /* ServerEditViewModel.swift in Sources */,
@@ -495,6 +513,7 @@
 				A10100000000000000000007 /* TerminalSessionManagerTests.swift in Sources */,
 				C20100000000000000000004 /* RemoteFileItemTests.swift in Sources */,
 				A10100000000000000000008 /* CommandCompletionServiceTests.swift in Sources */,
+				AA0000000000000000000004 /* SSHTransportSupportTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -730,17 +749,22 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		F4D7C9AEA37B54C67B06A3B7 /* XCLocalSwiftPackageReference "Vendor/NMSSH" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Vendor/NMSSH;
+/* Begin XCRemoteSwiftPackageReference section */
+		F4D7C9AEA37B54C67B06A3B7 /* XCRemoteSwiftPackageReference "Citadel" */ = {
+			isa = XCRemoteSwiftPackageReference;
+		repositoryURL = "https://github.com/orlandos-nl/Citadel.git";
+		requirement = {
+			kind = upToNextMajorVersion;
+			minimumVersion = 0.12.1;
 		};
-/* End XCLocalSwiftPackageReference section */
+		};
+/* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		8766A577433679077D6B5FC9 /* NMSSH */ = {
+		8766A577433679077D6B5FC9 /* Citadel */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = NMSSH;
+			package = F4D7C9AEA37B54C67B06A3B7 /* XCRemoteSwiftPackageReference "Citadel" */;
+			productName = Citadel;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

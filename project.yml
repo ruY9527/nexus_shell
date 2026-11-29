@@ -16,8 +16,9 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
 
 packages:
-  NMSSH:
-    path: Vendor/NMSSH
+  Citadel:
+    url: https://github.com/orlandos-nl/Citadel.git
+    from: "0.12.1"
 
 targets:
   nexus_shell:
@@ -34,8 +35,8 @@ targets:
     resources:
       - path: Resources
     dependencies:
-      - package: NMSSH
-        product: NMSSH
+      - package: Citadel
+        product: Citadel
     settings:
       base:
         INFOPLIST_FILE: Resources/Info.plist
@@ -48,6 +49,8 @@ targets:
       - path: Tests
     dependencies:
       - target: nexus_shell
+      - package: Citadel
+        product: Citadel
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nexusshell.tests
