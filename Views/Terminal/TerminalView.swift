@@ -15,6 +15,10 @@ struct TerminalView: View {
     @State private var theme: TerminalTheme = TerminalThemeStore.current
     /// PTY 尺寸防抖任务：窗口旋转 / 字号变化合并到一次 resize
     @State private var resizeTask: Task<Void, Never>?
+    /// 延迟聚焦任务：避免与页面转场 / 弹窗关闭竞争导致软件键盘弹不出
+    @State private var focusTask: Task<Void, Never>?
+    /// 共享输入框焦点状态（由终端输出区点击、连接成功、工具栏统一控制）
+    @FocusState private var isInputFocused: Bool
 
     let server: Server
     /// 独立路径（导航 push）退出时断开；共享会话路径切换 Tab 时保持连接不断开。
@@ -96,6 +100,27 @@ struct TerminalView: View {
         }
     }
 
+    /// 延迟激活输入框焦点，避免被 Tab 切换、导航转场或 TOFU 弹窗关闭吞掉键盘弹出
+    @MainActor
+    private func requestKeyboardFocus(delayNanoseconds: UInt64 = 150_000_000) {
+        guard viewModel.pendingHostKey == nil,
+              !showQuickCommands,
+              !showCommandHistory,
+              !showEditServer else { return }
+        focusTask?.cancel()
+        focusTask = Task { @MainActor in
+            if delayNanoseconds > 0 {
+                try? await Task.sleep(nanoseconds: delayNanoseconds)
+            }
+            guard !Task.isCancelled,
+                  viewModel.pendingHostKey == nil,
+                  !showQuickCommands,
+                  !showCommandHistory,
+                  !showEditServer else { return }
+            isInputFocused = true
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             ConnectionStatusBar(viewModel: viewModel)
@@ -124,9 +149,21 @@ struct TerminalView: View {
                         .padding(.horizontal, 6)
                         .padding(.vertical, 4)
                     }
+                    .scrollDismissesKeyboard(.interactively)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        isInputFocused = true
+                    }
                     .onChange(of: viewModel.buffer.lineCount) {
                         withAnimation(.easeOut(duration: 0.1)) {
                             proxy.scrollTo("terminal-bottom", anchor: .bottom)
+                        }
+                    }
+                    .onChange(of: isInputFocused) { _, focused in
+                        if focused {
+                            withAnimation(.easeOut(duration: 0.15)) {
+                                proxy.scrollTo("terminal-bottom", anchor: .bottom)
+                            }
                         }
                     }
                 }
@@ -143,7 +180,7 @@ struct TerminalView: View {
             }
             .background(theme.background)
 
-            TerminalToolbar(viewModel: viewModel)
+            TerminalToolbar(viewModel: viewModel, isInputFocused: $isInputFocused)
         }
         .navigationTitle(server.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -225,6 +262,26 @@ struct TerminalView: View {
             viewModel.applyFont(name: fontName, size: fontSize)
             viewModel.applyTheme(theme)
             Task { await viewModel.connectOnce() }
+            if viewModel.isConnected {
+                requestKeyboardFocus()
+            }
+        }
+        // 连接成功（含 TOFU 确认后重连成功）时自动唤起键盘
+        .onChange(of: viewModel.isConnected) { _, connected in
+            if connected {
+                requestKeyboardFocus()
+            }
+        }
+        // 从快捷命令 / 历史命令面板返回后自动恢复键盘焦点
+        .onChange(of: showQuickCommands) { _, presented in
+            if !presented && viewModel.isConnected {
+                requestKeyboardFocus()
+            }
+        }
+        .onChange(of: showCommandHistory) { _, presented in
+            if !presented && viewModel.isConnected {
+                requestKeyboardFocus()
+            }
         }
         // 主题即时切换：无需重建会话
         .onReceive(NotificationCenter.default.publisher(for: TerminalThemeStore.didChangeNotification)) { _ in
@@ -233,6 +290,7 @@ struct TerminalView: View {
         }
         .onDisappear {
             resizeTask?.cancel()
+            focusTask?.cancel()
             // 仅独立路径（导航退出）主动断开；共享会话切 Tab 时保持连接
             if disconnectOnDisappear { viewModel.disconnect() }
         }

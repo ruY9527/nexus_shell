@@ -4,8 +4,8 @@ import SwiftUI
 @MainActor
 struct TerminalToolbar: View {
     @Bindable var viewModel: TerminalViewModel
+    var isInputFocused: FocusState<Bool>.Binding
     @Environment(\.colorScheme) private var colorScheme
-    @FocusState private var isInputFocused: Bool
     /// CTRL 锁定：开启后点击普通键发送对应的控制字符（如 C → \u{03}）
     @State private var ctrlLocked: Bool = false
 
@@ -61,7 +61,7 @@ struct TerminalToolbar: View {
                 commandSuggestionsRow
             }
 
-            // 命令输入行：$ 前缀 + 输入框 + 独立发送按钮（支持空回车）
+            // 命令输入行：$ 前缀 + 输入框 + 键盘显隐键 + 独立发送按钮（支持空回车）
             HStack(spacing: 8) {
                 Text("$")
                     .font(NexusTheme.mono(16, weight: .bold))
@@ -70,17 +70,33 @@ struct TerminalToolbar: View {
                 TextField("Enter command...", text: $viewModel.currentInput)
                     .textFieldStyle(.plain)
                     .font(NexusTheme.mono(15))
-                    .autocapitalization(.none)
-                    .disableAutocorrection(true)
-                    .focused($isInputFocused)
+                    .keyboardType(.asciiCapable)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled(true)
+                    .submitLabel(.send)
+                    .focused(isInputFocused)
                     .onChange(of: viewModel.currentInput) { oldValue, newValue in
                         handleCtrlInput(oldValue: oldValue, newValue: newValue)
                     }
-                    .onSubmit { viewModel.sendCommand(viewModel.currentInput) }
+                    .onSubmit {
+                        submitCommandKeepingKeyboard()
+                    }
+
+                Button {
+                    HapticManager.impact(.light)
+                    isInputFocused.wrappedValue.toggle()
+                } label: {
+                    Image(systemName: isInputFocused.wrappedValue ? "keyboard.chevron.compact.down" : "keyboard")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(palette.secondaryText)
+                        .frame(width: 30, height: 30)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isInputFocused.wrappedValue ? "Hide Keyboard" : "Show Keyboard")
 
                 Button {
                     HapticManager.impact(.medium)
-                    viewModel.sendCommand(viewModel.currentInput)
+                    submitCommandKeepingKeyboard()
                 } label: {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title2)
@@ -91,8 +107,19 @@ struct TerminalToolbar: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .background(palette.card)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                isInputFocused.wrappedValue = true
+            }
         }
-        .onAppear { isInputFocused = true }
+    }
+
+    /// 发送命令后保持键盘展开，避免连续输入指令时每次回车都要重新点输入框。
+    private func submitCommandKeepingKeyboard() {
+        viewModel.sendCommand(viewModel.currentInput)
+        Task { @MainActor in
+            isInputFocused.wrappedValue = true
+        }
     }
 
     /// 点击建议只回填输入框，不调用 sendCommand。
@@ -185,9 +212,17 @@ private struct KeycapButton: View {
     }
 }
 
-#Preview {
-    VStack {
-        Spacer()
-        TerminalToolbar(viewModel: TerminalViewModel(server: .preview))
+private struct TerminalToolbarPreviewWrapper: View {
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        VStack {
+            Spacer()
+            TerminalToolbar(viewModel: TerminalViewModel(server: .preview), isInputFocused: $isFocused)
+        }
     }
+}
+
+#Preview {
+    TerminalToolbarPreviewWrapper()
 }
