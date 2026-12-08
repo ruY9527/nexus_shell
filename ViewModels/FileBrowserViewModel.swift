@@ -6,7 +6,7 @@ import Observation
 @Observable
 final class FileBrowserViewModel {
     let server: Server
-    private let sftpService = SFTPService()
+    let sftpService = SFTPService()
     private let keychainService: KeychainService = .shared
     private var modelContext: ModelContext?
 
@@ -19,7 +19,20 @@ final class FileBrowserViewModel {
     var exportData: Data?
     var exportFilename = "download"
 
-    var isBusy: Bool { isConnecting || isLoading }
+    // 文件维护与编辑器状态
+    var transferProgress: Double?
+    var transferDescription: String?
+    var detailItem: RemoteFileItem?
+    var editorItem: RemoteFileItem?
+    var editorText = ""
+    var renameItem: RemoteFileItem?
+    var renameText = ""
+    var deleteCandidate: RemoteFileItem?
+    var originalEditorText = ""
+    var transferTask: Task<Void, Never>?
+
+    var isBusy: Bool { isConnecting || isLoading || transferProgress != nil }
+    var isTransferring: Bool { transferProgress != nil }
 
     init(server: Server) {
         self.server = server
@@ -51,8 +64,8 @@ final class FileBrowserViewModel {
         guard !isConnecting else { return }
         isConnecting = true
         errorMessage = nil
-        var cleanupTempKey: (() -> Void)?
-        defer { cleanupTempKey?() }
+        var tempKeyPath: String?
+        defer { if let tempKeyPath { TemporaryPrivateKeyFile.cleanup(path: tempKeyPath) } }
 
         do {
             var password: String?
@@ -61,26 +74,10 @@ final class FileBrowserViewModel {
             if server.authMethod == .password {
                 password = try keychainService.getPassword(for: server.id)
             } else if let keyData = try keychainService.getPrivateKey(for: server.privateKeyCredentialID) {
-                let keyByteCount = keyData.count
                 passphrase = try keychainService.getPassphrase(for: server.privateKeyCredentialID)
-                let tempURL = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("sftp_\(server.id.uuidString)_\(UUID().uuidString)_key")
-                cleanupTempKey = {
-                    do {
-                        try Data(repeating: 0, count: max(keyByteCount, 4096)).write(to: tempURL)
-                    } catch {
-                        AppLogger.keychain.error("Failed to scrub SFTP private key: \(error.localizedDescription)")
-                    }
-                    do {
-                        try FileManager.default.removeItem(at: tempURL)
-                    } catch {
-                        AppLogger.keychain.error("Failed to remove SFTP private key: \(error.localizedDescription)")
-                    }
-                }
-                try Data().write(to: tempURL)
-                try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tempURL.path)
-                try keyData.write(to: tempURL, options: [])
-                privateKeyPath = tempURL.path
+                let path = try TemporaryPrivateKeyFile.create(keyData, prefix: "sftp_\(server.id.uuidString)")
+                tempKeyPath = path
+                privateKeyPath = path
             }
 
             try await sftpService.connect(
@@ -124,58 +121,6 @@ final class FileBrowserViewModel {
         await loadDirectory(at: RemoteFileItem.parent(of: currentPath))
     }
 
-    func upload(from localURL: URL) async {
-        let accessing = localURL.startAccessingSecurityScopedResource()
-        defer { if accessing { localURL.stopAccessingSecurityScopedResource() } }
-        do {
-            let data = try await Task.detached(priority: .userInitiated) {
-                try Data(contentsOf: localURL, options: [.mappedIfSafe])
-            }.value
-            isLoading = true
-            errorMessage = nil
-            let remotePath = RemoteFileItem.join(directory: currentPath, name: localURL.lastPathComponent)
-            try await sftpService.upload(data, to: remotePath)
-            isLoading = false
-            HapticManager.notification(.success)
-            await loadDirectory(at: currentPath)
-        } catch {
-            isLoading = false
-            errorMessage = error.localizedDescription
-            AppLogger.sftp.error("Upload failed: \(error.localizedDescription)")
-            HapticManager.notification(.error)
-        }
-    }
-
-    func download(_ item: RemoteFileItem) async {
-        guard !item.isDirectory else { return }
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-        do {
-            exportData = try await sftpService.download(at: item.path)
-            exportFilename = item.name
-            HapticManager.notification(.success)
-        } catch {
-            errorMessage = error.localizedDescription
-            AppLogger.sftp.error("Download failed: \(error.localizedDescription)")
-            HapticManager.notification(.error)
-        }
-    }
-
-    func createDirectory(named name: String) async {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        isLoading = true
-        defer { isLoading = false }
-        do {
-            try await sftpService.createDirectory(at: RemoteFileItem.join(directory: currentPath, name: trimmed))
-            await loadDirectory(at: currentPath)
-        } catch {
-            errorMessage = error.localizedDescription
-            AppLogger.sftp.error("Create directory failed: \(error.localizedDescription)")
-        }
-    }
-
     func trustHostKeyAndReconnect(_ decision: HostKeyDecision) async {
         let host: String
         let port: Int
@@ -213,6 +158,10 @@ final class FileBrowserViewModel {
     }
 
     func disconnect() async {
+        transferTask?.cancel()
+        transferTask = nil
         await sftpService.disconnect()
     }
 }
+
+// MARK: - 传输与文件维护动作见 FileBrowserViewModel+Actions.swift

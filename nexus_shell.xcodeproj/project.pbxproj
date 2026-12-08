@@ -67,6 +67,22 @@
 		D40100000000000000000004 /* SSHKeyVaultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40200000000000000000004 /* SSHKeyVaultTests.swift */; };
 		E50100000000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E50200000000000000000001 /* Localizable.xcstrings */; };
 		E50100000000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E50200000000000000000002 /* Assets.xcassets */; };
+		FF0100000000000000000001 /* TemporaryPrivateKeyFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0200000000000000000001 /* TemporaryPrivateKeyFile.swift */; };
+		FF0100000000000000000003 /* HostKeyConfirmationModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0200000000000000000003 /* HostKeyConfirmationModifier.swift */; };
+		FF0100000000000000000004 /* TerminalSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0200000000000000000004 /* TerminalSheets.swift */; };
+		FF0100000000000000000005 /* QuickCommandEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0200000000000000000005 /* QuickCommandEditorSheet.swift */; };
+		FF0100000000000000000006 /* KnownHostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0200000000000000000006 /* KnownHostsView.swift */; };
+		FF0100000000000000000007 /* GroupEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0200000000000000000007 /* GroupEditorSheet.swift */; };
+		FF0100000000000000000002 /* TemporaryPrivateKeyFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0200000000000000000002 /* TemporaryPrivateKeyFileTests.swift */; };
+		AB1100000000000000000001 /* FileBrowserViewModel+Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000001 /* FileBrowserViewModel+Actions.swift */; };
+		AB1100000000000000000002 /* FileBrowserRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000002 /* FileBrowserRow.swift */; };
+		AB1100000000000000000003 /* RemoteFileDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000003 /* RemoteFileDetailSheet.swift */; };
+		AB1100000000000000000004 /* RemoteTextEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000004 /* RemoteTextEditorSheet.swift */; };
+		AB1100000000000000000005 /* TerminalSFTPSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000005 /* TerminalSFTPSheet.swift */; };
+		AB1100000000000000000006 /* ConnectionStatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000006 /* ConnectionStatusBar.swift */; };
+		AB1100000000000000000007 /* RemoteFileItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000007 /* RemoteFileItem.swift */; };
+		AB1100000000000000000008 /* SFTPService+Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000008 /* SFTPService+Transfer.swift */; };
+		AB1100000000000000000009 /* SFTPService+Maintenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000009 /* SFTPService+Maintenance.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -130,6 +146,22 @@
 		D40200000000000000000004 /* SSHKeyVaultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyVaultTests.swift; sourceTree = "<group>"; };
 		E50200000000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		E50200000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FF0200000000000000000001 /* TemporaryPrivateKeyFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryPrivateKeyFile.swift; sourceTree = "<group>"; };
+		FF0200000000000000000003 /* HostKeyConfirmationModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostKeyConfirmationModifier.swift; sourceTree = "<group>"; };
+		FF0200000000000000000004 /* TerminalSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSheets.swift; sourceTree = "<group>"; };
+		FF0200000000000000000005 /* QuickCommandEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCommandEditorSheet.swift; sourceTree = "<group>"; };
+		FF0200000000000000000006 /* KnownHostsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownHostsView.swift; sourceTree = "<group>"; };
+		FF0200000000000000000007 /* GroupEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupEditorSheet.swift; sourceTree = "<group>"; };
+		FF0200000000000000000002 /* TemporaryPrivateKeyFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryPrivateKeyFileTests.swift; sourceTree = "<group>"; };
+		AB1000000000000000000001 /* FileBrowserViewModel+Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserViewModel+Actions.swift; sourceTree = "<group>"; };
+		AB1000000000000000000002 /* FileBrowserRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserRow.swift; sourceTree = "<group>"; };
+		AB1000000000000000000003 /* RemoteFileDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFileDetailSheet.swift; sourceTree = "<group>"; };
+		AB1000000000000000000004 /* RemoteTextEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTextEditorSheet.swift; sourceTree = "<group>"; };
+		AB1000000000000000000005 /* TerminalSFTPSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSFTPSheet.swift; sourceTree = "<group>"; };
+		AB1000000000000000000006 /* ConnectionStatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStatusBar.swift; sourceTree = "<group>"; };
+		AB1000000000000000000007 /* RemoteFileItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFileItem.swift; sourceTree = "<group>"; };
+		AB1000000000000000000008 /* SFTPService+Transfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPService+Transfer.swift; sourceTree = "<group>"; };
+		AB1000000000000000000009 /* SFTPService+Maintenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPService+Maintenance.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -171,6 +203,10 @@
 				C20200000000000000000003 /* FileBrowserView.swift */,
 				AFA07DCA6FC3A1B6D6090010 /* ServerEditView.swift */,
 				C658DE27CBBE0ADE45F5C1DB /* ServerListView.swift */,
+				FF0200000000000000000007 /* GroupEditorSheet.swift */,
+				AB1000000000000000000002 /* FileBrowserRow.swift */,
+				AB1000000000000000000003 /* RemoteFileDetailSheet.swift */,
+				AB1000000000000000000004 /* RemoteTextEditorSheet.swift */,
 			);
 			path = Servers;
 			sourceTree = "<group>";
@@ -185,6 +221,7 @@
 				A5EEC1BC76981EBFCD9EF8F6 /* ServerGroup.swift */,
 				B2C3D4E5F60718293A4B5C7E /* KnownHost.swift */,
 				4C413FC7E2F562BBD7930CDE /* TerminalBuffer.swift */,
+				AB1000000000000000000007 /* RemoteFileItem.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -202,6 +239,8 @@
 				37759FA35EB46019D59FB369 /* KeychainService.swift */,
 				FCFAF17743E97CEDA8B98797 /* SSHService.swift */,
 				D4E5F60718293A4B5C6D7E90 /* TerminalSessionManager.swift */,
+				AB1000000000000000000008 /* SFTPService+Transfer.swift */,
+				AB1000000000000000000009 /* SFTPService+Maintenance.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -212,6 +251,9 @@
 				35F2B18568E4226812CE780C /* TerminalToolbar.swift */,
 				49E6DD6166A5EE6C18209583 /* TerminalView.swift */,
 				E5F60718293A4B5C6D7E8F91 /* TerminalWorkspaceView.swift */,
+				FF0200000000000000000004 /* TerminalSheets.swift */,
+				AB1000000000000000000005 /* TerminalSFTPSheet.swift */,
+				AB1000000000000000000006 /* ConnectionStatusBar.swift */,
 			);
 			path = Terminal;
 			sourceTree = "<group>";
@@ -257,6 +299,7 @@
 				A10200000000000000000008 /* CommandCompletionServiceTests.swift */,
 				D40200000000000000000004 /* SSHKeyVaultTests.swift */,
 			AA0000000000000000000003 /* SSHTransportSupportTests.swift */,
+			FF0200000000000000000002 /* TemporaryPrivateKeyFileTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -297,6 +340,7 @@
 				ADE49C45DACE5E830D786291 /* SettingsViewModel.swift */,
 				C646576F960ACE0292CB7CB1 /* TerminalViewModel.swift */,
 				C20200000000000000000002 /* FileBrowserViewModel.swift */,
+				AB1000000000000000000001 /* FileBrowserViewModel+Actions.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -307,6 +351,8 @@
 				B30200000000000000000003 /* BackupView.swift */,
 				D40200000000000000000003 /* KeyVaultView.swift */,
 				F76CA4FA5E5C33A3E9310F01 /* SettingsView.swift */,
+				FF0200000000000000000005 /* QuickCommandEditorSheet.swift */,
+				FF0200000000000000000006 /* KnownHostsView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -326,6 +372,7 @@
 		D3F6D4BA67DF34B186583AA8 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				FF0200000000000000000003 /* HostKeyConfirmationModifier.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -337,6 +384,7 @@
 				53659BAF42180CAD764F9FBD /* ANSIParser.swift */,
 				A1B2C3D4E5F60718293A4B5D /* AppLogger.swift */,
 				7FBD4BEFD77F1EEB907F5723 /* Extensions.swift */,
+				FF0200000000000000000001 /* TemporaryPrivateKeyFile.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -494,6 +542,21 @@
 				271CB2DFDCCB5AACE4BD86B3 /* TerminalToolbar.swift in Sources */,
 				F93C47AD7F949DDB647C58A6 /* TerminalView.swift in Sources */,
 				966F964B6D1D4C57AC57A585 /* TerminalViewModel.swift in Sources */,
+				FF0100000000000000000001 /* TemporaryPrivateKeyFile.swift in Sources */,
+				FF0100000000000000000003 /* HostKeyConfirmationModifier.swift in Sources */,
+				FF0100000000000000000004 /* TerminalSheets.swift in Sources */,
+				FF0100000000000000000005 /* QuickCommandEditorSheet.swift in Sources */,
+				FF0100000000000000000006 /* KnownHostsView.swift in Sources */,
+				FF0100000000000000000007 /* GroupEditorSheet.swift in Sources */,
+				AB1100000000000000000001 /* FileBrowserViewModel+Actions.swift in Sources */,
+				AB1100000000000000000002 /* FileBrowserRow.swift in Sources */,
+				AB1100000000000000000003 /* RemoteFileDetailSheet.swift in Sources */,
+				AB1100000000000000000004 /* RemoteTextEditorSheet.swift in Sources */,
+				AB1100000000000000000005 /* TerminalSFTPSheet.swift in Sources */,
+				AB1100000000000000000006 /* ConnectionStatusBar.swift in Sources */,
+				AB1100000000000000000007 /* RemoteFileItem.swift in Sources */,
+				AB1100000000000000000008 /* SFTPService+Transfer.swift in Sources */,
+				AB1100000000000000000009 /* SFTPService+Maintenance.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -514,6 +577,7 @@
 				C20100000000000000000004 /* RemoteFileItemTests.swift in Sources */,
 				A10100000000000000000008 /* CommandCompletionServiceTests.swift in Sources */,
 				AA0000000000000000000004 /* SSHTransportSupportTests.swift in Sources */,
+				FF0100000000000000000002 /* TemporaryPrivateKeyFileTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

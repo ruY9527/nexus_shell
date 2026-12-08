@@ -3,6 +3,7 @@ import SwiftData
 
 /// Terminal Tab 的工作区外壳：多会话 Tab 栏 + 当前会话终端 + 无会话时的快速启动台。
 /// 会话由 App 级 TerminalSessionManager 持有，切换 Tab / 切会话都不重建、不断连。
+@MainActor
 struct TerminalWorkspaceView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var servers: [Server]

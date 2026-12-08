@@ -25,14 +25,10 @@ struct FileBrowserView: View {
                 VStack(spacing: 0) {
                     pathBar
                     if let error = viewModel.errorMessage { errorBanner(error) }
+                    if viewModel.isTransferring { transferBar }
                     fileList
                 }
-                if viewModel.isBusy {
-                    Color.black.opacity(0.18).ignoresSafeArea()
-                    ProgressView(viewModel.isConnecting ? "Connecting…" : "Working…")
-                        .padding(20)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-                }
+                if viewModel.isConnecting { busyOverlay(String(localized: "Connecting…")) }
             }
             .navigationTitle("Files")
             .navigationBarTitleDisplayMode(.inline)
@@ -40,13 +36,13 @@ struct FileBrowserView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
                 }
-                ToolbarItemGroup(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
                     Button { showNewFolder = true } label: { Image(systemName: "folder.badge.plus") }
                         .accessibilityLabel("New Folder")
-                        .disabled(viewModel.isBusy || viewModel.isConnecting)
+                        .disabled(viewModel.isBusy)
                     Button { showImporter = true } label: { Image(systemName: "arrow.up.doc") }
                         .accessibilityLabel("Upload File")
-                        .disabled(viewModel.isBusy || viewModel.isConnecting)
+                        .disabled(viewModel.isBusy)
                     Button { Task { await viewModel.loadDirectory(at: viewModel.currentPath) } } label: {
                         Image(systemName: "arrow.clockwise")
                     }
@@ -86,12 +82,48 @@ struct FileBrowserView: View {
                 }
                 Button("Cancel", role: .cancel) { newFolderName = "" }
             }
-            .alert(item: Binding(
-                get: { viewModel.pendingHostKey.map { SFTPHostKeyAlert(decision: $0) } },
-                set: { _ in viewModel.pendingHostKey = nil }
-            )) { item in
-                hostKeyAlert(item.decision)
+            .alert("Rename or Move", isPresented: Binding(
+                get: { viewModel.renameItem != nil },
+                set: { if !$0 { viewModel.renameItem = nil } }
+            )) {
+                TextField("New Name or Path", text: $viewModel.renameText)
+                Button("Save") { Task { await viewModel.confirmRename() } }
+                Button("Cancel", role: .cancel) { viewModel.renameItem = nil }
             }
+            .confirmationDialog(
+                "Delete File?",
+                isPresented: Binding(
+                    get: { viewModel.deleteCandidate != nil },
+                    set: { if !$0 { viewModel.deleteCandidate = nil } }
+                ),
+                presenting: viewModel.deleteCandidate
+            ) { item in
+                Button("Delete", role: .destructive) { Task { await viewModel.confirmDelete() } }
+            } message: { item in
+                Text(item.isDirectory
+                     ? String(localized: "The directory must be empty. This cannot be undone.")
+                     : String(localized: "This cannot be undone."))
+            }
+            .sheet(item: Binding(
+                get: { viewModel.detailItem },
+                set: { if $0 == nil { viewModel.detailItem = nil } }
+            )) { item in
+                RemoteFileDetailSheet(viewModel: viewModel, item: item)
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(item: Binding(
+                get: { viewModel.editorItem },
+                set: { if $0 == nil { viewModel.editorItem = nil } }
+            )) { item in
+                RemoteTextEditorSheet(viewModel: viewModel, item: item)
+                    .presentationDetents([.large])
+            }
+            .hostKeyConfirmation(
+                decision: viewModel.pendingHostKey,
+                onTrust: { decision in Task { await viewModel.trustHostKeyAndReconnect(decision) } },
+                onReject: { viewModel.rejectHostKey() },
+                onDismiss: { viewModel.pendingHostKey = nil }
+            )
         }
     }
 
@@ -114,36 +146,40 @@ struct FileBrowserView: View {
         .background(palette.card)
     }
 
+    private var transferBar: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(viewModel.transferDescription ?? String(localized: "Transferring…"))
+                    .font(.caption)
+                    .foregroundStyle(palette.primaryText)
+                Spacer()
+                Text("\(Int((viewModel.transferProgress ?? 0) * 100))%")
+                    .font(NexusTheme.mono(11))
+                    .foregroundStyle(palette.secondaryText)
+                Button("Cancel") { viewModel.cancelTransfer() }
+                    .font(.caption)
+            }
+            ProgressView(value: viewModel.transferProgress ?? 0)
+                .tint(palette.brand)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(palette.elevated)
+    }
+
     private var fileList: some View {
         List(viewModel.files) { item in
-            Button {
-                if item.isDirectory {
-                    Task { await viewModel.open(item) }
-                } else {
-                    Task { await viewModel.download(item) }
-                }
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: item.isDirectory ? "folder.fill" : "doc")
-                        .foregroundStyle(item.isDirectory ? palette.brand : palette.secondaryText)
-                        .frame(width: 24)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(item.name).foregroundStyle(palette.primaryText)
-                        if !item.isDirectory {
-                            Text(ByteCountFormatter.string(fromByteCount: item.size, countStyle: .file))
-                                .font(.caption2)
-                                .foregroundStyle(palette.secondaryText)
-                        }
-                    }
-                    Spacer()
-                    Image(systemName: item.isDirectory ? "chevron.right" : "square.and.arrow.down")
-                        .font(.caption)
-                        .foregroundStyle(palette.secondaryText)
-                }
-                .padding(.vertical, 4)
-            }
-            .accessibilityLabel(item.isDirectory ? "Open folder \(item.name)" : "Download \(item.name)")
-            .listRowBackground(palette.card)
+            FileBrowserRow(
+                item: item,
+                palette: palette,
+                onOpen: { Task {
+                    if item.isDirectory { await viewModel.open(item) } else { await viewModel.download(item) }
+                } },
+                onDetails: { Task { await viewModel.showDetails(item) } },
+                onEdit: { Task { await viewModel.openTextEditor(item) } },
+                onRename: { viewModel.requestRename(item) },
+                onDelete: { viewModel.deleteCandidate = item }
+            )
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -152,6 +188,15 @@ struct FileBrowserView: View {
                 ContentUnavailableView("Empty Folder", systemImage: "folder", description: Text("Upload a file or open another directory."))
             }
         }
+    }
+
+    private func busyOverlay(_ message: String) -> some View {
+        Color.black.opacity(0.18).ignoresSafeArea()
+            .overlay {
+                ProgressView(message)
+                    .padding(20)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+            }
     }
 
     private func errorBanner(_ message: String) -> some View {
@@ -163,34 +208,5 @@ struct FileBrowserView: View {
         }
         .padding()
         .background(palette.error.opacity(0.1))
-    }
-
-    private func hostKeyAlert(_ decision: HostKeyDecision) -> Alert {
-        switch decision {
-        case .newHost(let host, let port, let fingerprint):
-            return Alert(
-                title: Text("New Host Key"),
-                message: Text("First time connecting to \(host):\(port).\nFingerprint: \(fingerprint)\nTrust this host?"),
-                primaryButton: .default(Text("Trust")) { Task { await viewModel.trustHostKeyAndReconnect(decision) } },
-                secondaryButton: .cancel { viewModel.rejectHostKey() }
-            )
-        case .changed(let host, let port, let previous, let current):
-            return Alert(
-                title: Text("Host Key Changed"),
-                message: Text("WARNING: The host key for \(host):\(port) changed. This may indicate a man-in-the-middle attack.\nPrevious: \(previous)\nCurrent: \(current)\nDo you trust the new key?"),
-                primaryButton: .destructive(Text("Trust New Key")) { Task { await viewModel.trustHostKeyAndReconnect(decision) } },
-                secondaryButton: .cancel { viewModel.rejectHostKey() }
-            )
-        }
-    }
-}
-
-private struct SFTPHostKeyAlert: Identifiable {
-    let decision: HostKeyDecision
-    var id: String {
-        switch decision {
-        case .newHost(let host, let port, let fingerprint): "new-\(host)-\(port)-\(fingerprint)"
-        case .changed(let host, let port, _, let fingerprint): "changed-\(host)-\(port)-\(fingerprint)"
-        }
     }
 }

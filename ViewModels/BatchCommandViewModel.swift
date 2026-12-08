@@ -43,19 +43,9 @@ final class BatchCommandViewModel {
                     let passphrase = server.authMethod == .privateKey ? try KeychainService.shared.getPassphrase(for: credentialID) : nil
                     var keyPath: String?
                     if server.authMethod == .privateKey, let keyData = try KeychainService.shared.getPrivateKey(for: credentialID) {
-                        let keyURL = FileManager.default.temporaryDirectory.appendingPathComponent("nx_batch_\(UUID().uuidString)")
-                        guard FileManager.default.createFile(atPath: keyURL.path, contents: nil) else {
-                            throw CocoaError(.fileWriteUnknown)
-                        }
-                        cleanupHandlers.append {
-                            do { try Data(repeating: 0, count: keyData.count).write(to: keyURL) }
-                            catch { AppLogger.keychain.error("Failed to scrub batch private key: \(error.localizedDescription)") }
-                            do { try FileManager.default.removeItem(at: keyURL) }
-                            catch { AppLogger.keychain.error("Failed to remove batch private key: \(error.localizedDescription)") }
-                        }
-                        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: keyURL.path)
-                        try keyData.write(to: keyURL, options: [])
-                        keyPath = keyURL.path
+                        let path = try TemporaryPrivateKeyFile.create(keyData, prefix: "nx_batch")
+                        cleanupHandlers.append { TemporaryPrivateKeyFile.cleanup(path: path) }
+                        keyPath = path
                     }
                     targets.append(BatchCommandTarget(id: server.id, name: server.name,
                         connection: SSHConnectionTarget(host: server.host, port: server.port, username: server.username),

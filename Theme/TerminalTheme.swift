@@ -64,7 +64,7 @@ struct TerminalTheme: Identifiable, Equatable {
 
 /// 终端主题的 UserDefaults 持久化与即时切换广播。
 enum TerminalThemeStore {
-    static let selectedIDKey = "terminal_theme"
+    static let selectedIDKey = AppDefaults.Keys.terminalTheme
     static let didChangeNotification = Notification.Name("terminalThemeDidChange")
 
     static var currentID: String {

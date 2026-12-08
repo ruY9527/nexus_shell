@@ -43,8 +43,8 @@ final class TerminalViewModel {
     init(server: Server, modelContext: ModelContext? = nil) {
         self.server = server
         let defaults = UserDefaults.standard
-        let connectionTimeout = defaults.double(forKey: "ssh_connection_timeout")
-        let commandTimeout = defaults.double(forKey: "ssh_command_timeout")
+        let connectionTimeout = defaults.double(forKey: AppDefaults.Keys.sshConnectionTimeout)
+        let commandTimeout = defaults.double(forKey: AppDefaults.Keys.sshCommandTimeout)
         let config = SSHService.SSHConfig(
             connectionTimeout: connectionTimeout > 0 ? connectionTimeout : 10.0,
             commandTimeout: commandTimeout > 0 ? commandTimeout : 30.0
@@ -158,9 +158,9 @@ final class TerminalViewModel {
         isConnecting = true
         errorMessage = nil
 
-        // 临时私钥文件的清理闭包（defer 保证所有退出路径都执行）
-        var cleanupTempKey: (() -> Void)?
-        defer { cleanupTempKey?() }
+        // 临时私钥文件在所有退出路径（含抛错）后统一清理
+        var tempKeyPath: String?
+        defer { if let tempKeyPath { TemporaryPrivateKeyFile.cleanup(path: tempKeyPath) } }
 
         do {
             let currentServer = try refreshedServer()
@@ -173,28 +173,10 @@ final class TerminalViewModel {
             } else {
                 let credentialID = currentServer.privateKeyCredentialID
                 if let keyData = try keychainService.getPrivateKey(for: credentialID) {
-                    let keyByteCount = keyData.count
                     passphrase = try keychainService.getPassphrase(for: credentialID)
-                    let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(currentServer.id.uuidString)_\(UUID().uuidString)_key")
-                    // 在任何文件写入前安装清理逻辑；即使创建、授权或写盘失败也会执行。
-                    cleanupTempKey = {
-                        do {
-                            // 删除前覆写清空，降低临时私钥残留风险
-                            try Data(repeating: 0, count: max(keyByteCount, 4096)).write(to: tempURL)
-                        } catch {
-                            AppLogger.keychain.error("Failed to scrub temp private key: \(error.localizedDescription)")
-                        }
-                        do {
-                            try FileManager.default.removeItem(at: tempURL)
-                        } catch {
-                            AppLogger.keychain.error("Failed to remove temp private key: \(error.localizedDescription)")
-                        }
-                    }
-                    // 先创建空文件并设置 0600，再写入真实内容，避免默认权限窗口
-                    try Data().write(to: tempURL)
-                    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tempURL.path)
-                    try keyData.write(to: tempURL, options: [])
-                    privateKeyPath = tempURL.path
+                    let path = try TemporaryPrivateKeyFile.create(keyData, prefix: currentServer.id.uuidString)
+                    tempKeyPath = path
+                    privateKeyPath = path
                 }
             }
 

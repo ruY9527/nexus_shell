@@ -20,6 +20,8 @@ packages:
     url: https://github.com/orlandos-nl/Citadel.git
     from: "0.12.1"
 
+# 新增 Swift 文件放入下列任一目录即自动纳入对应 target；hand-written 的
+# nexus_shell.xcodeproj/project.pbxproj 必须同步补齐 FileReference/BuildFile/Group/Sources 条目。
 targets:
   nexus_shell:
     type: application

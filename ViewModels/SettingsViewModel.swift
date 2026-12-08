@@ -71,16 +71,16 @@ final class SettingsViewModel {
     func loadSettings() {
         let defaults = UserDefaults.standard
         // 启动默认值由 AppDefaults.register() 统一注册，这里不再重复注册
-        biometricEnabled = defaults.bool(forKey: "biometric_enabled")
-        autoLockTimeout = defaults.double(forKey: "auto_lock_timeout")
-        defaultPort = defaults.string(forKey: "default_port") ?? "22"
-        sshConnectionTimeout = defaults.double(forKey: "ssh_connection_timeout")
-        sshCommandTimeout = defaults.double(forKey: "ssh_command_timeout")
-        terminalFontSize = defaults.double(forKey: "terminal_font_size")
-        terminalFontName = defaults.string(forKey: "terminal_font_name") ?? "Menlo"
-        colorScheme = ColorSchemeOption(rawValue: defaults.string(forKey: "color_scheme") ?? "System") ?? .system
-        hapticFeedback = defaults.bool(forKey: "haptic_feedback")
-        language = LanguageOption(rawValue: defaults.string(forKey: "app_language") ?? "System") ?? .system
+        biometricEnabled = defaults.bool(forKey: AppDefaults.Keys.biometricEnabled)
+        autoLockTimeout = defaults.double(forKey: AppDefaults.Keys.autoLockTimeout)
+        defaultPort = defaults.string(forKey: AppDefaults.Keys.defaultPort) ?? "22"
+        sshConnectionTimeout = defaults.double(forKey: AppDefaults.Keys.sshConnectionTimeout)
+        sshCommandTimeout = defaults.double(forKey: AppDefaults.Keys.sshCommandTimeout)
+        terminalFontSize = defaults.double(forKey: AppDefaults.Keys.terminalFontSize)
+        terminalFontName = defaults.string(forKey: AppDefaults.Keys.terminalFontName) ?? "Menlo"
+        colorScheme = ColorSchemeOption(rawValue: defaults.string(forKey: AppDefaults.Keys.colorScheme) ?? "System") ?? .system
+        hapticFeedback = defaults.bool(forKey: AppDefaults.Keys.hapticFeedback)
+        language = LanguageOption(rawValue: defaults.string(forKey: AppDefaults.Keys.appLanguage) ?? "System") ?? .system
 
         let descriptor = FetchDescriptor<QuickCommand>(sortBy: [SortDescriptor(\.sortOrder)])
         do {
@@ -92,7 +92,7 @@ final class SettingsViewModel {
         }
 
         // 用标记防止用户删光默认命令后再次冷启动被重新种入
-        if quickCommands.isEmpty && !defaults.bool(forKey: "has_seeded_default_quick_commands") {
+        if quickCommands.isEmpty && !defaults.bool(forKey: AppDefaults.Keys.hasSeededDefaultQuickCommands) {
             let seeds = QuickCommand.defaultCommands
             for (index, command) in seeds.enumerated() {
                 command.sortOrder = index
@@ -101,7 +101,7 @@ final class SettingsViewModel {
             do {
                 try modelContext.save()
                 quickCommands = seeds
-                defaults.set(true, forKey: "has_seeded_default_quick_commands")
+                defaults.set(true, forKey: AppDefaults.Keys.hasSeededDefaultQuickCommands)
             } catch {
                 AppLogger.database.error("Failed to seed default quick commands: \(error.localizedDescription)")
                 errorMessage = String(localized: "Failed to save quick commands")
@@ -111,18 +111,18 @@ final class SettingsViewModel {
 
     func saveSettings() {
         let defaults = UserDefaults.standard
-        defaults.set(biometricEnabled, forKey: "biometric_enabled")
-        defaults.set(autoLockTimeout, forKey: "auto_lock_timeout")
+        defaults.set(biometricEnabled, forKey: AppDefaults.Keys.biometricEnabled)
+        defaults.set(autoLockTimeout, forKey: AppDefaults.Keys.autoLockTimeout)
         if isDefaultPortValid {
-            defaults.set(defaultPort, forKey: "default_port")
+            defaults.set(defaultPort, forKey: AppDefaults.Keys.defaultPort)
         }
-        defaults.set(sshConnectionTimeout, forKey: "ssh_connection_timeout")
-        defaults.set(sshCommandTimeout, forKey: "ssh_command_timeout")
-        defaults.set(terminalFontSize, forKey: "terminal_font_size")
-        defaults.set(terminalFontName, forKey: "terminal_font_name")
-        defaults.set(colorScheme.rawValue, forKey: "color_scheme")
-        defaults.set(hapticFeedback, forKey: "haptic_feedback")
-        defaults.set(language.rawValue, forKey: "app_language")
+        defaults.set(sshConnectionTimeout, forKey: AppDefaults.Keys.sshConnectionTimeout)
+        defaults.set(sshCommandTimeout, forKey: AppDefaults.Keys.sshCommandTimeout)
+        defaults.set(terminalFontSize, forKey: AppDefaults.Keys.terminalFontSize)
+        defaults.set(terminalFontName, forKey: AppDefaults.Keys.terminalFontName)
+        defaults.set(colorScheme.rawValue, forKey: AppDefaults.Keys.colorScheme)
+        defaults.set(hapticFeedback, forKey: AppDefaults.Keys.hapticFeedback)
+        defaults.set(language.rawValue, forKey: AppDefaults.Keys.appLanguage)
     }
 
     /// 开启和关闭生物识别锁都必须先验证身份；验证失败保持原状态，Toggle 自动回弹。
@@ -201,10 +201,10 @@ final class SettingsViewModel {
 
     func resetToDefaults() {
         let defaults = UserDefaults.standard
-        let keys = ["biometric_enabled", "auto_lock_timeout", "default_port",
-                    "ssh_connection_timeout", "ssh_command_timeout",
-                    "terminal_font_size", "terminal_font_name",
-                    "color_scheme", "haptic_feedback", "app_language"]
+        let keys = [AppDefaults.Keys.biometricEnabled, AppDefaults.Keys.autoLockTimeout, AppDefaults.Keys.defaultPort,
+                    AppDefaults.Keys.sshConnectionTimeout, AppDefaults.Keys.sshCommandTimeout,
+                    AppDefaults.Keys.terminalFontSize, AppDefaults.Keys.terminalFontName,
+                    AppDefaults.Keys.colorScheme, AppDefaults.Keys.hapticFeedback, AppDefaults.Keys.appLanguage]
         keys.forEach { defaults.removeObject(forKey: $0) }
         loadSettings()
     }

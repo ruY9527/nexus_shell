@@ -14,28 +14,28 @@ struct BackupSettings: Codable, Equatable, Sendable {
 
     static func current(defaults: UserDefaults = .standard) -> BackupSettings {
         BackupSettings(
-            autoLockTimeout: defaults.double(forKey: "auto_lock_timeout"),
-            defaultPort: defaults.string(forKey: "default_port") ?? "22",
-            sshConnectionTimeout: defaults.double(forKey: "ssh_connection_timeout"),
-            sshCommandTimeout: defaults.double(forKey: "ssh_command_timeout"),
-            terminalFontSize: defaults.double(forKey: "terminal_font_size"),
-            terminalFontName: defaults.string(forKey: "terminal_font_name") ?? "Menlo",
-            colorScheme: defaults.string(forKey: "color_scheme") ?? "System",
-            hapticFeedback: defaults.bool(forKey: "haptic_feedback"),
-            language: defaults.string(forKey: "app_language") ?? "System"
+            autoLockTimeout: defaults.double(forKey: AppDefaults.Keys.autoLockTimeout),
+            defaultPort: defaults.string(forKey: AppDefaults.Keys.defaultPort) ?? "22",
+            sshConnectionTimeout: defaults.double(forKey: AppDefaults.Keys.sshConnectionTimeout),
+            sshCommandTimeout: defaults.double(forKey: AppDefaults.Keys.sshCommandTimeout),
+            terminalFontSize: defaults.double(forKey: AppDefaults.Keys.terminalFontSize),
+            terminalFontName: defaults.string(forKey: AppDefaults.Keys.terminalFontName) ?? "Menlo",
+            colorScheme: defaults.string(forKey: AppDefaults.Keys.colorScheme) ?? "System",
+            hapticFeedback: defaults.bool(forKey: AppDefaults.Keys.hapticFeedback),
+            language: defaults.string(forKey: AppDefaults.Keys.appLanguage) ?? "System"
         )
     }
 
     func apply(defaults: UserDefaults = .standard) {
-        defaults.set(autoLockTimeout, forKey: "auto_lock_timeout")
-        defaults.set(defaultPort, forKey: "default_port")
-        defaults.set(sshConnectionTimeout, forKey: "ssh_connection_timeout")
-        defaults.set(sshCommandTimeout, forKey: "ssh_command_timeout")
-        defaults.set(terminalFontSize, forKey: "terminal_font_size")
-        defaults.set(terminalFontName, forKey: "terminal_font_name")
-        defaults.set(colorScheme, forKey: "color_scheme")
-        defaults.set(hapticFeedback, forKey: "haptic_feedback")
-        defaults.set(language, forKey: "app_language")
+        defaults.set(autoLockTimeout, forKey: AppDefaults.Keys.autoLockTimeout)
+        defaults.set(defaultPort, forKey: AppDefaults.Keys.defaultPort)
+        defaults.set(sshConnectionTimeout, forKey: AppDefaults.Keys.sshConnectionTimeout)
+        defaults.set(sshCommandTimeout, forKey: AppDefaults.Keys.sshCommandTimeout)
+        defaults.set(terminalFontSize, forKey: AppDefaults.Keys.terminalFontSize)
+        defaults.set(terminalFontName, forKey: AppDefaults.Keys.terminalFontName)
+        defaults.set(colorScheme, forKey: AppDefaults.Keys.colorScheme)
+        defaults.set(hapticFeedback, forKey: AppDefaults.Keys.hapticFeedback)
+        defaults.set(language, forKey: AppDefaults.Keys.appLanguage)
     }
 }
 

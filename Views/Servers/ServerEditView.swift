@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 
+@MainActor
 struct ServerEditView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
@@ -40,8 +41,8 @@ struct ServerEditView: View {
                     Spacer()
                     TextField("example.com", text: $viewModel.host)
                         .textContentType(.URL)
-                        .autocapitalization(.none)
-                        .disableAutocorrection(true)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled(true)
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {
@@ -54,8 +55,8 @@ struct ServerEditView: View {
                 }
                 TextField("Username", text: $viewModel.username)
                     .textContentType(.username)
-                    .autocapitalization(.none)
-                    .disableAutocorrection(true)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled(true)
             }
 
             Section("Authentication") {
@@ -102,8 +103,8 @@ struct ServerEditView: View {
                             TextEditor(text: $viewModel.privateKey)
                                 .frame(minHeight: 110)
                                 .font(NexusTheme.mono(11))
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled(true)
                                 .scrollContentBackground(.hidden)
                                 .padding(8)
                                 .background(palette.surfaceCanvas)
@@ -138,8 +139,8 @@ struct ServerEditView: View {
 
                             SecureField("Passphrase (optional)", text: $viewModel.passphrase)
                                 .textContentType(.password)
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled(true)
                             if viewModel.isEditing {
                                 Text("Leave empty to keep the stored passphrase")
                                     .font(.caption2)

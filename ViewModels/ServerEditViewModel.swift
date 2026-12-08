@@ -76,7 +76,7 @@ final class ServerEditViewModel {
             }
         } else {
             // 新建服务器使用设置里的默认端口
-            port = UserDefaults.standard.string(forKey: "default_port") ?? "22"
+            port = UserDefaults.standard.string(forKey: AppDefaults.Keys.defaultPort) ?? "22"
         }
     }
 
@@ -249,26 +249,10 @@ final class ServerEditViewModel {
                     resolvedPassphrase = passphrase.isEmpty ? nil : passphrase
                 }
 
-                let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(server.id.uuidString)_\(UUID().uuidString)_test_key")
                 do {
-                    // 先写空数据后立即设 0600，再写真实内容，避免内容短暂以默认权限落盘
-                    try Data().write(to: tempURL)
-                    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tempURL.path)
-                    defer {
-                        // 删除前覆写清空，降低临时私钥残留风险
-                        do {
-                            try Data(repeating: 0, count: max(keyContent.utf8.count, 4096)).write(to: tempURL)
-                        } catch {
-                            AppLogger.ssh.error("Failed to scrub temp private key: \(error.localizedDescription)")
-                        }
-                        do {
-                            try FileManager.default.removeItem(at: tempURL)
-                        } catch {
-                            AppLogger.ssh.error("Failed to remove temp private key: \(error.localizedDescription)")
-                        }
-                    }
-                    try keyContent.write(to: tempURL, atomically: false, encoding: .utf8)
-                    try await sshService.connect(to: server, privateKeyPath: tempURL.path, passphrase: resolvedPassphrase)
+                    let path = try TemporaryPrivateKeyFile.create(Data(keyContent.utf8), prefix: "\(server.id.uuidString)_test")
+                    defer { TemporaryPrivateKeyFile.cleanup(path: path) }
+                    try await sshService.connect(to: server, privateKeyPath: path, passphrase: resolvedPassphrase)
                 }
             }
 

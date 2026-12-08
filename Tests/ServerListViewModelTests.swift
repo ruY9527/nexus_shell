@@ -14,11 +14,11 @@ final class ServerListViewModelTests: XCTestCase {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         container = try ModelContainer(for: schema, configurations: config)
         context = ModelContext(container)
-        UserDefaults.standard.removeObject(forKey: "has_seeded_default_groups")
+        UserDefaults.standard.removeObject(forKey: AppDefaults.Keys.hasSeededDefaultGroups)
     }
 
     override func tearDown() async throws {
-        UserDefaults.standard.removeObject(forKey: "has_seeded_default_groups")
+        UserDefaults.standard.removeObject(forKey: AppDefaults.Keys.hasSeededDefaultGroups)
         container = nil
         context = nil
     }

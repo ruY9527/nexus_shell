@@ -22,8 +22,8 @@ final class ServerEditViewModelTests: XCTestCase {
     }
 
     func testNewServerUsesDefaultPort() {
-        UserDefaults.standard.set("2222", forKey: "default_port")
-        defer { UserDefaults.standard.removeObject(forKey: "default_port") }
+        UserDefaults.standard.set("2222", forKey: AppDefaults.Keys.defaultPort)
+        defer { UserDefaults.standard.removeObject(forKey: AppDefaults.Keys.defaultPort) }
         let vm = ServerEditViewModel(modelContext: context)
         XCTAssertEqual(vm.port, "2222")
     }

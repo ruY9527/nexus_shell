@@ -10,7 +10,7 @@ struct ContentView: View {
     @State private var selectedRootSection: Tab? = .servers
     // 冷启动即按锁屏配置决定初始状态：
     // 未开启锁屏 → 直接进主界面（不再闪现锁屏页）；已开启 → 直接是锁屏页（不再闪现主界面）。
-    @State private var isUnlocked: Bool = !UserDefaults.standard.bool(forKey: "biometric_enabled")
+    @State private var isUnlocked: Bool = !UserDefaults.standard.bool(forKey: AppDefaults.Keys.biometricEnabled)
     @State private var showBiometric: Bool = false
     @State private var backgroundTime: Date?
     @State private var isBackgrounded: Bool = false
@@ -122,13 +122,13 @@ struct ContentView: View {
     private func handleScenePhase(_ phase: ScenePhase) {
         if phase == .active {
             isBackgrounded = false
-            let biometricEnabled = UserDefaults.standard.bool(forKey: "biometric_enabled")
+            let biometricEnabled = UserDefaults.standard.bool(forKey: AppDefaults.Keys.biometricEnabled)
             guard biometricEnabled, let backgroundTime else {
                 self.backgroundTime = nil
                 return
             }
             // 注册默认值后 cold start 必为有效秒数；只有用户显式选择 Never 才会存 0
-            let timeout = UserDefaults.standard.double(forKey: "auto_lock_timeout")
+            let timeout = UserDefaults.standard.double(forKey: AppDefaults.Keys.autoLockTimeout)
             if timeout > 0, Date().timeIntervalSince(backgroundTime) >= timeout {
                 isUnlocked = false
                 checkBiometricLock()
@@ -144,7 +144,7 @@ struct ContentView: View {
     }
 
     private func checkBiometricLock() {
-        let biometricEnabled = UserDefaults.standard.bool(forKey: "biometric_enabled")
+        let biometricEnabled = UserDefaults.standard.bool(forKey: AppDefaults.Keys.biometricEnabled)
         if biometricEnabled {
             showBiometric = true
             Task { @MainActor in

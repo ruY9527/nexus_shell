@@ -45,28 +45,37 @@ struct ServerListView: View {
             .navigationTitle("Servers")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .secondaryAction) {
-                    Button { showBatchCommand = true } label: {
-                        Image(systemName: "play.rectangle.on.rectangle")
-                    }
-                    .accessibilityLabel(String(localized: "Batch Command"))
-                    .disabled(viewModel?.servers.isEmpty ?? true)
-                }
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
                     Menu {
                         Button {
-                            sheetMode = .add
+                            showBatchCommand = true
                         } label: {
-                            Label("Add Server", systemImage: "plus")
+                            Label("Batch Command", systemImage: "play.rectangle.on.rectangle")
                         }
+                        .disabled(viewModel?.servers.isEmpty ?? true)
+
                         Button {
                             groupSheetMode = .add
                         } label: {
                             Label("New Group", systemImage: "folder.badge.plus")
                         }
+
+                        Button {
+                            sheetMode = .add
+                        } label: {
+                            Label("Add Server", systemImage: "plus.circle")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel(String(localized: "More Actions"))
+
+                    Button {
+                        sheetMode = .add
                     } label: {
                         Image(systemName: "plus")
                     }
+                    .accessibilityLabel(String(localized: "Add Server"))
                 }
             }
             .searchable(text: searchTextBinding, prompt: "Search servers...")
@@ -313,48 +322,74 @@ private struct ServerCard: View {
 
     var body: some View {
         HStack(spacing: 13) {
-            NXServerAvatar(name: server.name, color: Color(hex: server.color), systemImage: "server.rack")
-                .overlay(alignment: .topTrailing) {
-                    if isSessionActive {
-                        NXStatusDot(status: sessionStatus)
-                            .offset(x: 2, y: -2)
-                    }
-                }
+            // 左侧/中间主体：独立 Button 触发连接，contentShape 保证整块可点
+            Button(action: onSelect) {
+                HStack(spacing: 13) {
+                    NXServerAvatar(name: server.name, color: Color(hex: server.color), systemImage: "server.rack")
+                        .overlay(alignment: .topTrailing) {
+                            if isSessionActive {
+                                NXStatusDot(status: sessionStatus)
+                                    .offset(x: 2, y: -2)
+                            }
+                        }
 
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
-                    Text(server.name)
-                        .font(.headline)
-                        .foregroundStyle(palette.primaryText)
-                    // 认证方式微标
-                    Image(systemName: server.authMethod == .privateKey ? "key.fill" : "lock.fill")
-                        .font(.caption2)
-                        .foregroundStyle(palette.muted)
-                }
-                Text(server.displayAddress)
-                    .font(NexusTheme.mono(12))
-                    .foregroundStyle(palette.secondaryText)
-                if !server.tags.isEmpty {
-                    HStack(spacing: 5) {
-                        ForEach(server.tags.prefix(3), id: \.self) { tag in
-                            NXTagCapsule(text: tag)
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(spacing: 6) {
+                            Text(server.name)
+                                .font(.headline)
+                                .foregroundStyle(palette.primaryText)
+                            // 认证方式微标
+                            Image(systemName: server.authMethod == .privateKey ? "key.fill" : "lock.fill")
+                                .font(.caption2)
+                                .foregroundStyle(palette.muted)
+                        }
+                        Text(server.displayAddress)
+                            .font(NexusTheme.mono(12))
+                            .foregroundStyle(palette.secondaryText)
+                        if !server.tags.isEmpty {
+                            HStack(spacing: 5) {
+                                ForEach(server.tags.prefix(3), id: \.self) { tag in
+                                    NXTagCapsule(text: tag)
+                                }
+                            }
                         }
                     }
-                }
-            }
 
-            Spacer()
+                    Spacer()
 
-            VStack(alignment: .trailing, spacing: 6) {
-                if let last = server.lastConnected {
-                    Text(last.relativeFormatted)
-                        .font(.caption2)
-                        .foregroundStyle(palette.muted)
+                    VStack(alignment: .trailing, spacing: 6) {
+                        if let last = server.lastConnected {
+                            Text(last.relativeFormatted)
+                                .font(.caption2)
+                                .foregroundStyle(palette.muted)
+                        }
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(palette.muted)
+                    }
                 }
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(palette.muted)
+                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .buttonStyle(.plain)
+
+            // 右侧更多操作：与主体按钮同级，独立响应，避免手势冲突
+            Menu {
+                Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
+                Button { onEdit() } label: { Label("Edit Server", systemImage: "pencil") }
+                Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
+                Button { onCopySSH() } label: { Label("Copy SSH Command", systemImage: "doc.on.doc") }
+                Divider()
+                Button(role: .destructive) { onDelete() } label: { Label("Delete", systemImage: "trash") }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(palette.secondaryText)
+                    .frame(minWidth: 32, minHeight: 32)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "More Actions"))
         }
         .padding(14)
         .background(palette.card)
@@ -363,8 +398,6 @@ private struct ServerCard: View {
             RoundedRectangle(cornerRadius: NexusTheme.Radius.card)
                 .strokeBorder(palette.borderSubtle, lineWidth: 0.5)
         }
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onSelect)
         .swipeActions(edge: .trailing) {
             Button(role: .destructive, action: onDelete) {
                 Label("Delete", systemImage: "trash")
@@ -376,7 +409,7 @@ private struct ServerCard: View {
         .contextMenu {
             Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
             Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
-            Button { onEdit() } label: { Label("Edit", systemImage: "pencil") }
+            Button { onEdit() } label: { Label("Edit Server", systemImage: "pencil") }
             Button { onCopySSH() } label: { Label("Copy SSH Command", systemImage: "doc.on.doc") }
             Divider()
             Button(role: .destructive) { onDelete() } label: { Label("Delete", systemImage: "trash") }
@@ -412,95 +445,6 @@ enum GroupSheetMode: Identifiable {
         switch self {
         case .add: return "group-add"
         case .edit(let group): return "group-edit-\(group.id.uuidString)"
-        }
-    }
-}
-
-private struct GroupEditorSheet: View {
-    let mode: GroupSheetMode
-    let viewModel: ServerListViewModel?
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var colorScheme
-    @State private var name: String
-    @State private var icon: String
-    @State private var color: String
-
-    private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
-
-    private let icons = ["folder.fill", "server.rack", "testtube.2", "hammer.fill", "person.fill", "star.fill", "bolt.fill", "cloud.fill"]
-    private let colors = ["#FF3B30", "#FF9500", "#34C759", "#007AFF", "#AF52DE", "#5AC8FA"]
-
-    init(mode: GroupSheetMode, viewModel: ServerListViewModel?) {
-        self.mode = mode
-        self.viewModel = viewModel
-        switch mode {
-        case .add:
-            _name = State(initialValue: "")
-            _icon = State(initialValue: "folder.fill")
-            _color = State(initialValue: "#007AFF")
-        case .edit(let group):
-            _name = State(initialValue: group.name)
-            _icon = State(initialValue: group.icon)
-            _color = State(initialValue: group.color)
-        }
-    }
-
-    var body: some View {
-        Form {
-            Section("Details") {
-                TextField("Group Name", text: $name)
-                LabeledContent("Icon") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 10) {
-                        ForEach(icons, id: \.self) { ic in
-                            Image(systemName: ic)
-                                .font(.system(size: 16))
-                                .foregroundStyle(icon == ic ? .white : palette.secondaryText)
-                                .frame(width: 32, height: 32)
-                                .background(icon == ic ? palette.brand : palette.elevated)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .onTapGesture { icon = ic }
-                        }
-                    }
-                }
-                LabeledContent("Color") {
-                    HStack(spacing: 8) {
-                        ForEach(colors, id: \.self) { c in
-                            Circle()
-                                .fill(Color(hex: c))
-                                .frame(width: 22, height: 22)
-                                .overlay {
-                                    if color == c {
-                                        Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(.white)
-                                    }
-                                }
-                                .onTapGesture { color = c }
-                        }
-                        ColorPicker("", selection: Binding(
-                            get: { Color(hex: color) },
-                            set: { color = $0.hexString }
-                        ))
-                        .labelsHidden()
-                        .frame(width: 28, height: 28)
-                    }
-                }
-            }
-        }
-        .navigationTitle(mode.id.hasPrefix("group-add") ? "New Group" : "Edit Group")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-                    switch mode {
-                    case .add:
-                        viewModel?.addGroup(ServerGroup(name: name, icon: icon, color: color, sortOrder: viewModel?.groups.count ?? 0))
-                    case .edit(let group):
-                        viewModel?.updateGroup(group, name: name, icon: icon, color: color)
-                    }
-                    dismiss()
-                }
-            }
         }
     }
 }

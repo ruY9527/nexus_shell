@@ -59,7 +59,7 @@ final class ServerListViewModel {
         }
 
         // P0-3：先取局部快照，让 insert 的对象与赋给 groups 的是同一批（UUID 不再错位）
-        if groups.isEmpty && !UserDefaults.standard.bool(forKey: "has_seeded_default_groups") {
+        if groups.isEmpty && !UserDefaults.standard.bool(forKey: AppDefaults.Keys.hasSeededDefaultGroups) {
             let defaults = ServerGroup.defaultGroups
             for (index, group) in defaults.enumerated() {
                 group.sortOrder = index
@@ -68,7 +68,7 @@ final class ServerListViewModel {
             do {
                 try modelContext.save()
                 groups = defaults
-                UserDefaults.standard.set(true, forKey: "has_seeded_default_groups")
+                UserDefaults.standard.set(true, forKey: AppDefaults.Keys.hasSeededDefaultGroups)
             } catch {
                 AppLogger.database.error("Failed to seed default groups: \(error.localizedDescription)")
                 errorMessage = String(localized: "Failed to save groups")

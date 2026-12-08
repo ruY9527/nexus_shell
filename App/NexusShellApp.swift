@@ -3,8 +3,8 @@ import SwiftData
 
 @main
 struct NexusShellApp: App {
-    @AppStorage("color_scheme") private var colorScheme: String = "System"
-    @AppStorage("app_language") private var appLanguage: String = "System"
+    @AppStorage(AppDefaults.Keys.colorScheme) private var colorScheme: String = "System"
+    @AppStorage(AppDefaults.Keys.appLanguage) private var appLanguage: String = "System"
 
     init() {
         // 冷启动第一时间注册默认值，锁屏超时等设置项才不会被误判为 0 / Never
@@ -45,17 +45,34 @@ struct NexusShellApp: App {
     }
 }
 
-/// 所有 UserDefaults 键的启动默认值，必须在 App 启动第一时间统一注册。
+/// 所有 UserDefaults 键与启动默认值，必须在 App 启动第一时间统一注册。
 enum AppDefaults {
+    /// 全项目 UserDefaults 键名集中收口，禁止在业务代码中散落字符串字面量。
+    enum Keys {
+        static let biometricEnabled = "biometric_enabled"
+        static let autoLockTimeout = "auto_lock_timeout"
+        static let defaultPort = "default_port"
+        static let sshConnectionTimeout = "ssh_connection_timeout"
+        static let sshCommandTimeout = "ssh_command_timeout"
+        static let terminalFontSize = "terminal_font_size"
+        static let terminalFontName = "terminal_font_name"
+        static let terminalTheme = "terminal_theme"
+        static let colorScheme = "color_scheme"
+        static let hapticFeedback = "haptic_feedback"
+        static let appLanguage = "app_language"
+        static let hasSeededDefaultGroups = "has_seeded_default_groups"
+        static let hasSeededDefaultQuickCommands = "has_seeded_default_quick_commands"
+    }
+
     static func register() {
         UserDefaults.standard.register(defaults: [
-            "haptic_feedback": true,
-            "auto_lock_timeout": 300.0,
-            "ssh_connection_timeout": 10.0,
-            "ssh_command_timeout": 30.0,
-            "terminal_font_size": 14.0,
-            "default_port": "22",
-            "terminal_font_name": "Menlo"
+            Keys.hapticFeedback: true,
+            Keys.autoLockTimeout: 300.0,
+            Keys.sshConnectionTimeout: 10.0,
+            Keys.sshCommandTimeout: 30.0,
+            Keys.terminalFontSize: 14.0,
+            Keys.defaultPort: "22",
+            Keys.terminalFontName: "Menlo"
         ])
     }
 }

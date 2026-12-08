@@ -97,7 +97,7 @@ enum HapticManager {
     /// 与 AppDefaults.register() 的 haptic_feedback=true 保持一致。
     /// 用 object(forKey:) 而非 bool(forKey:) 是为了即使 register 尚未执行也能拿到正确默认值。
     private static var isEnabled: Bool {
-        guard let value = UserDefaults.standard.object(forKey: "haptic_feedback") as? Bool else {
+        guard let value = UserDefaults.standard.object(forKey: AppDefaults.Keys.hapticFeedback) as? Bool else {
             return true
         }
         return value

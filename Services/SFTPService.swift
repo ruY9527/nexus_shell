@@ -3,64 +3,15 @@ import Citadel
 import NIOCore
 import NIOSSH
 
-struct RemoteFileItem: Identifiable, Equatable, Sendable {
-    let name: String
-    let path: String
-    let isDirectory: Bool
-    let size: Int64
-    let modificationDate: Date?
-
-    var id: String { path }
-
-    static func normalized(path: String) -> String {
-        let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, trimmed != "/" else { return "/" }
-        let isHome = trimmed == "~" || trimmed.hasPrefix("~/")
-        let isAbsolute = trimmed.hasPrefix("/")
-        var components: [String] = []
-        for component in trimmed.split(separator: "/").map(String.init) {
-            switch component {
-            case "", ".", "~": continue
-            case "..":
-                if !components.isEmpty && components.last != ".." {
-                    components.removeLast()
-                } else if !isAbsolute && !isHome {
-                    components.append(component)
-                }
-            default: components.append(component)
-            }
-        }
-        let suffix = components.joined(separator: "/")
-        if isHome { return suffix.isEmpty ? "~" : "~/\(suffix)" }
-        if isAbsolute { return "/\(suffix)" }
-        return suffix.isEmpty ? "." : suffix
-    }
-
-    static func join(directory: String, name: String) -> String {
-        normalized(path: NSString(string: normalized(path: directory)).appendingPathComponent(name))
-    }
-
-    static func parent(of path: String) -> String {
-        let normalized = normalized(path: path)
-        guard normalized != "/", normalized != "~" else { return normalized }
-        let parent = NSString(string: normalized).deletingLastPathComponent
-        return parent.isEmpty ? "/" : parent
-    }
-
-    static func sortedForDisplay(_ items: [RemoteFileItem]) -> [RemoteFileItem] {
-        items.sorted {
-            ($0.isDirectory && !$1.isDirectory) ||
-            ($0.isDirectory == $1.isDirectory && $0.name.localizedStandardCompare($1.name) == .orderedAscending)
-        }
-    }
-}
-
 enum SFTPError: LocalizedError {
     case connectionFailed(String)
     case authenticationFailed
     case notConnected
     case hostKeyPending
     case operationFailed(String)
+    case fileTooLarge(limit: Int, actual: Int)
+    case transferCancelled
+    case invalidTextContent
 
     var errorDescription: String? {
         let prefix: String
@@ -78,6 +29,13 @@ enum SFTPError: LocalizedError {
         case .operationFailed(let value):
             prefix = String(localized: "File operation failed")
             detail = value
+        case .fileTooLarge(let limit, let actual):
+            prefix = String(localized: "File is too large for the built-in editor")
+            detail = String(localized: "\(ByteCountFormatter.string(fromByteCount: Int64(actual), countStyle: .file)) / limit \(ByteCountFormatter.string(fromByteCount: Int64(limit), countStyle: .file))")
+        case .transferCancelled:
+            return String(localized: "Transfer cancelled")
+        case .invalidTextContent:
+            return String(localized: "The remote file is not valid UTF-8 text")
         }
         return "\(prefix): \(detail)"
     }
@@ -94,9 +52,12 @@ private struct SFTPConnectionParams: Sendable {
 
 /// 独立 SFTP 通道。Citadel SSHClient/SFTPClient 的创建、认证和读写全部在 SFTPService 内部管理。
 final class SFTPService: NSObject, @unchecked Sendable {
-    private let metadataLock = NSLock()
-    private var sshClient: SSHClient?
-    private var sftpClient: SFTPClient?
+    static let maximumTextSize = 1_048_576
+    static let chunkSize = 64 * 1024
+
+    let metadataLock = NSLock()
+    var sshClient: SSHClient?
+    var sftpClient: SFTPClient?
     private var _params: SFTPConnectionParams?
     private var _knownFingerprints: [String: String] = [:]
     private var _pendingHostKey: HostKeyDecision?
@@ -114,7 +75,7 @@ final class SFTPService: NSObject, @unchecked Sendable {
     }
 
     // 缓存的 home 目录，用于展开 ~ 路径
-    private var cachedHomeDirectory: String?
+    var cachedHomeDirectory: String?
 
     func configureKnownHosts(_ entries: [(host: String, port: Int, fingerprint: String)]) {
         let mapped = Dictionary(uniqueKeysWithValues: entries.map { ("\($0.host):\($0.port)", $0.fingerprint) })
@@ -217,7 +178,7 @@ final class SFTPService: NSObject, @unchecked Sendable {
     }
 
     /// 解析远程路径，展开 ~ 为绝对路径
-    private func resolveRemotePath(_ path: String) async throws -> String {
+    func resolveRemotePath(_ path: String) async throws -> String {
         let normalized = RemoteFileItem.normalized(path: path)
 
         if normalized == "~" || normalized.hasPrefix("~/") {
@@ -272,38 +233,19 @@ final class SFTPService: NSObject, @unchecked Sendable {
                     path: RemoteFileItem.join(directory: resolvedPath, name: filename),
                     isDirectory: isDirectory,
                     size: size,
-                    modificationDate: modDate
+                    modificationDate: modDate,
+                    permissions: component.attributes.permissions.map { $0 & 0o7777 }
                 ))
             }
         }
         return RemoteFileItem.sortedForDisplay(items)
     }
 
-    func download(at path: String) async throws -> Data {
-        let resolvedPath = try await resolveRemotePath(path)
-        guard let sftp = sftpClient else { throw SFTPError.notConnected }
-
-        return try await sftp.withFile(filePath: resolvedPath, flags: .read) { file in
-            let buffer = try await file.readAll()
-            return Data(buffer.readableBytesView)
-        }
-    }
-
-    func upload(_ data: Data, to path: String) async throws {
-        let resolvedPath = try await resolveRemotePath(path)
-        guard let sftp = sftpClient else { throw SFTPError.notConnected }
-
-        try await sftp.withFile(filePath: resolvedPath, flags: [.write, .create, .truncate]) { file in
-            var buffer = ByteBufferAllocator().buffer(capacity: data.count)
-            buffer.writeBytes(data)
-            try await file.write(buffer)
-        }
-    }
-
     func createDirectory(at path: String) async throws {
         let resolvedPath = try await resolveRemotePath(path)
         guard let sftp = sftpClient else { throw SFTPError.notConnected }
-        try await sftp.createDirectory(atPath: resolvedPath)
+        do { try await sftp.createDirectory(atPath: resolvedPath) }
+        catch { throw SFTPError.operationFailed(error.localizedDescription) }
     }
 
     func disconnect() async {
