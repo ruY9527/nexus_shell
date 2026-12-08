@@ -68,6 +68,38 @@ final class SSHKeyVaultTests: XCTestCase {
         _ = container
     }
 
+    func testGeneratedKeyDefaultsToUnencryptedPrivateKey() {
+        let key = SSHKey(name: "Generated")
+        XCTAssertFalse(key.isPassphraseProtected)
+        let imported = SSHKey(name: "Imported", isPassphraseProtected: true)
+        XCTAssertTrue(imported.isPassphraseProtected)
+    }
+
+    func testServersUsingKeyAreFilteredByVaultID() throws {
+        let container = try ModelContainer(for: Server.self, SSHKey.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let key = SSHKey(name: "Vault")
+        let bound = Server(name: "Bound", host: "a.local", username: "root", authMethod: .privateKey, sshKeyId: key.id)
+        let other = Server(name: "Other", host: "b.local", username: "root", authMethod: .privateKey, sshKeyId: UUID())
+        context.insert(key); context.insert(bound); context.insert(other)
+        try context.save()
+        let viewModel = KeyVaultViewModel(modelContext: context)
+        XCTAssertEqual(viewModel.servers(using: key).map(\.name), ["Bound"])
+        XCTAssertEqual(viewModel.referenceCount(for: key), 1)
+    }
+
+    func testRenameKeyUpdatesMetadata() throws {
+        let container = try ModelContainer(for: SSHKey.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let key = SSHKey(name: "Old")
+        context.insert(key)
+        try context.save()
+        let viewModel = KeyVaultViewModel(modelContext: context)
+        viewModel.renameKey(key, to: "New")
+        XCTAssertEqual(key.name, "New")
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SSHKey>()).first?.name, "New")
+    }
+
     private func makeDefaults() -> UserDefaults {
         let suite = "SSHKeyVaultTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

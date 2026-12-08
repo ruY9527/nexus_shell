@@ -173,7 +173,12 @@ final class TerminalViewModel {
             } else {
                 let credentialID = currentServer.privateKeyCredentialID
                 if let keyData = try keychainService.getPrivateKey(for: credentialID) {
-                    passphrase = try keychainService.getPassphrase(for: credentialID)
+                    let records = try modelContext?.fetch(FetchDescriptor<SSHKey>(
+                        predicate: #Predicate { $0.id == credentialID }
+                    )) ?? []
+                    if records.first?.isPassphraseProtected == true {
+                        passphrase = try keychainService.getPassphrase(for: credentialID)
+                    }
                     let path = try TemporaryPrivateKeyFile.create(keyData, prefix: currentServer.id.uuidString)
                     tempKeyPath = path
                     privateKeyPath = path

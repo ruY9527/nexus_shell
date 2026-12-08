@@ -8,6 +8,8 @@ struct KeyVaultView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var viewModel: KeyVaultViewModel?
     @State private var showImporter = false
+    @State private var showGenerator = false
+    @State private var selectedKey: SSHKey?
     @State private var keyToDelete: SSHKey?
 
     private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
@@ -17,23 +19,28 @@ struct KeyVaultView: View {
             Group {
                 if let viewModel {
                     List(viewModel.keys) { key in
-                        HStack(spacing: 12) {
-                            Image(systemName: "key.fill")
-                                .foregroundStyle(palette.brandAccent)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(key.name).font(.body.weight(.semibold))
-                                Text(key.createdAt, style: .date)
-                                    .font(.caption)
-                                    .foregroundStyle(palette.secondaryText)
+                        HStack(spacing: 0) {
+                            Button { selectedKey = key } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "key.fill")
+                                        .foregroundStyle(palette.brandAccent)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(key.name).font(.body.weight(.semibold))
+                                        Text(key.createdAt, style: .date)
+                                            .font(.caption)
+                                            .foregroundStyle(palette.secondaryText)
+                                    }
+                                    Spacer()
+                                    let count = viewModel.referenceCount(for: key)
+                                    Text(String(localized: "\(count) server(s)"))
+                                        .font(.caption)
+                                        .foregroundStyle(palette.secondaryText)
+                                }
+                                .padding(.vertical, 4)
                             }
-                            Spacer()
-                            let count = viewModel.referenceCount(for: key)
-                            Text(String(localized: "\(count) server(s)"))
-                                .font(.caption)
-                                .foregroundStyle(palette.secondaryText)
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(String(localized: "SSH key \(key.name)"))
                         }
-                        .padding(.vertical, 4)
-                        .accessibilityLabel(String(localized: "SSH key \(key.name)"))
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(role: .destructive) { keyToDelete = key } label: {
                                 Label("Delete", systemImage: "trash")
@@ -42,7 +49,7 @@ struct KeyVaultView: View {
                     }
                     .overlay {
                         if viewModel.keys.isEmpty {
-                            ContentUnavailableView("No SSH keys", systemImage: "key", description: Text("Import a private key to reuse it across servers."))
+                            ContentUnavailableView("No SSH keys", systemImage: "key", description: Text("Import a private key or generate a new one."))
                         }
                     }
                     .overlay(alignment: .top) {
@@ -52,7 +59,7 @@ struct KeyVaultView: View {
                                 .foregroundStyle(.white)
                                 .padding(10)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.red.opacity(0.9), in: RoundedRectangle(cornerRadius: 8))
+                                .background(palette.error.opacity(0.9), in: RoundedRectangle(cornerRadius: 8))
                                 .padding()
                         }
                     }
@@ -64,14 +71,33 @@ struct KeyVaultView: View {
             .navigationTitle("SSH Key Vault")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button { showImporter = true } label: {
+                    Menu {
+                        Button { showImporter = true } label: {
+                            Label("Import SSH Key", systemImage: "doc.badge.plus")
+                        }
+                        Button { showGenerator = true } label: {
+                            Label("Generate SSH Key", systemImage: "key.viewfinder")
+                        }
+                    } label: {
                         Image(systemName: "plus")
                     }
-                    .accessibilityLabel(String(localized: "Import SSH Key"))
                 }
             }
             .sheet(isPresented: $showImporter) {
                 ImportSSHKeyView(viewModel: viewModel)
+            }
+            .sheet(isPresented: $showGenerator) {
+                if let viewModel {
+                    KeyGeneratorSheet(viewModel: viewModel)
+                }
+            }
+            .sheet(item: Binding(
+                get: { selectedKey },
+                set: { if $0 == nil { selectedKey = nil } }
+            )) { key in
+                if let viewModel {
+                    KeyDetailView(viewModel: viewModel, key: key)
+                }
             }
             .confirmationDialog("Delete SSH Key?", isPresented: Binding(
                 get: { keyToDelete != nil },

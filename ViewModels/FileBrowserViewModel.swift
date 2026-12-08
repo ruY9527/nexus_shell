@@ -73,11 +73,19 @@ final class FileBrowserViewModel {
             var passphrase: String?
             if server.authMethod == .password {
                 password = try keychainService.getPassword(for: server.id)
-            } else if let keyData = try keychainService.getPrivateKey(for: server.privateKeyCredentialID) {
-                passphrase = try keychainService.getPassphrase(for: server.privateKeyCredentialID)
-                let path = try TemporaryPrivateKeyFile.create(keyData, prefix: "sftp_\(server.id.uuidString)")
-                tempKeyPath = path
-                privateKeyPath = path
+            } else {
+                let credentialID = server.privateKeyCredentialID
+                if let keyData = try keychainService.getPrivateKey(for: credentialID) {
+                    let records = try modelContext?.fetch(FetchDescriptor<SSHKey>(
+                        predicate: #Predicate { $0.id == credentialID }
+                    )) ?? []
+                    if records.first?.isPassphraseProtected == true {
+                        passphrase = try keychainService.getPassphrase(for: credentialID)
+                    }
+                    let path = try TemporaryPrivateKeyFile.create(keyData, prefix: "sftp_\(server.id.uuidString)")
+                    tempKeyPath = path
+                    privateKeyPath = path
+                }
             }
 
             try await sftpService.connect(

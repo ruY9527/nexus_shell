@@ -83,6 +83,11 @@
 		AB1100000000000000000007 /* RemoteFileItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000007 /* RemoteFileItem.swift */; };
 		AB1100000000000000000008 /* SFTPService+Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000008 /* SFTPService+Transfer.swift */; };
 		AB1100000000000000000009 /* SFTPService+Maintenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1000000000000000000009 /* SFTPService+Maintenance.swift */; };
+		AB2100000000000000000001 /* SSHKeyGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000000000000000000001 /* SSHKeyGenerator.swift */; };
+		AB2100000000000000000002 /* KeyDeploymentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000000000000000000002 /* KeyDeploymentService.swift */; };
+		AB2100000000000000000003 /* KeyGeneratorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000000000000000000003 /* KeyGeneratorSheet.swift */; };
+		AB2100000000000000000004 /* KeyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000000000000000000004 /* KeyDetailView.swift */; };
+		AB2100000000000000000005 /* SSHKeyGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000000000000000000005 /* SSHKeyGeneratorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -162,6 +167,11 @@
 		AB1000000000000000000007 /* RemoteFileItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFileItem.swift; sourceTree = "<group>"; };
 		AB1000000000000000000008 /* SFTPService+Transfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPService+Transfer.swift; sourceTree = "<group>"; };
 		AB1000000000000000000009 /* SFTPService+Maintenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPService+Maintenance.swift; sourceTree = "<group>"; };
+		AB2000000000000000000001 /* SSHKeyGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGenerator.swift; sourceTree = "<group>"; };
+		AB2000000000000000000002 /* KeyDeploymentService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyDeploymentService.swift; sourceTree = "<group>"; };
+		AB2000000000000000000003 /* KeyGeneratorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyGeneratorSheet.swift; sourceTree = "<group>"; };
+		AB2000000000000000000004 /* KeyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyDetailView.swift; sourceTree = "<group>"; };
+		AB2000000000000000000005 /* SSHKeyGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGeneratorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -241,6 +251,8 @@
 				D4E5F60718293A4B5C6D7E90 /* TerminalSessionManager.swift */,
 				AB1000000000000000000008 /* SFTPService+Transfer.swift */,
 				AB1000000000000000000009 /* SFTPService+Maintenance.swift */,
+				AB2000000000000000000001 /* SSHKeyGenerator.swift */,
+				AB2000000000000000000002 /* KeyDeploymentService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -300,6 +312,7 @@
 				D40200000000000000000004 /* SSHKeyVaultTests.swift */,
 			AA0000000000000000000003 /* SSHTransportSupportTests.swift */,
 			FF0200000000000000000002 /* TemporaryPrivateKeyFileTests.swift */,
+			AB2000000000000000000005 /* SSHKeyGeneratorTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -353,6 +366,8 @@
 				F76CA4FA5E5C33A3E9310F01 /* SettingsView.swift */,
 				FF0200000000000000000005 /* QuickCommandEditorSheet.swift */,
 				FF0200000000000000000006 /* KnownHostsView.swift */,
+				AB2000000000000000000003 /* KeyGeneratorSheet.swift */,
+				AB2000000000000000000004 /* KeyDetailView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -557,6 +572,10 @@
 				AB1100000000000000000007 /* RemoteFileItem.swift in Sources */,
 				AB1100000000000000000008 /* SFTPService+Transfer.swift in Sources */,
 				AB1100000000000000000009 /* SFTPService+Maintenance.swift in Sources */,
+				AB2100000000000000000001 /* SSHKeyGenerator.swift in Sources */,
+				AB2100000000000000000002 /* KeyDeploymentService.swift in Sources */,
+				AB2100000000000000000003 /* KeyGeneratorSheet.swift in Sources */,
+				AB2100000000000000000004 /* KeyDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -578,6 +597,7 @@
 				A10100000000000000000008 /* CommandCompletionServiceTests.swift in Sources */,
 				AA0000000000000000000004 /* SSHTransportSupportTests.swift in Sources */,
 				FF0100000000000000000002 /* TemporaryPrivateKeyFileTests.swift in Sources */,
+				AB2100000000000000000005 /* SSHKeyGeneratorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
