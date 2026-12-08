@@ -137,6 +137,9 @@ enum ANSIToken: Equatable {
     case cursorForward(Int)
     case cursorBack(Int)
     case cursorPosition(row: Int, col: Int) // ESC[row;colH / f
+    case alternateScreen(enabled: Bool)     // CSI ?1049h / CSI ?1049l
+    case setScrollRegion(top: Int, bottom: Int) // CSI top;bottom r (DECSTBM)，bottom=0 表示屏幕底部
+    case cursorVisible(Bool)                // CSI ?25h / CSI ?25l
 }
 
 // MARK: - 流式 ANSI 状态机
@@ -191,8 +194,7 @@ struct ANSIStreamParser {
 
             case .csi:
                 if ch.isLetter || ch == "@" || ch == "`" || ch == "~" {
-                    let params = csiParameters.split(separator: ";").map { Int($0) ?? 0 }
-                    tokens.append(contentsOf: csiToken(final: ch, params: params))
+                    tokens.append(contentsOf: csiToken(final: ch, raw: csiParameters))
                     csiParameters = ""
                     state = .text
                 } else if ch.isNumber || ch == ";" || ch == "?" || ch == ">" || ch == ":" {
@@ -220,9 +222,22 @@ struct ANSIStreamParser {
     }
 
     /// 把 CSI 参数转换为令牌。未知终结符忽略。
-    private func csiToken(final ch: Character, params raw: [Int]) -> [ANSIToken] {
-        var params = raw
+    private func csiToken(final ch: Character, raw: String) -> [ANSIToken] {
+        let isPrivate = raw.hasPrefix("?")
+        let clean = isPrivate ? String(raw.dropFirst()) : raw
+        var params = clean.split(separator: ";").map { Int($0) ?? 0 }
         if params.isEmpty { params = [0] }
+
+        // DEC Private Mode：SET(h) / RESET(l)。只识别需要的模式，其它静默忽略。
+        if isPrivate && (ch == "h" || ch == "l") {
+            let enabled = ch == "h"
+            switch params[0] {
+            case 1049: return [.alternateScreen(enabled: enabled)]
+            case 25: return [.cursorVisible(enabled: enabled)]
+            default: return []
+            }
+        }
+
         let first = params[0]
         switch ch {
         case "m": return [.sgr(params)]
@@ -236,6 +251,10 @@ struct ANSIStreamParser {
             let row = params.count > 0 ? params[0] : 1
             let col = params.count > 1 ? params[1] : 1
             return [.cursorPosition(row: max(1, row), col: max(1, col))]
+        case "r":
+            let top = params.count > 0 ? params[0] : 1
+            let bottom = params.count > 1 ? params[1] : 0
+            return [.setScrollRegion(top: max(1, top), bottom: max(0, bottom))]
         default: return []
         }
     }

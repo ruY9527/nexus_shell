@@ -88,6 +88,13 @@
 		AB2100000000000000000003 /* KeyGeneratorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000000000000000000003 /* KeyGeneratorSheet.swift */; };
 		AB2100000000000000000004 /* KeyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000000000000000000004 /* KeyDetailView.swift */; };
 		AB2100000000000000000005 /* SSHKeyGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000000000000000000005 /* SSHKeyGeneratorTests.swift */; };
+		AB3100000000000000000001 /* TerminalBuffer+Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000000000000000000001 /* TerminalBuffer+Screen.swift */; };
+		AB3100000000000000000002 /* TerminalBuffer+SearchExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000000000000000000002 /* TerminalBuffer+SearchExport.swift */; };
+		AB3100000000000000000003 /* TerminalViewModel+History.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000000000000000000003 /* TerminalViewModel+History.swift */; };
+		AB3100000000000000000004 /* TerminalViewModel+HostKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000000000000000000004 /* TerminalViewModel+HostKey.swift */; };
+		AB3100000000000000000005 /* TerminalViewModel+SearchExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000000000000000000005 /* TerminalViewModel+SearchExport.swift */; };
+		AB3100000000000000000006 /* TerminalSearchBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000000000000000000006 /* TerminalSearchBar.swift */; };
+		AB3100000000000000000007 /* ConnectionFailureCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000000000000000000007 /* ConnectionFailureCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -172,6 +179,13 @@
 		AB2000000000000000000003 /* KeyGeneratorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyGeneratorSheet.swift; sourceTree = "<group>"; };
 		AB2000000000000000000004 /* KeyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyDetailView.swift; sourceTree = "<group>"; };
 		AB2000000000000000000005 /* SSHKeyGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGeneratorTests.swift; sourceTree = "<group>"; };
+		AB3000000000000000000001 /* TerminalBuffer+Screen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalBuffer+Screen.swift; sourceTree = "<group>"; };
+		AB3000000000000000000002 /* TerminalBuffer+SearchExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalBuffer+SearchExport.swift; sourceTree = "<group>"; };
+		AB3000000000000000000003 /* TerminalViewModel+History.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalViewModel+History.swift; sourceTree = "<group>"; };
+		AB3000000000000000000004 /* TerminalViewModel+HostKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalViewModel+HostKey.swift; sourceTree = "<group>"; };
+		AB3000000000000000000005 /* TerminalViewModel+SearchExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalViewModel+SearchExport.swift; sourceTree = "<group>"; };
+		AB3000000000000000000006 /* TerminalSearchBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSearchBar.swift; sourceTree = "<group>"; };
+		AB3000000000000000000007 /* ConnectionFailureCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionFailureCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -232,6 +246,8 @@
 				B2C3D4E5F60718293A4B5C7E /* KnownHost.swift */,
 				4C413FC7E2F562BBD7930CDE /* TerminalBuffer.swift */,
 				AB1000000000000000000007 /* RemoteFileItem.swift */,
+				AB3000000000000000000001 /* TerminalBuffer+Screen.swift */,
+				AB3000000000000000000002 /* TerminalBuffer+SearchExport.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -266,6 +282,8 @@
 				FF0200000000000000000004 /* TerminalSheets.swift */,
 				AB1000000000000000000005 /* TerminalSFTPSheet.swift */,
 				AB1000000000000000000006 /* ConnectionStatusBar.swift */,
+				AB3000000000000000000006 /* TerminalSearchBar.swift */,
+				AB3000000000000000000007 /* ConnectionFailureCard.swift */,
 			);
 			path = Terminal;
 			sourceTree = "<group>";
@@ -354,6 +372,9 @@
 				C646576F960ACE0292CB7CB1 /* TerminalViewModel.swift */,
 				C20200000000000000000002 /* FileBrowserViewModel.swift */,
 				AB1000000000000000000001 /* FileBrowserViewModel+Actions.swift */,
+				AB3000000000000000000003 /* TerminalViewModel+History.swift */,
+				AB3000000000000000000004 /* TerminalViewModel+HostKey.swift */,
+				AB3000000000000000000005 /* TerminalViewModel+SearchExport.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -576,6 +597,13 @@
 				AB2100000000000000000002 /* KeyDeploymentService.swift in Sources */,
 				AB2100000000000000000003 /* KeyGeneratorSheet.swift in Sources */,
 				AB2100000000000000000004 /* KeyDetailView.swift in Sources */,
+				AB3100000000000000000001 /* TerminalBuffer+Screen.swift in Sources */,
+				AB3100000000000000000002 /* TerminalBuffer+SearchExport.swift in Sources */,
+				AB3100000000000000000003 /* TerminalViewModel+History.swift in Sources */,
+				AB3100000000000000000004 /* TerminalViewModel+HostKey.swift in Sources */,
+				AB3100000000000000000005 /* TerminalViewModel+SearchExport.swift in Sources */,
+				AB3100000000000000000006 /* TerminalSearchBar.swift in Sources */,
+				AB3100000000000000000007 /* ConnectionFailureCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

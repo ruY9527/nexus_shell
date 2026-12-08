@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 
 @MainActor
 struct TerminalView: View {
@@ -39,51 +40,6 @@ struct TerminalView: View {
         _viewModel = State(initialValue: viewModel)
     }
 
-    /// 连接失败诊断卡片
-    @ViewBuilder
-    private func failureCard(_ error: String) -> some View {
-        let palette = NexusTheme.palette(colorScheme)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(palette.error)
-                Text("Connection Failed")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.primaryText)
-            }
-            Text(error)
-                .font(NexusTheme.mono(11))
-                .foregroundStyle(palette.secondaryText)
-                .lineLimit(3)
-            HStack(spacing: 10) {
-                Button {
-                    HapticManager.impact(.medium)
-                    Task { await viewModel.reconnect() }
-                } label: {
-                    Label("Retry Connection", systemImage: "arrow.triangle.2.circlepath")
-                        .font(.caption.weight(.semibold))
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(palette.brand)
-
-                Button {
-                    showEditServer = true
-                } label: {
-                    Label("Edit Server", systemImage: "pencil")
-                        .font(.caption.weight(.semibold))
-                }
-                .buttonStyle(.bordered)
-            }
-        }
-        .padding(14)
-        .background(palette.error.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.card))
-        .overlay {
-            RoundedRectangle(cornerRadius: NexusTheme.Radius.card)
-                .strokeBorder(palette.error.opacity(0.3), lineWidth: 0.5)
-        }
-    }
-
     /// 防抖同步 PTY 尺寸：150ms 内的多次变化合并为一次 resize
     @MainActor
     private func scheduleResize(width: CGFloat, height: CGFloat, immediate: Bool = false) {
@@ -108,7 +64,8 @@ struct TerminalView: View {
               !showQuickCommands,
               !showCommandHistory,
               !showEditServer,
-              !showFileBrowser else { return }
+              !showFileBrowser,
+              !viewModel.showSearchBar else { return }
         focusTask?.cancel()
         focusTask = Task { @MainActor in
             if delayNanoseconds > 0 {
@@ -119,7 +76,8 @@ struct TerminalView: View {
                   !showQuickCommands,
                   !showCommandHistory,
                   !showEditServer,
-                  !showFileBrowser else { return }
+                  !showFileBrowser,
+                  !viewModel.showSearchBar else { return }
             isInputFocused = true
         }
     }
@@ -127,15 +85,22 @@ struct TerminalView: View {
     var body: some View {
         VStack(spacing: 0) {
             ConnectionStatusBar(viewModel: viewModel)
+            if viewModel.showSearchBar {
+                TerminalSearchBar(viewModel: viewModel)
+            }
 
             GeometryReader { geometry in
                 ScrollViewReader { proxy in
                     ScrollView {
                         // 连接失败诊断卡片：提供重试与直接编辑配置入口
                         if let error = viewModel.errorMessage, !viewModel.isConnected {
-                            failureCard(error)
-                                .padding(.horizontal, 8)
-                                .padding(.top, 8)
+                            ConnectionFailureCard(
+                                error: error,
+                                onRetry: { HapticManager.impact(.medium); Task { await viewModel.reconnect() } },
+                                onEdit: { showEditServer = true }
+                            )
+                            .padding(.horizontal, 8)
+                            .padding(.top, 8)
                         }
 
                         // LazyVStack 分行渲染：避免把整屏拼成一个巨大的 AttributedString
@@ -145,6 +110,11 @@ struct TerminalView: View {
                                     .textSelection(.enabled)
                                     .lineSpacing(0)
                                     .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(
+                                        viewModel.isCurrentMatch(line)
+                                        ? theme.foreground.opacity(0.18)
+                                        : (viewModel.isMatched(line) ? theme.foreground.opacity(0.08) : .clear)
+                                    )
                             }
                             // 锚点：滚动到底部
                             Color.clear.frame(height: 1).id("terminal-bottom")
@@ -169,6 +139,12 @@ struct TerminalView: View {
                             }
                         }
                     }
+                    .onChange(of: viewModel.currentMatchLineID) { _, lineID in
+                        guard let lineID else { return }
+                        withAnimation(.easeOut(duration: 0.12)) {
+                            proxy.scrollTo(lineID, anchor: .center)
+                        }
+                    }
                 }
                 .onAppear {
                     scheduleResize(width: geometry.size.width, height: geometry.size.height, immediate: true)
@@ -190,6 +166,27 @@ struct TerminalView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
+                    Button {
+                        viewModel.showSearchBar.toggle()
+                        if !viewModel.showSearchBar { viewModel.closeSearch() }
+                    } label: {
+                        Label("Search Output", systemImage: "magnifyingglass")
+                    }
+
+                    Button {
+                        viewModel.exportLog(includeEmptyLines: true, useTextExtension: false)
+                    } label: {
+                        Label("Export Log (.log)", systemImage: "square.and.arrow.up")
+                    }
+
+                    Button {
+                        viewModel.exportLog(includeEmptyLines: false, useTextExtension: true)
+                    } label: {
+                        Label("Export Non-empty Lines (.txt)", systemImage: "square.and.arrow.up.on.square")
+                    }
+
+                    Divider()
+
                     Button {
                         showQuickCommands = true
                     } label: {
@@ -261,6 +258,18 @@ struct TerminalView: View {
         }
         .sheet(isPresented: $showFileBrowser) {
             TerminalSFTPSheet(server: viewModel.server)
+        }
+        .fileExporter(
+            isPresented: Binding(
+                get: { viewModel.exportData != nil },
+                set: { if !$0 { viewModel.exportData = nil } }
+            ),
+            document: viewModel.exportData.map { DataFileDocument(data: $0) },
+            contentType: .plainText,
+            defaultFilename: viewModel.exportFilename
+        ) { result in
+            if case .failure(let error) = result { viewModel.errorMessage = error.localizedDescription }
+            viewModel.exportData = nil
         }
         .onAppear {
             let defaults = UserDefaults.standard

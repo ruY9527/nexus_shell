@@ -17,6 +17,20 @@ struct TerminalToolbar: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 7) {
+                    // 搜索与日志导出快捷入口
+                    KeycapButton(label: nil, symbol: "magnifyingglass", isActive: viewModel.showSearchBar, palette: palette) {
+                        viewModel.showSearchBar.toggle()
+                        if !viewModel.showSearchBar { viewModel.closeSearch() }
+                    }
+                    .accessibilityLabel("Search Output")
+
+                    KeycapButton(label: nil, symbol: "square.and.arrow.up", isActive: false, palette: palette) {
+                        viewModel.exportLog(includeEmptyLines: true, useTextExtension: false)
+                    }
+                    .accessibilityLabel("Export Log")
+
+                    Divider().frame(height: 20)
+
                     // CTRL 锁定态键帽
                     KeycapButton(label: "CTRL", symbol: nil, isActive: ctrlLocked, palette: palette) {
                         HapticManager.impact(.light)

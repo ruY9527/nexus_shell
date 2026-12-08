@@ -14,31 +14,33 @@ final class TerminalViewModel {
     var errorMessage: String?
     /// 待用户确认的 Host Key 决策（首次信任 / 指纹变更），驱动 UI 弹窗
     var pendingHostKey: HostKeyDecision?
+
+    // 会话内搜索与日志导出
+    var showSearchBar = false
+    var searchQuery = ""
+    var searchMatches: [Int] = []
+    var currentMatchIndex = 0
+    var matchedLineIDs: Set<UUID> = []
+    var currentMatchLineID: UUID?
+    var exportData: Data?
+    var exportFilename = "terminal.log"
     /// 防止视图多次 .onAppear 导致重复 connect
     private var hasAttemptedConnect = false
 
     private(set) var server: Server
-    private let sshService: SSHService
+    let sshService: SSHService
     private let keychainService: KeychainService
-    private var historyService: CommandHistoryService?
+    var historyService: CommandHistoryService?
     private var modelContext: ModelContext?
-    private var commandHistory: [String] = []
+    var commandHistory: [String] = []
     private var startTime: Date?
     private var autoReconnectTask: Task<Void, Never>?
     private var reconnectAttempt = 0
     private var allowsAutoReconnect = true
     private let maxReconnectAttempts = 3
     private let reconnectDelay: TimeInterval = 2.0
-    private let commandCompletionService = CommandCompletionService()
+    let commandCompletionService = CommandCompletionService()
 
-    /// 只生成建议，不在此处发送命令。历史优先，其次为 Quick Commands 与常用命令。
-    var commandSuggestions: [String] {
-        commandCompletionService.suggestions(
-            for: currentInput,
-            history: recentCommands,
-            quickCommands: quickCommands
-        )
-    }
 
     init(server: Server, modelContext: ModelContext? = nil) {
         self.server = server
@@ -101,41 +103,6 @@ final class TerminalViewModel {
 
     var statusText: String {
         sessionState.displayText
-    }
-
-    var recentCommands: [String] {
-        if let historyService {
-            return historyService.getUniqueCommands(for: server.id, limit: 50)
-        }
-        return commandHistory.reversed()
-    }
-
-    /// 删除历史中的单条命令（含所有重复项）
-    func deleteHistoryCommand(_ command: String) {
-        historyService?.deleteCommand(command, serverId: server.id)
-        commandHistory.removeAll { $0 == command }
-    }
-
-    var quickCommands: [QuickCommand] {
-        guard let modelContext else { return QuickCommand.defaultCommands }
-        let descriptor = FetchDescriptor<QuickCommand>(sortBy: [SortDescriptor(\.sortOrder)])
-        do {
-            let saved = try modelContext.fetch(descriptor)
-            return saved.isEmpty ? QuickCommand.defaultCommands : saved
-        } catch {
-            AppLogger.database.error("Failed to fetch quick commands: \(error.localizedDescription)")
-            return QuickCommand.defaultCommands
-        }
-    }
-
-    /// 同步主题到终端缓冲区（主题切换即时生效）
-    func applyTheme(_ theme: TerminalTheme) {
-        buffer.applyTheme(theme)
-    }
-
-    /// 同步字体到缓冲区，使字号/字体族真正作用到每一行的内嵌属性
-    func applyFont(name: String, size: Double) {
-        buffer.applyFont(name: name, size: size)
     }
 
     /// 仅在首次出现时自动连接，避免 onAppear 多次触发重建/重连
@@ -292,49 +259,6 @@ final class TerminalViewModel {
         await connect()
     }
 
-    // MARK: - Host Key TOFU
-
-    /// 用户确认信任（首次保存 / 变更接受），持久化 KnownHost 并重连
-    func trustHostKeyAndReconnect(_ decision: HostKeyDecision) async {
-        let host: String
-        let port: Int
-        let fingerprint: String
-        switch decision {
-        case .newHost(let h, let p, let f), .changed(let h, let p, _, let f):
-            host = h; port = p; fingerprint = f
-        }
-
-        // 必须先持久化信任基线；失败时保持阻断，不加入运行时信任。
-        guard let modelContext else {
-            buffer.appendOutput("\n" + String(localized: "Could not save host key. Connection remains blocked.", comment: "Host key persistence error") + "\n")
-            return
-        }
-        do {
-            let existing = try modelContext.fetch(FetchDescriptor<KnownHost>(predicate: #Predicate { $0.host == host && $0.port == port })).first
-            if let existing {
-                existing.fingerprint = fingerprint
-                existing.lastSeenAt = Date()
-            } else {
-                modelContext.insert(KnownHost(host: host, port: port, fingerprint: fingerprint))
-            }
-            try modelContext.save()
-        } catch {
-            AppLogger.database.error("Failed to persist known host: \(error.localizedDescription)")
-            buffer.appendOutput("\n" + String(localized: "Could not save host key. Connection remains blocked.", comment: "Host key persistence error") + " " + error.localizedDescription + "\n")
-            return
-        }
-
-        sshService.rememberFingerprint(host: host, port: port, fingerprint: fingerprint)
-        pendingHostKey = nil
-        // 用户确认后重新发起连接（指纹已被信任，不会再被阻断）
-        await connect()
-    }
-
-    /// 用户拒绝指纹：保持阻断，清理待确认状态
-    func rejectHostKey() {
-        pendingHostKey = nil
-        buffer.appendOutput(String(localized: "\nHost key rejected. Connection blocked.\n", comment: "Terminal host key rejected"))
-    }
 
     /// 发送一行输入到 shell。空命令也允许发送（空回车在交互 shell 中是合法输入）。
     func sendCommand(_ command: String) {
@@ -348,6 +272,7 @@ final class TerminalViewModel {
 
         if command == "clear" {
             buffer.clear()
+            refreshSearch()
         }
 
         // 空串也发送换行，交互 shell 会显示新提示符行
@@ -363,22 +288,6 @@ final class TerminalViewModel {
         sshService.sendInput(text)
     }
 
-    func historyUp() {
-        guard !commandHistory.isEmpty, commandHistoryIndex < commandHistory.count - 1 else { return }
-        commandHistoryIndex += 1
-        currentInput = commandHistory[commandHistory.count - 1 - commandHistoryIndex]
-    }
-
-    func historyDown() {
-        guard commandHistoryIndex > 0 else {
-            commandHistoryIndex = -1
-            currentInput = ""
-            return
-        }
-        commandHistoryIndex -= 1
-        currentInput = commandHistory[commandHistory.count - 1 - commandHistoryIndex]
-    }
-
     func resizeTerminal(width: Int, height: Int) {
         guard width > 0, height > 0 else { return }
         buffer.resize(columns: width, rows: height)
@@ -389,6 +298,7 @@ final class TerminalViewModel {
         try await sshService.startShell { [weak self] output in
             Task { @MainActor in
                 self?.buffer.appendOutput(output)
+                self?.refreshSearch()
             }
         }
     }

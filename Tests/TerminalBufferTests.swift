@@ -156,6 +156,56 @@ final class TerminalBufferTests: XCTestCase {
         XCTAssertFalse(buffer.fullText.contains("line0"))
     }
 
+    func testAlternateScreenRestoresMainScreen() {
+        let buffer = TerminalBuffer()
+        buffer.appendOutput("main line\n")
+        buffer.appendOutput("\u{1B}[?1049h")
+        XCTAssertFalse(buffer.usesAlternateScreen)
+        XCTAssertFalse(buffer.fullText.contains("main line"))
+        buffer.appendOutput("alt line")
+        XCTAssertEqual(buffer.lines.first?.rawText, "alt line")
+        buffer.appendOutput("\u{1B}[?1049l")
+        XCTAssertTrue(buffer.usesAlternateScreen)
+        XCTAssertTrue(buffer.fullText.contains("main line"))
+        XCTAssertFalse(buffer.fullText.contains("alt line"))
+    }
+
+    func testScrollRegionOnlyScrollsDeclaredRows() {
+        let buffer = TerminalBuffer()
+        buffer.resize(columns: 20, rows: 5)
+        buffer.appendOutput("top\n")
+        buffer.appendOutput("\u{1B}[2;3r\u{1B}[2;1H")
+        buffer.appendOutput("A\nB\nC")
+        XCTAssertEqual(buffer.lines[0].rawText, "top")
+        XCTAssertEqual(buffer.lines[1].rawText, "B")
+        XCTAssertEqual(buffer.lines[2].rawText, "C")
+    }
+
+    func testCursorStateIsExposed() {
+        let buffer = TerminalBuffer()
+        buffer.appendOutput("abc\u{1B}[1;2H\u{1B}[?25l")
+        XCTAssertEqual(buffer.cursorPosition.row, 0)
+        XCTAssertEqual(buffer.cursorPosition.col, 1)
+        XCTAssertFalse(buffer.isCursorVisible)
+        buffer.appendOutput("\u{1B}[?25h")
+        XCTAssertTrue(buffer.isCursorVisible)
+    }
+
+    func testSearchMatchesAreCaseInsensitive() {
+        let buffer = TerminalBuffer()
+        buffer.appendOutput("Error: alpha\nOK\nerror: beta")
+        XCTAssertEqual(buffer.searchMatches(for: "error"), [0, 2])
+        XCTAssertEqual(buffer.searchMatches(for: "ERROR", caseSensitive: true), [])
+        XCTAssertEqual(buffer.searchMatches(for: ""), [])
+    }
+
+    func testPlainTextExportCanFilterEmptyLines() {
+        let buffer = TerminalBuffer()
+        buffer.appendOutput("one\n\ntwo")
+        XCTAssertEqual(buffer.exportedText(includeEmptyLines: true), "one\n\ntwo")
+        XCTAssertEqual(buffer.exportedText(includeEmptyLines: false), "one\ntwo")
+    }
+
     func testEqualStyleCharactersShareOneSpan() {
         let buffer = TerminalBuffer()
         buffer.appendOutput("ABC")

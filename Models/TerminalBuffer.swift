@@ -32,15 +32,31 @@ final class TerminalBuffer {
     var fontSize: Double = 14
 
     /// 屏幕网格：每个 cell 含字符与样式
-    private var grid: [[ANSICell]] = []
+    var grid: [[ANSICell]] = []
     private var currentStyle = ANSIStyle()
-    private var cursorRow = 0
-    private var cursorCol = 0
+    var cursorRow = 0
+    var cursorCol = 0
     private var parser = ANSIStreamParser()
     /// 记录曾经出现过的最大行号，用于把「有内容的行」渲染出来
-    private var usedRows = 0
+    var usedRows = 0
     /// 单次输入中发生变化的网格行；渲染后清空，未变行保留原 TerminalLine.id。
-    private var dirtyRows: Set<Int> = []
+    var dirtyRows: Set<Int> = []
+
+    // Alternate Screen 与滚动区域
+    private var mainGrid: [[ANSICell]] = []
+    private var mainLines: [TerminalLine] = []
+    private var mainCursorRow = 0
+    private var mainCursorCol = 0
+    private var mainUsedRows = 0
+    private var isAlternateScreen = false
+    private var scrollTop = 0
+    /// 0 表示滚动到屏幕底部（默认全屏，不裁剪历史）。
+    private var scrollBottom = 0
+
+    /// 当前光标坐标（0-based），供 UI 绘制可见光标。
+    var cursorPosition: (row: Int, col: Int) { (cursorRow, cursorCol) }
+    var isCursorVisible = true
+    var usesAlternateScreen: Bool { isAlternateScreen }
 
     init() {
         rebuildGrid(columns: columns, rows: rows)
@@ -67,12 +83,14 @@ final class TerminalBuffer {
     func clear() {
         rebuildGrid(columns: columns, rows: rows)
         currentStyle = ANSIStyle()
+        scrollTop = 0
+        scrollBottom = 0
         lines = []
     }
 
     // MARK: - 网格操作
 
-    private func rebuildGrid(columns cols: Int, rows r: Int) {
+    func rebuildGrid(columns cols: Int, rows r: Int) {
         let emptyLine = Array(repeating: ANSICell(character: " ", style: ANSIStyle()), count: cols)
         grid = Array(repeating: emptyLine, count: r)
         cursorRow = 0
@@ -81,7 +99,7 @@ final class TerminalBuffer {
         dirtyRows.removeAll()
     }
 
-    private func ensureRow(_ row: Int) {
+    func ensureRow(_ row: Int) {
         while grid.count <= row {
             grid.append(Array(repeating: ANSICell(character: " ", style: ANSIStyle()), count: columns))
         }
@@ -96,10 +114,7 @@ final class TerminalBuffer {
             switch token {
             case .character(let ch):
                 ensureRow(cursorRow)
-                if cursorCol >= columns {
-                    cursorCol = 0
-                    cursorRow += 1
-                }
+                if cursorCol >= columns { lineFeed() }
                 ensureRow(cursorRow)
                 grid[cursorRow][cursorCol] = ANSICell(character: ch, style: currentStyle)
                 dirtyRows.insert(cursorRow)
@@ -107,10 +122,7 @@ final class TerminalBuffer {
                 usedRows = max(usedRows, cursorRow + 1)
 
             case .newLine:
-                cursorRow += 1
-                cursorCol = 0
-                ensureRow(cursorRow)
-                usedRows = max(usedRows, cursorRow)
+                lineFeed()
 
             case .carriageReturn:
                 cursorCol = 0
@@ -163,12 +175,21 @@ final class TerminalBuffer {
                 cursorCol = max(0, col - 1)
                 ensureRow(cursorRow)
                 usedRows = max(usedRows, cursorRow + 1)
+
+            case .alternateScreen(let enabled):
+                setAlternateScreen(enabled)
+
+            case .setScrollRegion(let top, let bottom):
+                applyScrollRegion(top: top, bottom: bottom)
+
+            case .cursorVisible(let visible):
+                isCursorVisible = visible
             }
         }
     }
 
     /// ESC[nK：0=光标到行尾，1=行首到光标，2=整行
-    private func eraseLine(mode: Int) {
+    func eraseLine(mode: Int) {
         ensureRow(cursorRow)
         switch mode {
         case 0:
@@ -187,28 +208,12 @@ final class TerminalBuffer {
         }
     }
 
-    private func clearRow(_ row: Int) {
+    func clearRow(_ row: Int) {
         guard row >= 0, row < grid.count else { return }
         grid[row] = Array(repeating: ANSICell(character: " ", style: ANSIStyle()), count: columns)
         dirtyRows.insert(row)
     }
 
-    /// 网格与渲染行共用同一个裁剪边界，避免行号与游标在滚动后错位。
-    private func trimGridToScrollbackLimit() {
-        let overflow = grid.count - max(1, scrollbackLimit)
-        guard overflow > 0 else { return }
-
-        grid.removeFirst(overflow)
-        cursorRow = max(0, cursorRow - overflow)
-        usedRows = max(0, usedRows - overflow)
-        if !lines.isEmpty {
-            lines.removeFirst(min(overflow, lines.count))
-        }
-        dirtyRows = Set(dirtyRows.compactMap { row in
-            let shifted = row - overflow
-            return shifted >= 0 ? shifted : nil
-        })
-    }
 
     // MARK: - 渲染
 
@@ -217,7 +222,7 @@ final class TerminalBuffer {
     }
 
     /// 只重建脏行；新增/移除可见行时才改变 lines 的数量。
-    private func rebuildDirtyLines() {
+    func rebuildDirtyLines() {
         synchronizeLineCount()
         for row in dirtyRows where row >= 0 && row < lines.count {
             let previous = lines[row]
@@ -226,7 +231,7 @@ final class TerminalBuffer {
         dirtyRows.removeAll()
     }
 
-    private func synchronizeLineCount() {
+    func synchronizeLineCount() {
         let count = visibleRowCount
         if lines.count < count {
             for row in lines.count..<count {
@@ -238,7 +243,7 @@ final class TerminalBuffer {
     }
 
     /// 主题、字体和尺寸变化需要全量重建，但已有行仍保留稳定 ID 与时间戳。
-    private func rebuildAllLines() {
+    func rebuildAllLines() {
         let count = visibleRowCount
         var rebuilt: [TerminalLine] = []
         rebuilt.reserveCapacity(count)
@@ -254,7 +259,7 @@ final class TerminalBuffer {
         dirtyRows.removeAll()
     }
 
-    private func makeLine(row: Int, id: UUID = UUID(), timestamp: Date = Date()) -> TerminalLine {
+    func makeLine(row: Int, id: UUID = UUID(), timestamp: Date = Date()) -> TerminalLine {
         let rowCells = grid[row]
         guard let lastNonSpace = rowCells.lastIndex(where: { $0.character != " " }) else {
             return TerminalLine(id: id, attributedString: AttributedString(), rawText: "", timestamp: timestamp)
@@ -278,37 +283,7 @@ final class TerminalBuffer {
         return TerminalLine(id: id, attributedString: attributed, rawText: rawText, timestamp: timestamp)
     }
 
-    private func buildAttributed(_ text: String, style: ANSIStyle) -> AttributedString {
-        var result = AttributedString(text)
 
-        // 先解析实际颜色再反色，确保默认前景/背景交换后仍形成可见反差。
-        let normalForeground = style.foreground == .default
-            ? theme.foreground
-            : style.foreground.resolved(theme: theme)
-        let normalBackground = style.background == .default
-            ? theme.background
-            : style.background.resolved(theme: theme)
-        let foreground = style.isReverse ? normalBackground : normalForeground
-        let background = style.isReverse ? normalForeground : normalBackground
-
-        result.foregroundColor = style.isDim ? foreground.opacity(0.5) : foreground
-        if style.isReverse || style.background != .default {
-            result.backgroundColor = background
-        }
-
-        var font: Font
-        if fontName == "SF Mono" {
-            font = .system(size: fontSize, design: .monospaced)
-        } else {
-            font = .custom(fontName, size: fontSize)
-        }
-        if style.isBold { font = font.bold() }
-        if style.isItalic { font = font.italic() }
-        result.font = font
-        if style.isUnderline { result.underlineStyle = .single }
-        if style.isStrikethrough { result.strikethroughStyle = .single }
-        return result
-    }
 
     /// 切换主题后即时刷新所有行
     func applyTheme(_ newTheme: TerminalTheme) {

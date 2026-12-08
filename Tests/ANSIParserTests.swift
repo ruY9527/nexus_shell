@@ -108,6 +108,23 @@ final class ANSIParserTests: XCTestCase {
         XCTAssertEqual(chars, "done")
     }
 
+    func testAlternateScreenAndCursorVisibility() {
+        var parser = ANSIStreamParser()
+        let enter = parser.feed("\u{1B}[?1049h\u{1B}[?25l")
+        XCTAssertTrue(enter.contains { if case .alternateScreen(let enabled) = $0 { return enabled }; return false })
+        XCTAssertTrue(enter.contains { if case .cursorVisible(let visible) = $0 { return !visible }; return false })
+        let exit = parser.feed("\u{1B}[?1049l\u{1B}[?25h")
+        XCTAssertTrue(exit.contains { if case .alternateScreen(let enabled) = $0 { return !enabled }; return false })
+        XCTAssertTrue(exit.contains { if case .cursorVisible(let visible) = $0 { return visible }; return false })
+    }
+
+    func testScrollRegionAndSplitPrivateSequence() {
+        var parser = ANSIStreamParser()
+        _ = parser.feed("\u{1B}[2;1")
+        let tokens = parser.feed("0r")
+        XCTAssertTrue(tokens.contains { if case .setScrollRegion(let top, let bottom) = $0 { return top == 2 && bottom == 10 }; return false })
+    }
+
     func testFlushResetsState() {
         var parser = ANSIStreamParser()
         _ = parser.feed("\u{1B}[31")
