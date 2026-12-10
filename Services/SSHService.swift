@@ -47,7 +47,7 @@ enum SessionState: Equatable {
 }
 
 /// Host Key TOFU 决策（值类型，跨线程安全传递到主线程）。
-enum HostKeyDecision: Sendable {
+enum HostKeyDecision: Sendable, Equatable {
     case newHost(host: String, port: Int, fingerprint: String)
     case changed(host: String, port: Int, previous: String, current: String)
 }
@@ -149,6 +149,23 @@ final class SSHService: NSObject, @unchecked Sendable {
     private let connectionLock = NSLock()
     private var connectionParams: ConnectionParams?
 
+    /// 最近一次被 TOFU 阻断的决策。后台任务（健康检查 / 批量 / 隧道）没有 UI 回调，
+    /// 连接失败后可读取该值，交由主线程弹出统一确认框。
+    private let decisionLock = NSLock()
+    private var storedHostKeyDecision: HostKeyDecision?
+
+    var lastHostKeyDecision: HostKeyDecision? {
+        decisionLock.lock()
+        defer { decisionLock.unlock() }
+        return storedHostKeyDecision
+    }
+
+    private func storeHostKeyDecision(_ decision: HostKeyDecision?) {
+        decisionLock.lock()
+        storedHostKeyDecision = decision
+        decisionLock.unlock()
+    }
+
     init(config: SSHConfig = SSHConfig()) {
         self.config = config
     }
@@ -220,6 +237,7 @@ final class SSHService: NSObject, @unchecked Sendable {
         }
         connectionParams = params
         connectionLock.unlock()
+        storeHostKeyDecision(nil)
 
         applyState(.connecting)
 
@@ -283,7 +301,11 @@ final class SSHService: NSObject, @unchecked Sendable {
                 }
             }
         } catch {
-            if validator.takePendingDecision() != nil || error is TOFUValidationError {
+            if let decision = validator.takePendingDecision() {
+                storeHostKeyDecision(decision)
+                throw SSHError.hostKeyPending
+            }
+            if error is TOFUValidationError {
                 throw SSHError.hostKeyPending
             }
             let message = error.localizedDescription

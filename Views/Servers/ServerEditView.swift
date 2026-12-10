@@ -325,6 +325,6 @@ private struct ServerEditPreview: View {
         NavigationStack {
             ServerEditView(modelContext: modelContext) { _ in }
         }
-        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, SSHKey.self], inMemory: true)
+        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, SSHKey.self, HealthCheckRule.self], inMemory: true)
     }
 }

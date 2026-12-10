@@ -143,6 +143,8 @@ extension Notification.Name {
     static let nexusShellDidDeleteServer = Notification.Name("nexusShellDidDeleteServer")
     /// SwiftData 持久化成功后广播，列表页据此重新拉取以刷新排序与 lastConnected。
     static let nexusShellDataDidSave = Notification.Name("nexusShellDataDidSave")
+    /// 一次健康巡检全部结束后广播，用于刷新列表徽标与可选通知。
+    static let nexusShellHealthCheckDidFinish = Notification.Name("nexusShellHealthCheckDidFinish")
 }
 
 // MARK: - Array Extensions

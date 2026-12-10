@@ -15,6 +15,9 @@ struct ServerListView: View {
     @State private var serverToDelete: Server?
     @State private var fileBrowserServer: Server?
     @State private var showBatchCommand = false
+    @State private var showHealthCheck = false
+    @State private var healthCheckServerID: UUID?
+    @State private var healthViewModel: HealthCheckViewModel?
     /// 分组编辑状态
     @State private var groupSheetMode: GroupSheetMode?
     @State private var groupToDelete: ServerGroup?
@@ -47,6 +50,14 @@ struct ServerListView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Menu {
+                        Button {
+                            healthCheckServerID = nil
+                            showHealthCheck = true
+                        } label: {
+                            Label("Health Check", systemImage: "waveform.path.ecg")
+                        }
+                        .disabled(viewModel?.servers.isEmpty ?? true)
+
                         Button {
                             showBatchCommand = true
                         } label: {
@@ -97,6 +108,13 @@ struct ServerListView: View {
             .sheet(isPresented: $showBatchCommand) {
                 BatchCommandView(servers: viewModel?.servers ?? [])
             }
+            .sheet(isPresented: $showHealthCheck) {
+                HealthCheckSheet(
+                    servers: viewModel?.servers ?? [],
+                    preselectedServerID: healthCheckServerID,
+                    onOpenTerminal: { server in openTerminal(server) }
+                )
+            }
             .navigationDestination(isPresented: $showTerminal) {
                 if let selectedServer {
                     TerminalView(server: selectedServer)
@@ -120,6 +138,9 @@ struct ServerListView: View {
                 Text("Servers in this group will be moved to ungrouped. This action cannot be undone.")
             }
             .onAppear {
+                if healthViewModel == nil {
+                    healthViewModel = HealthCheckViewModel(modelContext: modelContext)
+                }
                 if viewModel == nil {
                     viewModel = ServerListViewModel(modelContext: modelContext)
                     viewModel?.loadServers()
@@ -264,11 +285,13 @@ struct ServerListView: View {
                     server: server,
                     sessionManager: sessionManager,
                     palette: palette,
+                    healthStatus: healthViewModel?.status(for: server.id) ?? .notChecked,
                     onSelect: { HapticManager.selection(); openTerminal(server) },
                     onEdit: { sheetMode = .edit(server) },
                     onDelete: { serverToDelete = server; showDeleteConfirmation = true },
                     onCopySSH: { copySSHCommand(server) },
-                    onBrowseFiles: { fileBrowserServer = server }
+                    onBrowseFiles: { fileBrowserServer = server },
+                    onHealthCheck: { healthCheckServerID = server.id; showHealthCheck = true }
                 )
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                 .listRowSeparator(.hidden)
@@ -304,16 +327,26 @@ private struct ServerCard: View {
     let server: Server
     let sessionManager: TerminalSessionManager
     let palette: NexusTheme.Palette
+    let healthStatus: HealthCheckStatus
     let onSelect: () -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
     let onCopySSH: () -> Void
     let onBrowseFiles: () -> Void
+    let onHealthCheck: () -> Void
 
     private var serverSessions: [TerminalViewModel] {
         sessionManager.sessions.values.filter { $0.server.id == server.id }
     }
     private var isSessionActive: Bool { !serverSessions.isEmpty }
+    private var healthColor: Color {
+        switch healthStatus {
+        case .healthy: return palette.connected
+        case .warning: return palette.connecting
+        case .critical: return palette.error
+        default: return palette.muted
+        }
+    }
     private var sessionStatus: NXConnectionStatus {
         if serverSessions.contains(where: { $0.isConnected }) { return .connected }
         if serverSessions.contains(where: { $0.isConnecting }) { return .connecting }
@@ -342,6 +375,13 @@ private struct ServerCard: View {
                             Image(systemName: server.authMethod == .privateKey ? "key.fill" : "lock.fill")
                                 .font(.caption2)
                                 .foregroundStyle(palette.muted)
+                            // 最近一次巡检状态徽标（未检测时不占位）
+                            if healthStatus != .notChecked {
+                                Image(systemName: healthStatus.symbolName)
+                                    .font(.caption2)
+                                    .foregroundStyle(healthColor)
+                                    .accessibilityLabel(healthStatus.displayName)
+                            }
                         }
                         Text(server.displayAddress)
                             .font(NexusTheme.mono(12))
@@ -376,6 +416,7 @@ private struct ServerCard: View {
             // 右侧更多操作：与主体按钮同级，独立响应，避免手势冲突
             Menu {
                 Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
+                Button { onHealthCheck() } label: { Label("Health Check", systemImage: "waveform.path.ecg") }
                 Button { onEdit() } label: { Label("Edit Server", systemImage: "pencil") }
                 Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
                 Button { onCopySSH() } label: { Label("Copy SSH Command", systemImage: "doc.on.doc") }
@@ -408,6 +449,7 @@ private struct ServerCard: View {
         }
         .contextMenu {
             Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
+            Button { onHealthCheck() } label: { Label("Health Check", systemImage: "waveform.path.ecg") }
             Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
             Button { onEdit() } label: { Label("Edit Server", systemImage: "pencil") }
             Button { onCopySSH() } label: { Label("Copy SSH Command", systemImage: "doc.on.doc") }
@@ -451,6 +493,6 @@ enum GroupSheetMode: Identifiable {
 
 #Preview {
     ServerListView()
-        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self])
+        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, HealthCheckRule.self])
         .environment(\.terminalSessionManager, TerminalSessionManager())
 }

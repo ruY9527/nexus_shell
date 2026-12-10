@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C4A1AB70A45C6EF011EA4F69 /* HealthCheckServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */; };
+		237BFF3B839399982EFBD6F7 /* HealthCheckRuleEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */; };
+		09573F56708CABC06318B501 /* HealthCheckDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */; };
+		77A4F2F27B8554AF64BA1194 /* HealthCheckSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6EE95F875D8B54EFF6EEF2 /* HealthCheckSheet.swift */; };
+		92243F48AC3437962C68564F /* HealthCheckViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53C317E5DEEF4ACE938E88E0 /* HealthCheckViewModel.swift */; };
+		F0FD7316D24F4579F1429219 /* HealthCheckService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403E0591DDEB13B2146064DF /* HealthCheckService.swift */; };
+		DB08F2EC91251BADBED45B2E /* HealthCheckMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BC59CE9FC198BEAA6C7D841 /* HealthCheckMetrics.swift */; };
+		6C73393231C25EFA341C6794 /* HealthCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA2724FFE8E27FCD27F9AD0 /* HealthCheck.swift */; };
 		AA0000000000000000000002 /* SSHTransportSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* SSHTransportSupport.swift */; };
 		AA0000000000000000000004 /* SSHTransportSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* SSHTransportSupportTests.swift */; };
 		040370BB9175E698FED545C1 /* BiometricService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C88A3565513161E905FB8228 /* BiometricService.swift */; };
@@ -98,6 +106,14 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckServiceTests.swift; sourceTree = "<group>"; };
+		3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckRuleEditorSheet.swift; sourceTree = "<group>"; };
+		0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckDetailSheet.swift; sourceTree = "<group>"; };
+		8E6EE95F875D8B54EFF6EEF2 /* HealthCheckSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckSheet.swift; sourceTree = "<group>"; };
+		53C317E5DEEF4ACE938E88E0 /* HealthCheckViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckViewModel.swift; sourceTree = "<group>"; };
+		403E0591DDEB13B2146064DF /* HealthCheckService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckService.swift; sourceTree = "<group>"; };
+		4BC59CE9FC198BEAA6C7D841 /* HealthCheckMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckMetrics.swift; sourceTree = "<group>"; };
+		5FA2724FFE8E27FCD27F9AD0 /* HealthCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheck.swift; sourceTree = "<group>"; };
 		AA0000000000000000000001 /* SSHTransportSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransportSupport.swift; sourceTree = "<group>"; };
 		AA0000000000000000000003 /* SSHTransportSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransportSupportTests.swift; sourceTree = "<group>"; };
 		10BD9DF326C63E2B98689078 /* ServerListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListViewModel.swift; sourceTree = "<group>"; };
@@ -223,6 +239,9 @@
 		05A558EC1B256E8AD6C191D9 /* Servers */ = {
 			isa = PBXGroup;
 			children = (
+				3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */,
+				0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */,
+				8E6EE95F875D8B54EFF6EEF2 /* HealthCheckSheet.swift */,
 				B30200000000000000000007 /* BatchCommandView.swift */,
 				C20200000000000000000003 /* FileBrowserView.swift */,
 				AFA07DCA6FC3A1B6D6090010 /* ServerEditView.swift */,
@@ -238,6 +257,7 @@
 		11A33FE6AAE2F054B57EA3D7 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				5FA2724FFE8E27FCD27F9AD0 /* HealthCheck.swift */,
 				EE90FEE0A81621EBDCF77C46 /* CommandHistory.swift */,
 				41A492B9FECA7C8B0F7A5C37 /* QuickCommand.swift */,
 				D3BD482D026C826B03E9E0A2 /* Server.swift */,
@@ -255,6 +275,8 @@
 		3F0430A12C2315FD7E2F4AD9 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				403E0591DDEB13B2146064DF /* HealthCheckService.swift */,
+				4BC59CE9FC198BEAA6C7D841 /* HealthCheckMetrics.swift */,
 				B30200000000000000000005 /* BatchCommandService.swift */,
 				B30200000000000000000001 /* BackupService.swift */,
 				C88A3565513161E905FB8228 /* BiometricService.swift */,
@@ -316,6 +338,7 @@
 		A10400000000000000000001 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */,
 				B30200000000000000000009 /* BatchCommandServiceTests.swift */,
 				B30200000000000000000008 /* BackupServiceTests.swift */,
 				A10200000000000000000001 /* ANSIParserTests.swift */,
@@ -363,6 +386,7 @@
 		A999E32B12FAC2E23BFA27D2 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
+				53C317E5DEEF4ACE938E88E0 /* HealthCheckViewModel.swift */,
 				B30200000000000000000006 /* BatchCommandViewModel.swift */,
 				B30200000000000000000002 /* BackupViewModel.swift */,
 				D40200000000000000000002 /* KeyVaultViewModel.swift */,
@@ -535,6 +559,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				237BFF3B839399982EFBD6F7 /* HealthCheckRuleEditorSheet.swift in Sources */,
+				09573F56708CABC06318B501 /* HealthCheckDetailSheet.swift in Sources */,
+				77A4F2F27B8554AF64BA1194 /* HealthCheckSheet.swift in Sources */,
+				92243F48AC3437962C68564F /* HealthCheckViewModel.swift in Sources */,
+				F0FD7316D24F4579F1429219 /* HealthCheckService.swift in Sources */,
+				DB08F2EC91251BADBED45B2E /* HealthCheckMetrics.swift in Sources */,
+				6C73393231C25EFA341C6794 /* HealthCheck.swift in Sources */,
 				B30100000000000000000001 /* BackupService.swift in Sources */,
 				B30100000000000000000002 /* BackupViewModel.swift in Sources */,
 				B30100000000000000000003 /* BackupView.swift in Sources */,
@@ -611,6 +642,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C4A1AB70A45C6EF011EA4F69 /* HealthCheckServiceTests.swift in Sources */,
 				B30100000000000000000008 /* BackupServiceTests.swift in Sources */,
 				B30100000000000000000009 /* BatchCommandServiceTests.swift in Sources */,
 				D40100000000000000000004 /* SSHKeyVaultTests.swift in Sources */,
