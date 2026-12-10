@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		77BFCE9561052BD3EEB642EC /* BackupPassphraseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DBFA5591A95EE88019665EB /* BackupPassphraseSheet.swift */; };
+		741C3D203FBEE4BC8EFD6A66 /* EncryptedBackupServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01722B2707D23F1539600E14 /* EncryptedBackupServiceTests.swift */; };
+		DD10F8B041102EFE69BE9CFC /* EncryptedBackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 782DA8D464471093342B6377 /* EncryptedBackupService.swift */; };
 		57C83D411DD5A908CC4A2063 /* TerminalSessionTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 593E5D10D92A85405DE2567F /* TerminalSessionTabBar.swift */; };
 		CF73D9DC6417802C68E6111E /* ShortcutCheatSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4B4406B3BA78D6A864A84B /* ShortcutCheatSheet.swift */; };
 		468DFD54C09A5CB92324C86D /* TerminalShortcutCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76393800BA77CF850B76C34 /* TerminalShortcutCommands.swift */; };
@@ -141,6 +144,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		8DBFA5591A95EE88019665EB /* BackupPassphraseSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupPassphraseSheet.swift; sourceTree = "<group>"; };
+		01722B2707D23F1539600E14 /* EncryptedBackupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedBackupServiceTests.swift; sourceTree = "<group>"; };
+		782DA8D464471093342B6377 /* EncryptedBackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedBackupService.swift; sourceTree = "<group>"; };
 		593E5D10D92A85405DE2567F /* TerminalSessionTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSessionTabBar.swift; sourceTree = "<group>"; };
 		BC4B4406B3BA78D6A864A84B /* ShortcutCheatSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutCheatSheet.swift; sourceTree = "<group>"; };
 		A76393800BA77CF850B76C34 /* TerminalShortcutCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalShortcutCommands.swift; sourceTree = "<group>"; };
@@ -354,6 +360,7 @@
 		3F0430A12C2315FD7E2F4AD9 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				782DA8D464471093342B6377 /* EncryptedBackupService.swift */,
 				CB9C455E742117B6034096F2 /* BatchReportBuilder.swift */,
 				50FE56A3D466CBC90D624022 /* PortForwardService.swift */,
 				9FA3B44893BE094F433F319C /* RemotePortForwardTunnel.swift */,
@@ -434,6 +441,7 @@
 		A10400000000000000000001 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				01722B2707D23F1539600E14 /* EncryptedBackupServiceTests.swift */,
 				C6976DF186D86793EFAB7376 /* SnippetTemplateParserTests.swift */,
 				3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */,
 				658CF0D6112C393308B067C6 /* SSHJumpHostTests.swift */,
@@ -507,6 +515,7 @@
 		CC3383BBC2B021F6DAA62050 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				8DBFA5591A95EE88019665EB /* BackupPassphraseSheet.swift */,
 				B30200000000000000000003 /* BackupView.swift */,
 				D40200000000000000000003 /* KeyVaultView.swift */,
 				F76CA4FA5E5C33A3E9310F01 /* SettingsView.swift */,
@@ -664,6 +673,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				77BFCE9561052BD3EEB642EC /* BackupPassphraseSheet.swift in Sources */,
+				DD10F8B041102EFE69BE9CFC /* EncryptedBackupService.swift in Sources */,
 				57C83D411DD5A908CC4A2063 /* TerminalSessionTabBar.swift in Sources */,
 				CF73D9DC6417802C68E6111E /* ShortcutCheatSheet.swift in Sources */,
 				468DFD54C09A5CB92324C86D /* TerminalShortcutCommands.swift in Sources */,
@@ -779,6 +790,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				741C3D203FBEE4BC8EFD6A66 /* EncryptedBackupServiceTests.swift in Sources */,
 				022ED700E57528B29ADCC7BE /* SnippetTemplateParserTests.swift in Sources */,
 				6A81E47A7FB2240445F540AD /* PortForwardRuleTests.swift in Sources */,
 				D05206532DF7525F54BA9C7B /* SSHJumpHostTests.swift in Sources */,

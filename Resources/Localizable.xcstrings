@@ -392,6 +392,24 @@
         }
       }
     },
+    "A wrong passphrase or a tampered file is rejected without changing any existing data.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A wrong passphrase or a tampered file is rejected without changing any existing data."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令错误或文件被篡改时会直接拒绝，不会改动任何现有数据。"
+          }
+        }
+      }
+    },
     "About": {
       "comment": "Settings section header",
       "extractionState": "stale",
@@ -694,6 +712,24 @@
         }
       }
     },
+    "At least 12 characters": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least 12 characters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "至少 12 个字符"
+          }
+        }
+      }
+    },
     "Authenticate to continue": {
       "comment": "Lock screen subtitle",
       "localizations": {
@@ -707,6 +743,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "请验证身份以继续"
+          }
+        }
+      }
+    },
+    "Authenticate to export your credentials": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authenticate to export your credentials"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证身份以导出你的凭据"
           }
         }
       }
@@ -886,6 +940,24 @@
         }
       }
     },
+    "Backup saved": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup saved"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份已保存"
+          }
+        }
+      }
+    },
     "Batch Command": {
       "extractionState": "manual",
       "localizations": {
@@ -953,6 +1025,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "生物识别锁未开启"
+          }
+        }
+      }
+    },
+    "Both entries match": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both entries match"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两次输入一致"
           }
         }
       }
@@ -1653,6 +1743,24 @@
         }
       }
     },
+    "Confirm Passphrase": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm Passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认口令"
+          }
+        }
+      }
+    },
     "Connect": {
       "comment": "",
       "extractionState": "manual",
@@ -2270,6 +2378,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "减小终端字号"
+          }
+        }
+      }
+    },
+    "Decrypt": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrypt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解密"
+          }
+        }
+      }
+    },
+    "Decrypt Backup": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrypt Backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解密备份"
           }
         }
       }
@@ -2967,6 +3111,78 @@
         }
       }
     },
+    "Encrypt": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密"
+          }
+        }
+      }
+    },
+    "Encrypt Backup": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypt Backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密备份"
+          }
+        }
+      }
+    },
+    "Encrypted Backup (.nexusbackup)": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted Backup (.nexusbackup)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密备份（.nexusbackup）"
+          }
+        }
+      }
+    },
+    "Encrypted backup saved. Keep the passphrase safe — it cannot be recovered.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted backup saved. Keep the passphrase safe — it cannot be recovered."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密备份已保存。请妥善保管口令，它无法找回。"
+          }
+        }
+      }
+    },
     "Enter a keyword": {
       "comment": "",
       "extractionState": "manual",
@@ -3197,6 +3413,24 @@
         }
       }
     },
+    "Export Encrypted Backup": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Encrypted Backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出加密备份"
+          }
+        }
+      }
+    },
     "Export Log": {
       "comment": "",
       "extractionState": "manual",
@@ -3356,6 +3590,24 @@
         }
       }
     },
+    "Failed to create encrypted backup": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to create encrypted backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建加密备份失败"
+          }
+        }
+      }
+    },
     "Failed to delete command history": {
       "extractionState": "manual",
       "localizations": {
@@ -3459,6 +3711,24 @@
         }
       }
     },
+    "Failed to import encrypted backup": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to import encrypted backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入加密备份失败"
+          }
+        }
+      }
+    },
     "Failed to load groups": {
       "extractionState": "manual",
       "localizations": {
@@ -3524,6 +3794,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "加载服务器失败"
+          }
+        }
+      }
+    },
+    "Failed to open encrypted backup": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to open encrypted backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开加密备份失败"
           }
         }
       }
@@ -3664,6 +3952,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "启动 Shell 失败"
+          }
+        }
+      }
+    },
+    "Fair — mix upper case, lower case, digits and symbols": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fair — mix upper case, lower case, digits and symbols"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般 —— 建议混合大小写、数字与符号"
           }
         }
       }
@@ -4530,6 +4836,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "导入完成：新增 %lld 台服务器，更新 %lld 台"
+          }
+        }
+      }
+    },
+    "Import complete: %lld servers added, %lld updated, %lld credentials restored": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import complete: %lld servers added, %lld updated, %lld credentials restored"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入完成：新增 %lld 台服务器，更新 %lld 台，恢复 %lld 条凭据"
           }
         }
       }
@@ -6634,6 +6958,24 @@
         }
       }
     },
+    "Passphrase": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令"
+          }
+        }
+      }
+    },
     "Passphrase (optional)": {
       "extractionState": "manual",
       "localizations": {
@@ -6647,6 +6989,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "口令（可选）"
+          }
+        }
+      }
+    },
+    "Passphrase must be at least 12 characters": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passphrase must be at least 12 characters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令至少需要 12 个字符"
           }
         }
       }
@@ -6682,6 +7042,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "永不包含密码和私钥"
+          }
+        }
+      }
+    },
+    "Passwords, private keys and passphrases are included and sealed with AES-256-GCM using a key derived from a passphrase you choose. Device authentication is required before export.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwords, private keys and passphrases are included and sealed with AES-256-GCM using a key derived from a passphrase you choose. Device authentication is required before export."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将包含密码、私钥与私钥口令，使用由你设定的口令派生密钥并以 AES-256-GCM 封装。导出前必须通过设备身份验证。"
           }
         }
       }
@@ -7251,6 +7629,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "重命名 SSH 密钥失败，请重试。"
+          }
+        }
+      }
+    },
+    "Requirements": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requirements"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要求"
           }
         }
       }
@@ -8158,6 +8554,24 @@
         }
       }
     },
+    "Set a device passcode to export credentials.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a device passcode to export credentials."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先设置设备密码后再导出凭据。"
+          }
+        }
+      }
+    },
     "Settings": {
       "comment": "Tab label and navigation title for settings",
       "extractionState": "stale",
@@ -8225,6 +8639,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "快捷键需在 iPad 外接硬件键盘或 iPad 模拟器中使用。"
+          }
+        }
+      }
+    },
+    "Show Passphrase": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示口令"
           }
         }
       }
@@ -8441,6 +8873,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "已停止"
+          }
+        }
+      }
+    },
+    "Strong passphrase": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强口令"
           }
         }
       }
@@ -8856,6 +9306,24 @@
         }
       }
     },
+    "The encrypted backup content is corrupted": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The encrypted backup content is corrupted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密备份内容已损坏"
+          }
+        }
+      }
+    },
     "The exit code, keyword or regular expression decides whether the check passes.": {
       "comment": "",
       "extractionState": "manual",
@@ -8870,6 +9338,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "由退出码、关键字或正则表达式决定检查是否通过。"
+          }
+        }
+      }
+    },
+    "The passphrase is never stored. Losing it makes the encrypted backup unrecoverable.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The passphrase is never stored. Losing it makes the encrypted backup unrecoverable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令不会被保存。一旦丢失，加密备份将无法恢复。"
           }
         }
       }
@@ -8980,6 +9466,24 @@
         }
       }
     },
+    "This is not a valid Nexus Shell encrypted backup": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not a valid Nexus Shell encrypted backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是有效的 Nexus Shell 加密备份"
+          }
+        }
+      }
+    },
     "This key has no readable public key.": {
       "comment": "",
       "extractionState": "manual",
@@ -9011,6 +9515,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "该密钥仍被服务器使用，请先更改服务器认证方式再删除。"
+          }
+        }
+      }
+    },
+    "This passphrase protects your passwords, private keys and passphrases. It cannot be recovered — store it somewhere safe.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This passphrase protects your passwords, private keys and passphrases. It cannot be recovered — store it somewhere safe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此口令用于保护密码、私钥与私钥口令。它无法找回，请妥善保存。"
           }
         }
       }
@@ -9170,6 +9692,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "东京之夜"
+          }
+        }
+      }
+    },
+    "Too short": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too short"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长度不足"
           }
         }
       }
@@ -9584,6 +10124,42 @@
         }
       }
     },
+    "Unsupported encrypted backup version %lld": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported encrypted backup version %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持的加密备份版本 %lld"
+          }
+        }
+      }
+    },
+    "Unsupported key derivation method %lld": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported key derivation method %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持的密钥派生方式 %lld"
+          }
+        }
+      }
+    },
     "Unsupported private key format": {
       "comment": "",
       "extractionState": "manual",
@@ -9950,6 +10526,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "写入失败"
+          }
+        }
+      }
+    },
+    "Wrong passphrase or the file has been tampered with": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong passphrase or the file has been tampered with"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令错误，或文件已被篡改"
           }
         }
       }
