@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		57C83D411DD5A908CC4A2063 /* TerminalSessionTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 593E5D10D92A85405DE2567F /* TerminalSessionTabBar.swift */; };
+		CF73D9DC6417802C68E6111E /* ShortcutCheatSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4B4406B3BA78D6A864A84B /* ShortcutCheatSheet.swift */; };
+		468DFD54C09A5CB92324C86D /* TerminalShortcutCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76393800BA77CF850B76C34 /* TerminalShortcutCommands.swift */; };
+		9353A99706342B24DB16EC25 /* TerminalSplitWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = F819A264D48818159928D022 /* TerminalSplitWorkspace.swift */; };
+		ABB7B4CEF3783992A3EE49EA /* TerminalFontSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20C221DD6DC9F2C5D7542A7 /* TerminalFontSwitcher.swift */; };
 		022ED700E57528B29ADCC7BE /* SnippetTemplateParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6976DF186D86793EFAB7376 /* SnippetTemplateParserTests.swift */; };
 		15B4F96A56D5436D52D6CE30 /* BatchCommandResultsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9A9BF7C7107DD0716CA062 /* BatchCommandResultsSection.swift */; };
 		FC3185772F3C0A4A87B94841 /* BatchReportBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9C455E742117B6034096F2 /* BatchReportBuilder.swift */; };
@@ -136,6 +141,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		593E5D10D92A85405DE2567F /* TerminalSessionTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSessionTabBar.swift; sourceTree = "<group>"; };
+		BC4B4406B3BA78D6A864A84B /* ShortcutCheatSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutCheatSheet.swift; sourceTree = "<group>"; };
+		A76393800BA77CF850B76C34 /* TerminalShortcutCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalShortcutCommands.swift; sourceTree = "<group>"; };
+		F819A264D48818159928D022 /* TerminalSplitWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSplitWorkspace.swift; sourceTree = "<group>"; };
+		D20C221DD6DC9F2C5D7542A7 /* TerminalFontSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalFontSwitcher.swift; sourceTree = "<group>"; };
 		C6976DF186D86793EFAB7376 /* SnippetTemplateParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetTemplateParserTests.swift; sourceTree = "<group>"; };
 		6B9A9BF7C7107DD0716CA062 /* BatchCommandResultsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandResultsSection.swift; sourceTree = "<group>"; };
 		CB9C455E742117B6034096F2 /* BatchReportBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchReportBuilder.swift; sourceTree = "<group>"; };
@@ -379,6 +389,10 @@
 		459903FF1CCB4BA4A73FA455 /* Terminal */ = {
 			isa = PBXGroup;
 			children = (
+				593E5D10D92A85405DE2567F /* TerminalSessionTabBar.swift */,
+				BC4B4406B3BA78D6A864A84B /* ShortcutCheatSheet.swift */,
+				A76393800BA77CF850B76C34 /* TerminalShortcutCommands.swift */,
+				F819A264D48818159928D022 /* TerminalSplitWorkspace.swift */,
 				7C124AB494EBAF2D536DED1E /* SnippetParameterSheet.swift */,
 				35F2B18568E4226812CE780C /* TerminalToolbar.swift */,
 				49E6DD6166A5EE6C18209583 /* TerminalView.swift */,
@@ -527,6 +541,7 @@
 		FBAE4AEBE7D7DC38711853D2 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				D20C221DD6DC9F2C5D7542A7 /* TerminalFontSwitcher.swift */,
 				AB0B2558D4E58A46196F086B /* SnippetTemplateParser.swift */,
 				521721E0B3730A060A5AB358 /* AsyncTimeout.swift */,
 				0DC394F80D1BA1A1206FAE19 /* JumpHostResolver.swift */,
@@ -649,6 +664,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				57C83D411DD5A908CC4A2063 /* TerminalSessionTabBar.swift in Sources */,
+				CF73D9DC6417802C68E6111E /* ShortcutCheatSheet.swift in Sources */,
+				468DFD54C09A5CB92324C86D /* TerminalShortcutCommands.swift in Sources */,
+				9353A99706342B24DB16EC25 /* TerminalSplitWorkspace.swift in Sources */,
+				ABB7B4CEF3783992A3EE49EA /* TerminalFontSwitcher.swift in Sources */,
 				15B4F96A56D5436D52D6CE30 /* BatchCommandResultsSection.swift in Sources */,
 				FC3185772F3C0A4A87B94841 /* BatchReportBuilder.swift in Sources */,
 				EFCA0C64C000453FF87CC9FA /* BatchCommandPreset.swift in Sources */,

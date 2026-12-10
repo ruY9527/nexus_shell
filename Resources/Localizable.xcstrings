@@ -939,6 +939,24 @@
         }
       }
     },
+    "Biometric lock is off": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biometric lock is off"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物识别锁未开启"
+          }
+        }
+      }
+    },
     "Bound Servers": {
       "comment": "",
       "extractionState": "manual",
@@ -1296,6 +1314,42 @@
         }
       }
     },
+    "Clear Screen": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Screen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清屏"
+          }
+        }
+      }
+    },
+    "Clear the screen": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the screen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空当前屏幕输出"
+          }
+        }
+      }
+    },
     "Close": {
       "comment": "Close session",
       "extractionState": "manual",
@@ -1332,6 +1386,60 @@
         }
       }
     },
+    "Close Session": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Session"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭会话"
+          }
+        }
+      }
+    },
+    "Close Split": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Split"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出分屏"
+          }
+        }
+      }
+    },
+    "Close session": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close session"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭会话"
+          }
+        }
+      }
+    },
     "Close session?": {
       "comment": "Close SSH session confirmation",
       "extractionState": "manual",
@@ -1346,6 +1454,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭会话？"
+          }
+        }
+      }
+    },
+    "Close the focused session": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the focused session"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭焦点窗格所在会话"
           }
         }
       }
@@ -2130,6 +2256,24 @@
         }
       }
     },
+    "Decrease terminal font size": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrease terminal font size"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "减小终端字号"
+          }
+        }
+      }
+    },
     "Default Port": {
       "comment": "Settings label",
       "localizations": {
@@ -2502,6 +2646,24 @@
         }
       }
     },
+    "Display": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示"
+          }
+        }
+      }
+    },
     "Docker": {
       "comment": "Category option",
       "localizations": {
@@ -2747,6 +2909,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "空文件夹"
+          }
+        }
+      }
+    },
+    "Enable app lock in Settings to use ⌘L.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable app lock in Settings to use ⌘L."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在设置中开启应用锁后使用 ⌘L。"
           }
         }
       }
@@ -3700,6 +3880,24 @@
         }
       }
     },
+    "Focused pane": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focused pane"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "焦点窗格"
+          }
+        }
+      }
+    },
     "Folder Name": {
       "extractionState": "manual",
       "localizations": {
@@ -4353,6 +4551,24 @@
         }
       }
     },
+    "In split pane": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In split pane"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位于副窗格"
+          }
+        }
+      }
+    },
     "Increase Font": {
       "comment": "Menu button in terminal",
       "extractionState": "stale",
@@ -4367,6 +4583,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "放大字体"
+          }
+        }
+      }
+    },
+    "Increase terminal font size": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Increase terminal font size"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "增大终端字号"
           }
         }
       }
@@ -4794,6 +5028,24 @@
         }
       }
     },
+    "Keyboard Shortcuts": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyboard Shortcuts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘快捷键"
+          }
+        }
+      }
+    },
     "Keychain error: %lld": {
       "comment": "Keychain error with status code",
       "extractionState": "stale",
@@ -5167,6 +5419,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "本地隧道监听本机 127.0.0.1，远程隧道监听服务器端。"
+          }
+        }
+      }
+    },
+    "Lock App": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock App"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定应用"
+          }
+        }
+      }
+    },
+    "Lock the app immediately (requires biometric lock)": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock the app immediately (requires biometric lock)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即锁定应用（需开启生物识别锁）"
           }
         }
       }
@@ -5568,6 +5856,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "New session for current server"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为当前服务器新建会话"
+          }
+        }
+      }
+    },
+    "New session for the current server": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New session for the current server"
           }
         },
         "zh-Hans": {
@@ -6095,6 +6401,24 @@
         }
       }
     },
+    "Open or focus output search": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open or focus output search"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开或聚焦输出搜索"
+          }
+        }
+      }
+    },
     "Organization": {
       "comment": "",
       "extractionState": "manual",
@@ -6145,6 +6469,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "其他"
+          }
+        }
+      }
+    },
+    "Output": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出"
           }
         }
       }
@@ -6931,6 +7273,24 @@
         }
       }
     },
+    "Reset Font": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Font"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置字号"
+          }
+        }
+      }
+    },
     "Reset Settings?": {
       "comment": "Alert title",
       "extractionState": "stale",
@@ -6945,6 +7305,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "重置设置？"
+          }
+        }
+      }
+    },
+    "Reset terminal font size": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset terminal font size"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置终端字号"
           }
         }
       }
@@ -7033,6 +7411,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "重试连接"
+          }
+        }
+      }
+    },
+    "Right Pane": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right Pane"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右侧窗格"
           }
         }
       }
@@ -7744,6 +8140,24 @@
         }
       }
     },
+    "Session": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话"
+          }
+        }
+      }
+    },
     "Settings": {
       "comment": "Tab label and navigation title for settings",
       "extractionState": "stale",
@@ -7797,6 +8211,24 @@
         }
       }
     },
+    "Shortcuts work with an external hardware keyboard on iPad and in iPad Simulator.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts work with an external hardware keyboard on iPad and in iPad Simulator."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键需在 iPad 外接硬件键盘或 iPad 模拟器中使用。"
+          }
+        }
+      }
+    },
     "Solarized Light": {
       "comment": "Terminal theme name",
       "extractionState": "manual",
@@ -7829,6 +8261,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "源路径与目标路径相同"
+          }
+        }
+      }
+    },
+    "Split Pane": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split Pane"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分屏"
+          }
+        }
+      }
+    },
+    "Split with Another Session": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split with Another Session"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用其它会话分屏"
+          }
+        }
+      }
+    },
+    "Split with a New Session": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split with a New Session"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用新会话分屏"
           }
         }
       }
@@ -8009,6 +8495,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "切换认证方式"
+          }
+        }
+      }
+    },
+    "Switch to session %lld": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to session %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换到第 %lld 个会话"
+          }
+        }
+      }
+    },
+    "Switch to the 1st…9th session tab": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to the 1st…9th session tab"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换到第 1～9 个会话标签"
           }
         }
       }
@@ -8259,6 +8781,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "终端"
+          }
+        }
+      }
+    },
+    "Terminal + Files": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal + Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终端 + 文件"
           }
         }
       }
@@ -8580,6 +9120,42 @@
         }
       }
     },
+    "Toggle Pane Focus": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle Pane Focus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换窗格焦点"
+          }
+        }
+      }
+    },
+    "Toggle focus between split panes": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle focus between split panes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在分屏窗格之间切换焦点"
+          }
+        }
+      }
+    },
     "Tokyo Night": {
       "comment": "Terminal theme name",
       "extractionState": "manual",
@@ -8793,6 +9369,24 @@
         }
       }
     },
+    "Two Terminals": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two Terminals"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双终端"
+          }
+        }
+      }
+    },
     "Type": {
       "comment": "",
       "extractionState": "manual",
@@ -8807,6 +9401,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "类型"
+          }
+        }
+      }
+    },
+    "Unfocused pane": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfocused pane"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非焦点窗格"
           }
         }
       }

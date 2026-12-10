@@ -287,6 +287,12 @@ struct TerminalView: View {
                 requestKeyboardFocus()
             }
         }
+        // Cmd + / - / 0 调整字号：所有窗格同步应用（字号真源是 UserDefaults）
+        .onReceive(NotificationCenter.default.publisher(for: .nexusShellTerminalFontDidChange)) { note in
+            let size = (note.object as? Double) ?? TerminalFontSwitcher.currentSize()
+            fontSize = min(TerminalFontSwitcher.maximum, max(TerminalFontSwitcher.minimum, size))
+            viewModel.applyFont(name: fontName, size: fontSize)
+        }
         // 连接成功（含 TOFU 确认后重连成功）时自动唤起键盘
         .onChange(of: viewModel.isConnected) { _, connected in
             if connected {

@@ -98,10 +98,19 @@ struct ContentView: View {
     }
 
     private var terminalWorkspace: some View {
-        TerminalWorkspaceView(sessionManager: sessionManager) {
-            selectedTab = .servers
-            selectedRootSection = .servers
-        }
+        TerminalWorkspaceView(
+            sessionManager: sessionManager,
+            onGoToServers: {
+                selectedTab = .servers
+                selectedRootSection = .servers
+            },
+            onLock: {
+                // Cmd+L：仅在开启生物识别锁时可用，立即锁屏并走一次认证
+                guard UserDefaults.standard.bool(forKey: AppDefaults.Keys.biometricEnabled) else { return }
+                isUnlocked = false
+                checkBiometricLock()
+            }
+        )
     }
 
     @ViewBuilder

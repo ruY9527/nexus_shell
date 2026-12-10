@@ -145,6 +145,8 @@ extension Notification.Name {
     static let nexusShellDataDidSave = Notification.Name("nexusShellDataDidSave")
     /// 一次健康巡检全部结束后广播，用于刷新列表徽标与可选通知。
     static let nexusShellHealthCheckDidFinish = Notification.Name("nexusShellHealthCheckDidFinish")
+    /// 终端字号变化（object 为新字号 Double），由 Cmd + / - / 0 触发、所有终端视图同步应用。
+    static let nexusShellTerminalFontDidChange = Notification.Name("nexusShellTerminalFontDidChange")
 }
 
 // MARK: - Array Extensions

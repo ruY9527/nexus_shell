@@ -1,17 +1,28 @@
 import SwiftUI
 import SwiftData
 
-/// Terminal Tab 的工作区外壳：多会话 Tab 栏 + 当前会话终端 + 无会话时的快速启动台。
+/// Terminal Tab 的工作区外壳：多会话 Tab 栏 + 单窗格或 iPad 分屏 + 硬件键盘快捷键。
 /// 会话由 App 级 TerminalSessionManager 持有，切换 Tab / 切会话都不重建、不断连。
 @MainActor
 struct TerminalWorkspaceView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Query private var servers: [Server]
     let sessionManager: TerminalSessionManager
     /// 快速启动台“去服务器列表”入口；由 ContentView 注入以切换 Tab。
     var onGoToServers: (() -> Void)?
+    /// 立即锁屏入口；由 ContentView 注入（仅在开启生物识别锁时生效）。
+    var onLock: (() -> Void)?
 
-    @State private var showCloseConfirmation: UUID?
+    @State private var splitMode: TerminalSplitMode = .terminals
+    @State private var showCheatSheet = false
+    @State private var showLockUnavailableHint = false
+
+    private var isRegularWidth: Bool { horizontalSizeClass == .regular }
+    private var focusedSession: TerminalViewModel? { sessionManager.focusedSession }
+    private var biometricLockEnabled: Bool {
+        UserDefaults.standard.bool(forKey: AppDefaults.Keys.biometricEnabled)
+    }
 
     private var recentServers: [Server] {
         servers.sorted { lhs, rhs in
@@ -35,7 +46,81 @@ struct TerminalWorkspaceView: View {
             }
             .navigationTitle("Terminal")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { workspaceToolbar }
+            .sheet(isPresented: $showCheatSheet) {
+                ShortcutCheatSheet()
+                    .presentationDetents([.medium, .large])
+            }
+            .alert("Biometric lock is off", isPresented: $showLockUnavailableHint) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Enable app lock in Settings to use ⌘L.")
+            }
+            .background { shortcutLayer }
         }
+    }
+
+    // MARK: - 工具栏
+
+    @ToolbarContentBuilder
+    private var workspaceToolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if isRegularWidth, sessionManager.hasActiveSessions {
+                splitMenu
+            }
+            Button {
+                showCheatSheet = true
+            } label: {
+                Image(systemName: "keyboard")
+            }
+            .accessibilityLabel(Text("Keyboard Shortcuts"))
+        }
+    }
+
+    /// 分屏入口：仅 iPad（regular width）显示，未分屏时提供两种开启方式。
+    private var splitMenu: some View {
+        Menu {
+            if sessionManager.isSplitEnabled {
+                Picker(selection: $splitMode) {
+                    ForEach(TerminalSplitMode.allCases) { mode in
+                        Label(mode.title, systemImage: mode.systemImage).tag(mode)
+                    }
+                } label: {
+                    Text("Right Pane")
+                }
+                Button {
+                    sessionManager.toggleFocus()
+                } label: {
+                    Label("Toggle Pane Focus", systemImage: "rectangle.split.2x1")
+                }
+                Divider()
+                Button(role: .destructive) {
+                    sessionManager.closeSplit()
+                } label: {
+                    Label("Close Split", systemImage: "rectangle")
+                }
+            } else {
+                Button {
+                    openSplitWithNewSession()
+                } label: {
+                    Label("Split with a New Session", systemImage: "rectangle.split.2x1")
+                }
+                if let other = anotherSessionForSplit {
+                    Button {
+                        sessionManager.openSplit(with: other.sessionID)
+                    } label: {
+                        Label("Split with Another Session", systemImage: "rectangle.split.2x1.fill")
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: sessionManager.isSplitEnabled ? "rectangle.split.2x1.fill" : "rectangle.split.2x1")
+        }
+        .accessibilityLabel(Text("Split Pane"))
+    }
+
+    private var anotherSessionForSplit: TerminalViewModel? {
+        sessionManager.orderedSessions.first { $0.sessionID != sessionManager.currentSessionID }
     }
 
     // MARK: - 多会话工作区
@@ -43,102 +128,28 @@ struct TerminalWorkspaceView: View {
     @ViewBuilder
     private func sessionWorkspace(current: TerminalViewModel) -> some View {
         VStack(spacing: 0) {
-            sessionTabBar
+            TerminalSessionTabBar(
+                sessionManager: sessionManager,
+                servers: servers,
+                onCreateSession: { createSession(for: $0) }
+            )
             Divider()
-            TerminalView(server: current.server, viewModel: current)
-                .id(current.sessionID) // 每个会话独立视图身份，ViewModel 与连接由管理器保留
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
 
-    /// 有序的 (id, viewModel) 对，供 Tab 栏稳定渲染（过滤掉异常缺失的会话）
-    private var orderedSessions: [(id: UUID, viewModel: TerminalViewModel)] {
-        sessionManager.orderedIDs.compactMap { id in
-            guard let vm = sessionManager.sessions[id] else { return nil }
-            return (id, vm)
-        }
-    }
-
-    private var sessionTabBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(orderedSessions, id: \.id) { entry in
-                    sessionTab(id: entry.id, viewModel: entry.viewModel)
-                }
-                newSessionMenu
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-        }
-        .frame(height: 52)
-        .background(.bar)
-    }
-
-    @ViewBuilder
-    private func sessionTab(id: UUID, viewModel: TerminalViewModel) -> some View {
-        let isCurrent = id == sessionManager.currentSessionID
-        HStack(spacing: 6) {
-            Circle()
-                .fill(viewModel.isConnected ? Color.green : (viewModel.isConnecting ? Color.orange : Color.gray))
-                .frame(width: 6, height: 6)
-            Text(tabTitle(for: viewModel))
-                .font(.subheadline.weight(isCurrent ? .semibold : .regular))
-                .lineLimit(1)
-            Button {
-                showCloseConfirmation = id
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
-            .confirmationDialog(
-                Text("Close session?"),
-                isPresented: Binding(
-                    get: { showCloseConfirmation == id },
-                    set: { if !$0 { showCloseConfirmation = nil } }
+            if isRegularWidth,
+               let secondary = sessionManager.secondarySession,
+               secondary.sessionID != current.sessionID {
+                TerminalSplitWorkspace(
+                    sessionManager: sessionManager,
+                    primary: current,
+                    secondary: secondary,
+                    mode: $splitMode
                 )
-            ) {
-                Button("Close", role: .destructive) {
-                    sessionManager.closeSession(id: id)
-                }
+            } else {
+                TerminalView(server: current.server, viewModel: current)
+                    .id(current.sessionID) // 每个会话独立视图身份，ViewModel 与连接由管理器保留
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(isCurrent ? Color.accentColor.opacity(0.16) : Color.secondary.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .onTapGesture {
-            sessionManager.select(id: id)
-        }
-    }
-
-    private var newSessionMenu: some View {
-        Menu {
-            if let current = sessionManager.currentSession {
-                Button {
-                    createSession(for: current.server)
-                } label: {
-                    Label("New session for current server", systemImage: "plus.rectangle.on.rectangle")
-                }
-                Divider()
-            }
-            ForEach(servers) { server in
-                Button {
-                    createSession(for: server)
-                } label: {
-                    Label(server.name, systemImage: "server.rack")
-                }
-                .accessibilityLabel("New session for \(server.name)")
-            }
-        } label: {
-            Image(systemName: "plus")
-                .font(.subheadline.weight(.semibold))
-                .frame(width: 34, height: 34)
-                .background(Color.accentColor.opacity(0.14))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-        }
-        .accessibilityLabel("New Session")
-        .accessibilityHint("Create another terminal session")
     }
 
     private func createSession(for server: Server) {
@@ -146,13 +157,54 @@ struct TerminalWorkspaceView: View {
         session.configure(modelContext: modelContext)
     }
 
-    private func tabTitle(for session: TerminalViewModel) -> String {
-        let sameServerSessions = sessionManager.orderedSessions.filter { $0.server.id == session.server.id }
-        guard sameServerSessions.count > 1,
-              let index = sameServerSessions.firstIndex(where: { $0.sessionID == session.sessionID }) else {
-            return session.server.name
-        }
-        return "\(session.server.name) #\(index + 1)"
+    private func openSplitWithNewSession() {
+        let server = sessionManager.currentSession?.server ?? servers.first
+        guard let server else { return }
+        let session = sessionManager.openSplit(for: server)
+        session.configure(modelContext: modelContext)
+    }
+
+    // MARK: - 快捷键
+
+    private var shortcutLayer: some View {
+        TerminalShortcutCommands(
+            onCreateSession: {
+                guard let server = sessionManager.currentSession?.server else { return }
+                createSession(for: server)
+            },
+            onCloseSession: {
+                guard let focusedSession else { return }
+                sessionManager.closeSession(id: focusedSession.sessionID)
+            },
+            onSelectIndex: { index in
+                let ids = sessionManager.orderedIDs
+                guard index >= 1, index <= ids.count else { return }
+                sessionManager.select(id: ids[index - 1])
+            },
+            onToggleSearch: {
+                guard let focusedSession else { return }
+                focusedSession.showSearchBar.toggle()
+                if !focusedSession.showSearchBar { focusedSession.closeSearch() }
+            },
+            onClearScreen: {
+                guard let focusedSession else { return }
+                focusedSession.buffer.clear()
+                HapticManager.impact(.light)
+            },
+            onAdjustFont: { direction in
+                _ = TerminalFontSwitcher.adjust(direction)
+            },
+            onLock: {
+                guard biometricLockEnabled, let onLock else {
+                    showLockUnavailableHint = true
+                    return
+                }
+                HapticManager.impact(.medium)
+                onLock()
+            },
+            canLock: biometricLockEnabled && onLock != nil,
+            onToggleFocus: { sessionManager.toggleFocus() }
+        )
     }
 
     // MARK: - 快速启动台
@@ -213,6 +265,6 @@ struct TerminalWorkspaceView: View {
 }
 
 #Preview {
-    TerminalWorkspaceView(sessionManager: TerminalSessionManager())
+    TerminalWorkspaceView(sessionManager: TerminalSessionManager(), onGoToServers: nil, onLock: nil)
         .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, SSHKey.self, HealthCheckRule.self, PortForwardRule.self])
 }
