@@ -57,6 +57,8 @@ final class SFTPService: NSObject, @unchecked Sendable {
 
     let metadataLock = NSLock()
     var sshClient: SSHClient?
+    /// 跳板机链路的中间客户端（最外层→最近），必须与 sftpClient 一起关闭。
+    var jumpClients: [SSHClient] = []
     var sftpClient: SFTPClient?
     private var _params: SFTPConnectionParams?
     private var _knownFingerprints: [String: String] = [:]
@@ -100,7 +102,8 @@ final class SFTPService: NSObject, @unchecked Sendable {
         username: String,
         password: String?,
         privateKeyPath: String?,
-        passphrase: String?
+        passphrase: String?,
+        jumps: [SSHJumpTarget] = []
     ) async throws {
         let connection = SFTPConnectionParams(
             host: host, port: port, username: username,
@@ -140,15 +143,68 @@ final class SFTPService: NSObject, @unchecked Sendable {
         )
         settings.connectTimeout = TimeAmount.seconds(10)
 
+        var hopValidators: [TOFUHostKeyValidator] = []
+        var openedJumps: [SSHClient] = []
         do {
-            let sshClient = try await SSHClient.connect(to: settings)
+            let sshClient: SSHClient
+            if jumps.isEmpty {
+                sshClient = try await SSHClient.connect(to: settings)
+            } else {
+                var current: SSHClient?
+                for hop in jumps {
+                    let hopValidator = TOFUHostKeyValidator()
+                    hopValidator.updateKnownFingerprints(validator.fingerprintsSnapshot())
+                    hopValidator.setConnectionHost(hop.connection.host, port: hop.connection.port)
+                    hopValidator.updateTrustAllHostKeys(false)
+                    hopValidator.setOnHostKeyDecision(onHostKeyDecision)
+                    hopValidators.append(hopValidator)
+
+                    let hopAuth: SSHAuthenticationMethod
+                    if let hopKeyPath = hop.privateKeyPath {
+                        hopAuth = try SSHPrivateKeyLoader.loadPrivateKey(
+                            from: hopKeyPath,
+                            passphrase: hop.passphrase,
+                            username: hop.connection.username
+                        )
+                    } else if let hopPassword = hop.password {
+                        hopAuth = .passwordBased(username: hop.connection.username, password: hopPassword)
+                    } else {
+                        throw SFTPError.authenticationFailed
+                    }
+
+                    var hopSettings = SSHClientSettings(
+                        host: hop.connection.host,
+                        port: hop.connection.port,
+                        authenticationMethod: { hopAuth },
+                        hostKeyValidator: .custom(hopValidator)
+                    )
+                    hopSettings.connectTimeout = TimeAmount.seconds(10)
+
+                    let client: SSHClient
+                    if let current {
+                        client = try await current.jump(to: hopSettings)
+                    } else {
+                        client = try await SSHClient.connect(to: hopSettings)
+                    }
+                    openedJumps.append(client)
+                    current = client
+                }
+                guard let nearest = current else { throw SFTPError.connectionFailed("empty jump chain") }
+                // 最后一跳：经最近的跳板机连到目标，仍由 SFTPService 的 TOFU 校验器把关
+                sshClient = try await nearest.jump(to: settings)
+            }
+
             let sftpClient = try await sshClient.openSFTP()
             metadataLock.lock()
             self.sshClient = sshClient
+            self.jumpClients = openedJumps
             self.sftpClient = sftpClient
             metadataLock.unlock()
         } catch {
-            if validator.takePendingDecision() != nil || error is TOFUValidationError {
+            for hop in openedJumps { try? await hop.close() }
+            let pending = validator.takePendingDecision()
+                ?? hopValidators.compactMap { $0.takePendingDecision() }.first
+            if pending != nil || error is TOFUValidationError {
                 throw SFTPError.hostKeyPending
             }
             let lowered = error.localizedDescription.lowercased()
@@ -164,8 +220,10 @@ final class SFTPService: NSObject, @unchecked Sendable {
         metadataLock.lock()
         let sftp = sftpClient
         let ssh = sshClient
+        let hops = jumpClients
         sftpClient = nil
         sshClient = nil
+        jumpClients = []
         metadataLock.unlock()
 
         if let sftp = sftp {
@@ -173,6 +231,9 @@ final class SFTPService: NSObject, @unchecked Sendable {
         }
         if let ssh = ssh {
             try? await ssh.close()
+        }
+        for hop in hops {
+            try? await hop.close()
         }
         cachedHomeDirectory = nil
     }

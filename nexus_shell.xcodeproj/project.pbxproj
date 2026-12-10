@@ -7,6 +7,30 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CDFC4BBCAA5A25CE1C506CC4 /* TerminalViewModel+Tunnels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1CEB626C39DE66A5317514B /* TerminalViewModel+Tunnels.swift */; };
+		89EED4989265F0409136BD7F /* ServerJumpHostSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC06644ED188112E24AFE9C /* ServerJumpHostSection.swift */; };
+		6A81E47A7FB2240445F540AD /* PortForwardRuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */; };
+		D05206532DF7525F54BA9C7B /* SSHJumpHostTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658CF0D6112C393308B067C6 /* SSHJumpHostTests.swift */; };
+		6EACC462634367B41F0125FB /* ServerSheetModes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B0BCE1421389F87F86A527 /* ServerSheetModes.swift */; };
+		2E8F40AD4C0301AC71D2C2CC /* ServerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF42976F32CB098FB4F068E3 /* ServerCard.swift */; };
+		2CB865320CD32E88A8CAC929 /* PortForwardRuleEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C42CAC5F2D751E967A2937BC /* PortForwardRuleEditorSheet.swift */; };
+		BCBB330FFF5808EDE8470711 /* PortForwardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E741084DD6A8E4CD9062DB /* PortForwardView.swift */; };
+		289FE3AF14BA5A95E80E9D68 /* PortForwardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26280FAC8529D3938E97305B /* PortForwardViewModel.swift */; };
+		5E8039345F81AA6A4D513A44 /* PortForwardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50FE56A3D466CBC90D624022 /* PortForwardService.swift */; };
+		2B87621B0C6D2AD8C3E4897C /* RemotePortForwardTunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FA3B44893BE094F433F319C /* RemotePortForwardTunnel.swift */; };
+		91F7D188FCE98845F780FC44 /* LocalPortForwardTunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 707834920A9E00B364AB86FE /* LocalPortForwardTunnel.swift */; };
+		BEA21C842D9E7691ED0F685C /* TCPRelayHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9205B97EA711E889A23C5E22 /* TCPRelayHandler.swift */; };
+		DA90CF5B184015445A8AE75F /* PortForwardConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754E1644BCFA73FA42403780 /* PortForwardConnection.swift */; };
+		C7895C14C31E1520137D2115 /* BackupModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2A620C294CC44F81801FC67 /* BackupModels.swift */; };
+		712C62E2C70BB635A740BFD7 /* PortForwardRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4592F925CA9F299F6F49FE3E /* PortForwardRule.swift */; };
+		58D8669D1BA4ACCA1618DE05 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4D5D560CACD9B40994F0A46 /* NetworkMonitor.swift */; };
+		370FAFD95DD06592BD346A29 /* ServerCredentialBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA2859C275119698D1FD406 /* ServerCredentialBuilder.swift */; };
+		4DCC3E357FEBFE3072511F02 /* SSHService+Liveness.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6E13ACAC73314B3625C8F2 /* SSHService+Liveness.swift */; };
+		82D77E538D49B6700AF82AA2 /* SSHService+Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5F6D4A74EC263A3BA7D3E00 /* SSHService+Shell.swift */; };
+		06967C80CEBDF557640CCD58 /* SSHService+Connect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D06573E67234AA6F98C3F3 /* SSHService+Connect.swift */; };
+		7A8B4B7603FBB89183EA7FBA /* SSHServiceTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7DE36A248803B4A78D804A8 /* SSHServiceTypes.swift */; };
+		364DD53F9F21FCE04CEE5831 /* AsyncTimeout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 521721E0B3730A060A5AB358 /* AsyncTimeout.swift */; };
+		E63985696061AF0E4CF0D7CC /* JumpHostResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC394F80D1BA1A1206FAE19 /* JumpHostResolver.swift */; };
 		C4A1AB70A45C6EF011EA4F69 /* HealthCheckServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */; };
 		237BFF3B839399982EFBD6F7 /* HealthCheckRuleEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */; };
 		09573F56708CABC06318B501 /* HealthCheckDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */; };
@@ -106,6 +130,30 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		E1CEB626C39DE66A5317514B /* TerminalViewModel+Tunnels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalViewModel+Tunnels.swift; sourceTree = "<group>"; };
+		6DC06644ED188112E24AFE9C /* ServerJumpHostSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerJumpHostSection.swift; sourceTree = "<group>"; };
+		3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortForwardRuleTests.swift; sourceTree = "<group>"; };
+		658CF0D6112C393308B067C6 /* SSHJumpHostTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHJumpHostTests.swift; sourceTree = "<group>"; };
+		18B0BCE1421389F87F86A527 /* ServerSheetModes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSheetModes.swift; sourceTree = "<group>"; };
+		DF42976F32CB098FB4F068E3 /* ServerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerCard.swift; sourceTree = "<group>"; };
+		C42CAC5F2D751E967A2937BC /* PortForwardRuleEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortForwardRuleEditorSheet.swift; sourceTree = "<group>"; };
+		24E741084DD6A8E4CD9062DB /* PortForwardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortForwardView.swift; sourceTree = "<group>"; };
+		26280FAC8529D3938E97305B /* PortForwardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortForwardViewModel.swift; sourceTree = "<group>"; };
+		50FE56A3D466CBC90D624022 /* PortForwardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortForwardService.swift; sourceTree = "<group>"; };
+		9FA3B44893BE094F433F319C /* RemotePortForwardTunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePortForwardTunnel.swift; sourceTree = "<group>"; };
+		707834920A9E00B364AB86FE /* LocalPortForwardTunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPortForwardTunnel.swift; sourceTree = "<group>"; };
+		9205B97EA711E889A23C5E22 /* TCPRelayHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TCPRelayHandler.swift; sourceTree = "<group>"; };
+		754E1644BCFA73FA42403780 /* PortForwardConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortForwardConnection.swift; sourceTree = "<group>"; };
+		D2A620C294CC44F81801FC67 /* BackupModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupModels.swift; sourceTree = "<group>"; };
+		4592F925CA9F299F6F49FE3E /* PortForwardRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortForwardRule.swift; sourceTree = "<group>"; };
+		A4D5D560CACD9B40994F0A46 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
+		CEA2859C275119698D1FD406 /* ServerCredentialBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerCredentialBuilder.swift; sourceTree = "<group>"; };
+		CA6E13ACAC73314B3625C8F2 /* SSHService+Liveness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHService+Liveness.swift; sourceTree = "<group>"; };
+		D5F6D4A74EC263A3BA7D3E00 /* SSHService+Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHService+Shell.swift; sourceTree = "<group>"; };
+		02D06573E67234AA6F98C3F3 /* SSHService+Connect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHService+Connect.swift; sourceTree = "<group>"; };
+		E7DE36A248803B4A78D804A8 /* SSHServiceTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHServiceTypes.swift; sourceTree = "<group>"; };
+		521721E0B3730A060A5AB358 /* AsyncTimeout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncTimeout.swift; sourceTree = "<group>"; };
+		0DC394F80D1BA1A1206FAE19 /* JumpHostResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JumpHostResolver.swift; sourceTree = "<group>"; };
 		DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckServiceTests.swift; sourceTree = "<group>"; };
 		3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckRuleEditorSheet.swift; sourceTree = "<group>"; };
 		0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckDetailSheet.swift; sourceTree = "<group>"; };
@@ -239,6 +287,11 @@
 		05A558EC1B256E8AD6C191D9 /* Servers */ = {
 			isa = PBXGroup;
 			children = (
+				6DC06644ED188112E24AFE9C /* ServerJumpHostSection.swift */,
+				18B0BCE1421389F87F86A527 /* ServerSheetModes.swift */,
+				DF42976F32CB098FB4F068E3 /* ServerCard.swift */,
+				C42CAC5F2D751E967A2937BC /* PortForwardRuleEditorSheet.swift */,
+				24E741084DD6A8E4CD9062DB /* PortForwardView.swift */,
 				3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */,
 				0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */,
 				8E6EE95F875D8B54EFF6EEF2 /* HealthCheckSheet.swift */,
@@ -257,6 +310,8 @@
 		11A33FE6AAE2F054B57EA3D7 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				D2A620C294CC44F81801FC67 /* BackupModels.swift */,
+				4592F925CA9F299F6F49FE3E /* PortForwardRule.swift */,
 				5FA2724FFE8E27FCD27F9AD0 /* HealthCheck.swift */,
 				EE90FEE0A81621EBDCF77C46 /* CommandHistory.swift */,
 				41A492B9FECA7C8B0F7A5C37 /* QuickCommand.swift */,
@@ -275,6 +330,17 @@
 		3F0430A12C2315FD7E2F4AD9 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				50FE56A3D466CBC90D624022 /* PortForwardService.swift */,
+				9FA3B44893BE094F433F319C /* RemotePortForwardTunnel.swift */,
+				707834920A9E00B364AB86FE /* LocalPortForwardTunnel.swift */,
+				9205B97EA711E889A23C5E22 /* TCPRelayHandler.swift */,
+				754E1644BCFA73FA42403780 /* PortForwardConnection.swift */,
+				A4D5D560CACD9B40994F0A46 /* NetworkMonitor.swift */,
+				CEA2859C275119698D1FD406 /* ServerCredentialBuilder.swift */,
+				CA6E13ACAC73314B3625C8F2 /* SSHService+Liveness.swift */,
+				D5F6D4A74EC263A3BA7D3E00 /* SSHService+Shell.swift */,
+				02D06573E67234AA6F98C3F3 /* SSHService+Connect.swift */,
+				E7DE36A248803B4A78D804A8 /* SSHServiceTypes.swift */,
 				403E0591DDEB13B2146064DF /* HealthCheckService.swift */,
 				4BC59CE9FC198BEAA6C7D841 /* HealthCheckMetrics.swift */,
 				B30200000000000000000005 /* BatchCommandService.swift */,
@@ -338,6 +404,8 @@
 		A10400000000000000000001 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */,
+				658CF0D6112C393308B067C6 /* SSHJumpHostTests.swift */,
 				DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */,
 				B30200000000000000000009 /* BatchCommandServiceTests.swift */,
 				B30200000000000000000008 /* BackupServiceTests.swift */,
@@ -386,6 +454,8 @@
 		A999E32B12FAC2E23BFA27D2 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
+				E1CEB626C39DE66A5317514B /* TerminalViewModel+Tunnels.swift */,
+				26280FAC8529D3938E97305B /* PortForwardViewModel.swift */,
 				53C317E5DEEF4ACE938E88E0 /* HealthCheckViewModel.swift */,
 				B30200000000000000000006 /* BatchCommandViewModel.swift */,
 				B30200000000000000000002 /* BackupViewModel.swift */,
@@ -440,6 +510,8 @@
 		FBAE4AEBE7D7DC38711853D2 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				521721E0B3730A060A5AB358 /* AsyncTimeout.swift */,
+				0DC394F80D1BA1A1206FAE19 /* JumpHostResolver.swift */,
 				B30200000000000000000004 /* DataFileDocument.swift */,
 				53659BAF42180CAD764F9FBD /* ANSIParser.swift */,
 				A1B2C3D4E5F60718293A4B5D /* AppLogger.swift */,
@@ -559,6 +631,28 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CDFC4BBCAA5A25CE1C506CC4 /* TerminalViewModel+Tunnels.swift in Sources */,
+				89EED4989265F0409136BD7F /* ServerJumpHostSection.swift in Sources */,
+				6EACC462634367B41F0125FB /* ServerSheetModes.swift in Sources */,
+				2E8F40AD4C0301AC71D2C2CC /* ServerCard.swift in Sources */,
+				2CB865320CD32E88A8CAC929 /* PortForwardRuleEditorSheet.swift in Sources */,
+				BCBB330FFF5808EDE8470711 /* PortForwardView.swift in Sources */,
+				289FE3AF14BA5A95E80E9D68 /* PortForwardViewModel.swift in Sources */,
+				5E8039345F81AA6A4D513A44 /* PortForwardService.swift in Sources */,
+				2B87621B0C6D2AD8C3E4897C /* RemotePortForwardTunnel.swift in Sources */,
+				91F7D188FCE98845F780FC44 /* LocalPortForwardTunnel.swift in Sources */,
+				BEA21C842D9E7691ED0F685C /* TCPRelayHandler.swift in Sources */,
+				DA90CF5B184015445A8AE75F /* PortForwardConnection.swift in Sources */,
+				C7895C14C31E1520137D2115 /* BackupModels.swift in Sources */,
+				712C62E2C70BB635A740BFD7 /* PortForwardRule.swift in Sources */,
+				58D8669D1BA4ACCA1618DE05 /* NetworkMonitor.swift in Sources */,
+				370FAFD95DD06592BD346A29 /* ServerCredentialBuilder.swift in Sources */,
+				4DCC3E357FEBFE3072511F02 /* SSHService+Liveness.swift in Sources */,
+				82D77E538D49B6700AF82AA2 /* SSHService+Shell.swift in Sources */,
+				06967C80CEBDF557640CCD58 /* SSHService+Connect.swift in Sources */,
+				7A8B4B7603FBB89183EA7FBA /* SSHServiceTypes.swift in Sources */,
+				364DD53F9F21FCE04CEE5831 /* AsyncTimeout.swift in Sources */,
+				E63985696061AF0E4CF0D7CC /* JumpHostResolver.swift in Sources */,
 				237BFF3B839399982EFBD6F7 /* HealthCheckRuleEditorSheet.swift in Sources */,
 				09573F56708CABC06318B501 /* HealthCheckDetailSheet.swift in Sources */,
 				77A4F2F27B8554AF64BA1194 /* HealthCheckSheet.swift in Sources */,
@@ -642,6 +736,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6A81E47A7FB2240445F540AD /* PortForwardRuleTests.swift in Sources */,
+				D05206532DF7525F54BA9C7B /* SSHJumpHostTests.swift in Sources */,
 				C4A1AB70A45C6EF011EA4F69 /* HealthCheckServiceTests.swift in Sources */,
 				B30100000000000000000008 /* BackupServiceTests.swift in Sources */,
 				B30100000000000000000009 /* BatchCommandServiceTests.swift in Sources */,

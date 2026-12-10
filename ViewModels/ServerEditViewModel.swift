@@ -14,6 +14,8 @@ final class ServerEditViewModel {
     /// 加密私钥的 Passphrase，留空表示"不修改"
     var passphrase: String = ""
     var selectedGroupId: UUID?
+    /// 可选的跳板机（ProxyJump），保存时会做环路校验
+    var selectedJumpHostId: UUID?
     var tags: [String] = []
     var notes: String = ""
     var color: String = "#007AFF"
@@ -29,6 +31,8 @@ final class ServerEditViewModel {
         case failure(String)
     }
 
+    /// 服务器标识：编辑时为原 id，新建时提前生成，便于在保存前做跳板机环路校验。
+    let serverID: UUID
     /// 编辑时直接持有原托管对象，保存时就地更新，绝不重建游离对象。
     private let existingServer: Server?
     private let modelContext: ModelContext
@@ -38,6 +42,7 @@ final class ServerEditViewModel {
     init(server: Server? = nil, modelContext: ModelContext) {
         self.modelContext = modelContext
         self.existingServer = server
+        self.serverID = server?.id ?? UUID()
 
         if let server {
             isEditing = true
@@ -47,6 +52,7 @@ final class ServerEditViewModel {
             username = server.username
             authMethod = server.authMethod
             selectedSSHKeyID = server.sshKeyId
+            selectedJumpHostId = server.jumpHostId
             selectedGroupId = server.groupId
             tags = server.tags
             notes = server.notes
@@ -108,7 +114,7 @@ final class ServerEditViewModel {
         if let existingServer {
             target = existingServer
         } else {
-            target = Server()
+            target = Server(id: serverID)
             modelContext.insert(target)
         }
 
@@ -118,6 +124,7 @@ final class ServerEditViewModel {
         target.username = username.trimmingCharacters(in: .whitespaces)
         target.authMethod = authMethod
         target.sshKeyId = authMethod == .privateKey ? selectedSSHKeyID : nil
+        target.jumpHostId = selectedJumpHostId
         target.groupId = selectedGroupId
         target.tags = tags
         target.notes = notes
@@ -187,16 +194,31 @@ final class ServerEditViewModel {
         }
     }
 
+    /// 跳板机环路 / 自引用校验；返回 nil 表示可以保存。
+    func jumpHostValidationError(candidates: [Server]) -> String? {
+        do {
+            try JumpHostResolver.validateAssignment(
+                serverID: serverID,
+                candidateJumpID: selectedJumpHostId,
+                nodes: candidates.map(\.jumpNode)
+            )
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     /// 供测试连接使用的游离对象（不插入 context），仅携带连接所需字段。
     private func makeDetachedServer() -> Server {
         Server(
-            id: existingServer?.id ?? UUID(),
+            id: serverID,
             name: name.trimmingCharacters(in: .whitespaces),
             host: host.trimmingCharacters(in: .whitespaces),
             port: portNumber,
             username: username.trimmingCharacters(in: .whitespaces),
             authMethod: authMethod,
             sshKeyId: selectedSSHKeyID,
+            jumpHostId: selectedJumpHostId,
             groupId: selectedGroupId,
             tags: tags,
             lastConnected: existingServer?.lastConnected,
@@ -206,16 +228,41 @@ final class ServerEditViewModel {
         )
     }
 
-    func testConnection() async {
+    func testConnection(allServers: [Server]) async {
         isTesting = true
         testResult = nil
 
         let server = makeDetachedServer()
-        // 测试连接使用信任全部指纹的临时会话（不写信任基线），避免首次连接被 TOFU 阻断
+        // 测试连接使用信任全部指纹的临时会话（不写信任基线），避免首次连接被 TOFU 阻断。
+        // 注意：仅「测试连接」可跳过 TOFU，正式连接恒为完整校验。
         var testConfig = SSHService.SSHConfig()
         testConfig.trustAllHostKeys = true
         let sshService = SSHService(config: testConfig)
         defer { sshService.disconnect() }
+
+        // 跳板机链路：按当前编辑中的选择实时解析（含环路校验）
+        var jumps: [SSHJumpTarget] = []
+        var jumpCleanup: (() -> Void)?
+        defer { jumpCleanup?() }
+        do {
+            var nodes = allServers.map(\.jumpNode).filter { $0.id != serverID }
+            nodes.append(JumpHostResolver.JumpHostNode(id: serverID, name: name, jumpHostId: selectedJumpHostId))
+            let chain = try JumpHostResolver.chain(for: serverID, nodes: nodes)
+            if !chain.isEmpty {
+                let hopResult = try ServerCredentialBuilder.makeJumps(
+                    chain: chain,
+                    allServers: allServers,
+                    modelContext: modelContext,
+                    keyPrefix: "\(serverID.uuidString)_testjump"
+                )
+                jumps = hopResult.jumps
+                jumpCleanup = { hopResult.tempPaths.forEach { TemporaryPrivateKeyFile.cleanup(path: $0) } }
+            }
+        } catch {
+            testResult = .failure(error.localizedDescription)
+            isTesting = false
+            return
+        }
 
         do {
             switch authMethod {
@@ -229,7 +276,7 @@ final class ServerEditViewModel {
                 } else {
                     resolvedPassword = ""
                 }
-                try await sshService.connect(to: server, password: resolvedPassword)
+                try await sshService.connect(to: server, jumps: jumps, password: resolvedPassword)
 
             case .privateKey:
                 let keyContent: String
@@ -252,7 +299,7 @@ final class ServerEditViewModel {
                 do {
                     let path = try TemporaryPrivateKeyFile.create(Data(keyContent.utf8), prefix: "\(server.id.uuidString)_test")
                     defer { TemporaryPrivateKeyFile.cleanup(path: path) }
-                    try await sshService.connect(to: server, privateKeyPath: path, passphrase: resolvedPassphrase)
+                    try await sshService.connect(to: server, jumps: jumps, privateKeyPath: path, passphrase: resolvedPassphrase)
                 }
             }
 

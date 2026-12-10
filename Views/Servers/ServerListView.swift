@@ -14,6 +14,7 @@ struct ServerListView: View {
     @State private var showDeleteConfirmation: Bool = false
     @State private var serverToDelete: Server?
     @State private var fileBrowserServer: Server?
+    @State private var portForwardServer: Server?
     @State private var showBatchCommand = false
     @State private var showHealthCheck = false
     @State private var healthCheckServerID: UUID?
@@ -105,6 +106,9 @@ struct ServerListView: View {
             .sheet(item: $fileBrowserServer) { server in
                 FileBrowserView(server: server)
             }
+            .sheet(item: $portForwardServer) { server in
+                PortForwardView(server: server)
+            }
             .sheet(isPresented: $showBatchCommand) {
                 BatchCommandView(servers: viewModel?.servers ?? [])
             }
@@ -150,6 +154,14 @@ struct ServerListView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: .nexusShellDataDidSave)) { _ in
                 viewModel?.loadServers()
+            }
+            .alert("Error", isPresented: Binding(
+                get: { viewModel?.errorMessage != nil },
+                set: { if !$0 { viewModel?.errorMessage = nil } }
+            )) {
+                Button("OK") { viewModel?.errorMessage = nil }
+            } message: {
+                Text(viewModel?.errorMessage ?? "")
             }
         }
     }
@@ -291,6 +303,7 @@ struct ServerListView: View {
                     onDelete: { serverToDelete = server; showDeleteConfirmation = true },
                     onCopySSH: { copySSHCommand(server) },
                     onBrowseFiles: { fileBrowserServer = server },
+                    onPortForward: { portForwardServer = server },
                     onHealthCheck: { healthCheckServerID = server.id; showHealthCheck = true }
                 )
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
@@ -320,179 +333,8 @@ struct ServerListView: View {
     }
 }
 
-// MARK: - 服务器卡片
-
-@MainActor
-private struct ServerCard: View {
-    let server: Server
-    let sessionManager: TerminalSessionManager
-    let palette: NexusTheme.Palette
-    let healthStatus: HealthCheckStatus
-    let onSelect: () -> Void
-    let onEdit: () -> Void
-    let onDelete: () -> Void
-    let onCopySSH: () -> Void
-    let onBrowseFiles: () -> Void
-    let onHealthCheck: () -> Void
-
-    private var serverSessions: [TerminalViewModel] {
-        sessionManager.sessions.values.filter { $0.server.id == server.id }
-    }
-    private var isSessionActive: Bool { !serverSessions.isEmpty }
-    private var healthColor: Color {
-        switch healthStatus {
-        case .healthy: return palette.connected
-        case .warning: return palette.connecting
-        case .critical: return palette.error
-        default: return palette.muted
-        }
-    }
-    private var sessionStatus: NXConnectionStatus {
-        if serverSessions.contains(where: { $0.isConnected }) { return .connected }
-        if serverSessions.contains(where: { $0.isConnecting }) { return .connecting }
-        return .disconnected
-    }
-
-    var body: some View {
-        HStack(spacing: 13) {
-            // 左侧/中间主体：独立 Button 触发连接，contentShape 保证整块可点
-            Button(action: onSelect) {
-                HStack(spacing: 13) {
-                    NXServerAvatar(name: server.name, color: Color(hex: server.color), systemImage: "server.rack")
-                        .overlay(alignment: .topTrailing) {
-                            if isSessionActive {
-                                NXStatusDot(status: sessionStatus)
-                                    .offset(x: 2, y: -2)
-                            }
-                        }
-
-                    VStack(alignment: .leading, spacing: 5) {
-                        HStack(spacing: 6) {
-                            Text(server.name)
-                                .font(.headline)
-                                .foregroundStyle(palette.primaryText)
-                            // 认证方式微标
-                            Image(systemName: server.authMethod == .privateKey ? "key.fill" : "lock.fill")
-                                .font(.caption2)
-                                .foregroundStyle(palette.muted)
-                            // 最近一次巡检状态徽标（未检测时不占位）
-                            if healthStatus != .notChecked {
-                                Image(systemName: healthStatus.symbolName)
-                                    .font(.caption2)
-                                    .foregroundStyle(healthColor)
-                                    .accessibilityLabel(healthStatus.displayName)
-                            }
-                        }
-                        Text(server.displayAddress)
-                            .font(NexusTheme.mono(12))
-                            .foregroundStyle(palette.secondaryText)
-                        if !server.tags.isEmpty {
-                            HStack(spacing: 5) {
-                                ForEach(server.tags.prefix(3), id: \.self) { tag in
-                                    NXTagCapsule(text: tag)
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer()
-
-                    VStack(alignment: .trailing, spacing: 6) {
-                        if let last = server.lastConnected {
-                            Text(last.relativeFormatted)
-                                .font(.caption2)
-                                .foregroundStyle(palette.muted)
-                        }
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(palette.muted)
-                    }
-                }
-                .contentShape(Rectangle())
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .buttonStyle(.plain)
-
-            // 右侧更多操作：与主体按钮同级，独立响应，避免手势冲突
-            Menu {
-                Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
-                Button { onHealthCheck() } label: { Label("Health Check", systemImage: "waveform.path.ecg") }
-                Button { onEdit() } label: { Label("Edit Server", systemImage: "pencil") }
-                Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
-                Button { onCopySSH() } label: { Label("Copy SSH Command", systemImage: "doc.on.doc") }
-                Divider()
-                Button(role: .destructive) { onDelete() } label: { Label("Delete", systemImage: "trash") }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(palette.secondaryText)
-                    .frame(minWidth: 32, minHeight: 32)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "More Actions"))
-        }
-        .padding(14)
-        .background(palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: NexusTheme.Radius.card))
-        .overlay {
-            RoundedRectangle(cornerRadius: NexusTheme.Radius.card)
-                .strokeBorder(palette.borderSubtle, lineWidth: 0.5)
-        }
-        .swipeActions(edge: .trailing) {
-            Button(role: .destructive, action: onDelete) {
-                Label("Delete", systemImage: "trash")
-            }
-        }
-        .swipeActions(edge: .leading) {
-            Button(action: onEdit) { Label("Edit", systemImage: "pencil") }.tint(.blue)
-        }
-        .contextMenu {
-            Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
-            Button { onHealthCheck() } label: { Label("Health Check", systemImage: "waveform.path.ecg") }
-            Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
-            Button { onEdit() } label: { Label("Edit Server", systemImage: "pencil") }
-            Button { onCopySSH() } label: { Label("Copy SSH Command", systemImage: "doc.on.doc") }
-            Divider()
-            Button(role: .destructive) { onDelete() } label: { Label("Delete", systemImage: "trash") }
-        }
-    }
-}
-
-// MARK: - 分组编辑器
-
-enum ServerSheetMode: Identifiable {
-    case add
-    case edit(Server)
-
-    var id: String {
-        switch self {
-        case .add: return "add"
-        case .edit(let server): return "edit-\(server.id.uuidString)"
-        }
-    }
-    var server: Server? {
-        switch self {
-        case .add: return nil
-        case .edit(let server): return server
-        }
-    }
-}
-
-enum GroupSheetMode: Identifiable {
-    case add
-    case edit(ServerGroup)
-
-    var id: String {
-        switch self {
-        case .add: return "group-add"
-        case .edit(let group): return "group-edit-\(group.id.uuidString)"
-        }
-    }
-}
-
 #Preview {
     ServerListView()
-        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, HealthCheckRule.self])
+        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, HealthCheckRule.self, PortForwardRule.self])
         .environment(\.terminalSessionManager, TerminalSessionManager())
 }

@@ -20,7 +20,8 @@ final class BackupViewModel {
         do {
             let servers = try modelContext.fetch(FetchDescriptor<Server>(sortBy: [SortDescriptor(\.createdAt)]))
             let commands = try modelContext.fetch(FetchDescriptor<QuickCommand>(sortBy: [SortDescriptor(\.sortOrder)]))
-            exportData = try BackupService.export(servers: servers, quickCommands: commands)
+            let rules = try modelContext.fetch(FetchDescriptor<PortForwardRule>(sortBy: [SortDescriptor(\.createdAt)]))
+            exportData = try BackupService.export(servers: servers, quickCommands: commands, portForwardRules: rules)
             exportFilename = "NexusShell-\(Date.now.formatted(.dateTime.year().month(.twoDigits).day(.twoDigits))).nxbackup"
             isExporting = true
         } catch {

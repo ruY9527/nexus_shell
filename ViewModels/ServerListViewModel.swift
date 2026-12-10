@@ -93,6 +93,17 @@ final class ServerListViewModel {
     func deleteServer(_ server: Server) {
         let serverId = server.id
 
+        // 闭环⓪：被其他服务器引用为跳板机时拦截删除，提示先解除引用（避免断链）。
+        let dependents = JumpHostResolver.dependents(of: serverId, nodes: servers.map(\.jumpNode))
+        if !dependents.isEmpty {
+            let names = dependents.map { $0.name.isEmpty ? $0.id.uuidString : $0.name }.joined(separator: ", ")
+            errorMessage = String(
+                localized: "This server is used as a jump host by \(names). Remove those references first.",
+                comment: "Jump host reference delete guard"
+            )
+            return
+        }
+
         // 闭环①：广播通知，断开该服务器可能存在的活跃 SSH 会话（TerminalView 监听处理）。
         NotificationCenter.default.post(
             name: .nexusShellDidDeleteServer,
@@ -119,6 +130,18 @@ final class ServerListViewModel {
         } catch {
             AppLogger.database.error("Failed to fetch command history for \(serverId.uuidString): \(error.localizedDescription)")
             errorMessage = String(localized: "Failed to delete command history")
+        }
+
+        // 闭环③b：级联关闭并清理该服务器的端口转发规则，避免遗留监听端口。
+        let forwardDescriptor = FetchDescriptor<PortForwardRule>(predicate: #Predicate { $0.serverId == serverId })
+        if let forwardRules = try? modelContext.fetch(forwardDescriptor) {
+            let snapshots = forwardRules.map(\.snapshot)
+            if !snapshots.isEmpty {
+                Task { @MainActor in
+                    await PortForwardService.shared.stopAll(for: serverId, rules: snapshots)
+                }
+            }
+            for rule in forwardRules { modelContext.delete(rule) }
         }
 
         // 闭环④：删除 Server 实体本身并持久化。

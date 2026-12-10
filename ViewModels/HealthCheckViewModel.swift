@@ -144,31 +144,26 @@ final class HealthCheckViewModel {
             return
         }
 
+        let allServers = (try? modelContext.fetch(FetchDescriptor<Server>())) ?? servers
         for server in servers {
             do {
-                let password = server.authMethod == .password
-                    ? try KeychainService.shared.getPassword(for: server.id)
-                    : nil
-                let credentialID = server.privateKeyCredentialID
-                let passphrase = server.authMethod == .privateKey
-                    ? try KeychainService.shared.getPassphrase(for: credentialID)
-                    : nil
-                var keyPath: String?
-                if server.authMethod == .privateKey,
-                   let keyData = try KeychainService.shared.getPrivateKey(for: credentialID) {
-                    let path = try TemporaryPrivateKeyFile.create(keyData, prefix: "nx_health")
-                    cleanupHandlers.append { TemporaryPrivateKeyFile.cleanup(path: path) }
-                    keyPath = path
-                }
+                let credentials = try ServerCredentialBuilder.build(
+                    for: server,
+                    allServers: allServers,
+                    modelContext: modelContext,
+                    keyPrefix: "nx_health"
+                )
+                cleanupHandlers.append(credentials.cleanup)
                 targets.append(HealthCheckService.Target(
                     id: server.id,
                     name: server.name,
                     connection: SSHConnectionTarget(host: server.host, port: server.port, username: server.username),
-                    password: password,
-                    privateKeyPath: keyPath,
-                    passphrase: passphrase,
+                    password: credentials.password,
+                    privateKeyPath: credentials.privateKeyPath,
+                    passphrase: credentials.passphrase,
                     knownFingerprints: knownFingerprints,
-                    rules: rules(for: server.id)
+                    rules: rules(for: server.id),
+                    jumps: credentials.jumps
                 ))
             } catch {
                 AppLogger.keychain.error("Health check credential preparation failed for \(server.name, privacy: .public): \(error.localizedDescription, privacy: .public)")

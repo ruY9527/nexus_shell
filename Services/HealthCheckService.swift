@@ -30,6 +30,8 @@ enum HealthCheckService {
         let passphrase: String?
         let knownFingerprints: [String: String]
         let rules: [HealthCheckRule.Snapshot]
+        /// 跳板机链路（若有），每一跳均执行完整 TOFU 校验。
+        let jumps: [SSHJumpTarget]
     }
 
     struct RuleVerdict: Sendable, Equatable {
@@ -73,6 +75,7 @@ enum HealthCheckService {
         do {
             try await service.connect(
                 to: target.connection,
+                jumps: target.jumps,
                 password: target.password,
                 privateKeyPath: target.privateKeyPath,
                 passphrase: target.passphrase

@@ -3,120 +3,15 @@ import Citadel
 import NIOCore
 import NIOSSH
 
-// MARK: - 错误与状态
-
-enum SSHError: LocalizedError, Equatable {
-    case connectionFailed(String)
-    case authenticationFailed(String)
-    case commandFailed(String)
-    case timeout
-    case notConnected
-    case invalidConfiguration
-    /// Host Key 指纹待用户在 UI 确认（首次或变更），连接已按设计阻断
-    case hostKeyPending
-
-    var errorDescription: String? {
-        switch self {
-        case .connectionFailed(let reason): return String(localized: "Connection failed: \(reason)", comment: "SSH connection error")
-        case .authenticationFailed(let reason): return String(localized: "Authentication failed: \(reason)", comment: "SSH auth error")
-        case .commandFailed(let reason): return String(localized: "Command failed: \(reason)", comment: "SSH command error")
-        case .timeout: return String(localized: "Connection timed out", comment: "SSH timeout error")
-        case .notConnected: return String(localized: "Not connected to server", comment: "SSH not connected error")
-        case .invalidConfiguration: return String(localized: "Invalid server configuration", comment: "SSH config error")
-        case .hostKeyPending: return String(localized: "Waiting for host key confirmation", comment: "SSH host key pending")
-        }
-    }
-}
-
-enum SessionState: Equatable {
-    case disconnected
-    case connecting
-    case connected
-    case reconnecting(attempt: Int, maxAttempts: Int)
-    case error(String)
-
-    var displayText: String {
-        switch self {
-        case .disconnected: return String(localized: "Disconnected", comment: "SSH session status")
-        case .connecting: return String(localized: "Connecting...", comment: "SSH session status")
-        case .connected: return String(localized: "Connected", comment: "SSH session status")
-        case .reconnecting(let attempt, let max): return String(localized: "Reconnecting (\(attempt)/\(max))...", comment: "SSH reconnection status")
-        case .error(let msg): return String(localized: "Error: \(msg)", comment: "SSH error status")
-        }
-    }
-}
-
-/// Host Key TOFU 决策（值类型，跨线程安全传递到主线程）。
-enum HostKeyDecision: Sendable, Equatable {
-    case newHost(host: String, port: Int, fingerprint: String)
-    case changed(host: String, port: Int, previous: String, current: String)
-}
-
-/// 一次连接所需的凭据快照，避免后台队列直接持有 SwiftData 对象。
-private struct ConnectionParams: Sendable {
-    let host: String
-    let port: Int
-    let username: String
-    let password: String?
-    let privateKeyPath: String?
-    let passphrase: String?
-}
-
-/// 不含 SwiftData 对象的连接快照，可安全传入批量命令的并发任务。
-struct SSHConnectionTarget: Sendable {
-    let host: String
-    let port: Int
-    let username: String
-}
-
-// MARK: - PTY 就绪门闩
-
-/// 用锁保护的就绪门闩，消除 startShell 里 continuation 的数据竞争与丢失唤醒。
-private final class PTYReadyGate: @unchecked Sendable {
-    private let lock = NSLock()
-    private var continuation: CheckedContinuation<Void, Error>?
-    private var isReady = false
-    private var pendingError: Error?
-
-    func wait() async throws {
-        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
-            lock.lock()
-            if let error = pendingError {
-                lock.unlock()
-                cont.resume(throwing: error)
-                return
-            }
-            if isReady {
-                lock.unlock()
-                cont.resume()
-                return
-            }
-            continuation = cont
-            lock.unlock()
-        }
-    }
-
-    func signalReady() {
-        lock.lock()
-        isReady = true
-        let cont = continuation
-        continuation = nil
-        lock.unlock()
-        cont?.resume()
-    }
-
-    func signalFailure(_ error: Error) {
-        lock.lock()
-        pendingError = error
-        let cont = continuation
-        continuation = nil
-        lock.unlock()
-        cont?.resume(throwing: error)
-    }
-}
-
 // MARK: - SSHService
 
+/// SSH 会话核心：状态、连接建立、断开、命令执行与终端尺寸。
+///
+/// 拆分说明（单文件 ≤ 350 行）：
+/// - `SSHServiceTypes.swift`：错误 / 状态 / 连接快照 / PTY 门闩
+/// - `SSHService+Connect.swift`：认证方式与逐跳跳板机建链
+/// - `SSHService+Shell.swift`：交互式 PTY 会话
+/// - `SSHService+Liveness.swift`：连接活性探活（绝不写 stdin）
 @Observable
 final class SSHService: NSObject, @unchecked Sendable {
 
@@ -137,17 +32,21 @@ final class SSHService: NSObject, @unchecked Sendable {
         /// 仅用于「测试连接」：跳过 TOFU 阻断（不会写入信任基线）。正式连接恒为 false。
         var trustAllHostKeys: Bool = false
     }
-    private let config: SSHConfig
+    /// 以下存储属性声明为 internal，仅供本模块内的 `SSHService+*.swift` 扩展访问。
+    let config: SSHConfig
 
     // MARK: 内部状态（全部由 connectionLock 保护）
-    private var client: SSHClient?
-    private var ttyWriter: TTYStdinWriter?
-    private var ptyTask: Task<Void, Never>?
-    private var lastSize: (width: Int, height: Int)?
-    private var isIntentionalDisconnect = false
-    private let validator = TOFUHostKeyValidator()
-    private let connectionLock = NSLock()
-    private var connectionParams: ConnectionParams?
+    var client: SSHClient?
+    /// 跳板机链路的中间 SSHClient（最外层→最近），断开目标连接时必须一并关闭。
+    var jumpClients: [SSHClient] = []
+    var ttyWriter: TTYStdinWriter?
+    var ptyTask: Task<Void, Never>?
+    var keepAliveTask: Task<Void, Never>?
+    var lastSize: (width: Int, height: Int)?
+    var isIntentionalDisconnect = false
+    let validator = TOFUHostKeyValidator()
+    let connectionLock = NSLock()
+    var connectionParams: ConnectionParams?
 
     /// 最近一次被 TOFU 阻断的决策。后台任务（健康检查 / 批量 / 隧道）没有 UI 回调，
     /// 连接失败后可读取该值，交由主线程弹出统一确认框。
@@ -160,7 +59,7 @@ final class SSHService: NSObject, @unchecked Sendable {
         return storedHostKeyDecision
     }
 
-    private func storeHostKeyDecision(_ decision: HostKeyDecision?) {
+    func storeHostKeyDecision(_ decision: HostKeyDecision?) {
         decisionLock.lock()
         storedHostKeyDecision = decision
         decisionLock.unlock()
@@ -172,11 +71,12 @@ final class SSHService: NSObject, @unchecked Sendable {
 
     deinit {
         ptyTask?.cancel()
+        keepAliveTask?.cancel()
     }
 
     // MARK: - 状态更新（统一回主线程）
 
-    private func applyState(_ newState: SessionState) {
+    func applyState(_ newState: SessionState) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.state = newState
@@ -184,7 +84,7 @@ final class SSHService: NSObject, @unchecked Sendable {
         }
     }
 
-    private func setLastError(_ message: String?) {
+    func setLastError(_ message: String?) {
         DispatchQueue.main.async { [weak self] in
             self?.lastError = message
         }
@@ -205,14 +105,17 @@ final class SSHService: NSObject, @unchecked Sendable {
     // MARK: - 连接
 
     func connect(to server: Server,
+                 jumps: [SSHJumpTarget] = [],
                  password: String? = nil,
                  privateKeyPath: String? = nil,
                  passphrase: String? = nil) async throws {
         let target = SSHConnectionTarget(host: server.host, port: server.port, username: server.username)
-        try await connect(to: target, password: password, privateKeyPath: privateKeyPath, passphrase: passphrase)
+        try await connect(to: target, jumps: jumps, password: password,
+                          privateKeyPath: privateKeyPath, passphrase: passphrase)
     }
 
     func connect(to target: SSHConnectionTarget,
+                 jumps: [SSHJumpTarget] = [],
                  password: String? = nil,
                  privateKeyPath: String? = nil,
                  passphrase: String? = nil) async throws {
@@ -221,19 +124,30 @@ final class SSHService: NSObject, @unchecked Sendable {
                                       username: target.username,
                                       password: password,
                                       privateKeyPath: privateKeyPath,
-                                      passphrase: passphrase)
+                                      passphrase: passphrase,
+                                      jumps: jumps)
         guard !params.host.isEmpty, params.port > 0, !params.username.isEmpty else {
             applyState(.error(String(localized: "Invalid server configuration", comment: "SSH config error")))
             throw SSHError.invalidConfiguration
         }
+        for hop in jumps where hop.connection.host.isEmpty || hop.connection.port <= 0 || hop.connection.username.isEmpty {
+            applyState(.error(String(localized: "Invalid jump host configuration", comment: "SSH jump host config error")))
+            throw SSHError.invalidConfiguration
+        }
 
         connectionLock.lock()
-        if let existingClient = client {
+        let previousClient = client
+        let previousJumps = jumpClients
+        if previousClient != nil || !previousJumps.isEmpty {
             isIntentionalDisconnect = true
             ptyTask?.cancel()
             ttyWriter = nil
-            Task { try? await existingClient.close() }
             client = nil
+            jumpClients = []
+            let targets = ([previousClient] + previousJumps).compactMap { $0 }
+            Task {
+                for existing in targets { try? await existing.close() }
+            }
         }
         connectionParams = params
         connectionLock.unlock()
@@ -245,6 +159,7 @@ final class SSHService: NSObject, @unchecked Sendable {
             try await performConnect(params)
             applyState(.connected)
             setLastError(nil)
+            startLivenessProbe()
         } catch {
             applyState(.error(error.localizedDescription))
             setLastError(error.localizedDescription)
@@ -252,82 +167,17 @@ final class SSHService: NSObject, @unchecked Sendable {
         }
     }
 
-    /// 建立 SSH 连接并进行认证。
-    private func performConnect(_ params: ConnectionParams) async throws {
-        // TOFU 配置：目标地址在鉴权回调里拿不到，连接前注入。
-        validator.setConnectionHost(params.host, port: params.port)
-        validator.updateTrustAllHostKeys(config.trustAllHostKeys)
-        validator.setOnHostKeyDecision(onHostKeyDecision)
-
-        let authMethod: SSHAuthenticationMethod
-        if let privateKeyPath = params.privateKeyPath {
-            authMethod = try SSHPrivateKeyLoader.loadPrivateKey(
-                from: privateKeyPath,
-                passphrase: params.passphrase,
-                username: params.username
-            )
-        } else if let password = params.password {
-            authMethod = .passwordBased(username: params.username, password: password)
-        } else {
-            throw SSHError.authenticationFailed(String(localized: "No credentials provided", comment: "SSH auth error"))
-        }
-
-        // Citadel 0.12.1: init 只有四个标签；connectTimeout 是初始化后可写属性。
-        var settings = SSHClientSettings(
-            host: params.host,
-            port: params.port,
-            authenticationMethod: { authMethod },
-            hostKeyValidator: .custom(validator)
-        )
-        settings.connectTimeout = TimeAmount.seconds(Int64(config.connectionTimeout))
-
-        do {
-            let client = try await SSHClient.connect(to: settings)
-            connectionLock.lock()
-            self.client = client
-            // 新连接已就绪，后续断开视为意外断开（旧连接的抑制标志到此结束）。
-            self.isIntentionalDisconnect = false
-            connectionLock.unlock()
-
-            // onDisconnect 是 @Sendable () -> Void，无参数。
-            // 仅当断开的正是当前 client 时才处理，避免旧连接的延迟回调干扰新会话。
-            client.onDisconnect { [weak self] in
-                guard let self else { return }
-                self.connectionLock.lock()
-                let isCurrent = self.client === client
-                self.connectionLock.unlock()
-                if isCurrent {
-                    self.handleUnexpectedDisconnect()
-                }
-            }
-        } catch {
-            if let decision = validator.takePendingDecision() {
-                storeHostKeyDecision(decision)
-                throw SSHError.hostKeyPending
-            }
-            if error is TOFUValidationError {
-                throw SSHError.hostKeyPending
-            }
-            let message = error.localizedDescription
-            let lowered = message.lowercased()
-            if lowered.contains("timeout") || lowered.contains("timed out") {
-                throw SSHError.timeout
-            }
-            if lowered.contains("auth") || lowered.contains("password") || lowered.contains("permission denied") {
-                throw SSHError.authenticationFailed(message)
-            }
-            throw SSHError.connectionFailed(message)
-        }
-    }
-
     // MARK: - 断开（异步，绝不阻塞主线程）
 
     func disconnect() {
+        stopLivenessProbe()
         connectionLock.lock()
         isIntentionalDisconnect = true
         let client = self.client
+        let hops = self.jumpClients
         let task = self.ptyTask
         self.client = nil
+        self.jumpClients = []
         self.ttyWriter = nil
         self.ptyTask = nil
         connectionLock.unlock()
@@ -335,6 +185,7 @@ final class SSHService: NSObject, @unchecked Sendable {
         task?.cancel()
         Task {
             try? await client?.close()
+            for hop in hops { try? await hop.close() }
             self.applyState(.disconnected)
         }
     }
@@ -356,7 +207,7 @@ final class SSHService: NSObject, @unchecked Sendable {
             }
             return String(buffer: output)
         } catch {
-            if error is TimeoutError {
+            if error is AsyncTimeoutError {
                 throw SSHError.timeout
             }
             throw SSHError.commandFailed(error.localizedDescription)
@@ -400,104 +251,25 @@ final class SSHService: NSObject, @unchecked Sendable {
         }
     }
 
-    // MARK: - Shell
+    // MARK: - 意外断开
 
-    func startShell(outputHandler: @escaping (String) -> Void) async throws {
-        connectionLock.lock()
-        let client = self.client
-        let size = self.lastSize
-        connectionLock.unlock()
-
-        guard let client = client else {
-            throw SSHError.notConnected
-        }
-
-        let gate = PTYReadyGate()
-        let term = "xterm-256color"
-        let width = size?.width ?? 80
-        let height = size?.height ?? 24
-
-        let ptyRequest = SSHChannelRequestEvent.PseudoTerminalRequest(
-            wantReply: true,
-            term: term,
-            terminalCharacterWidth: width,
-            terminalRowHeight: height,
-            terminalPixelWidth: 0,
-            terminalPixelHeight: 0,
-            terminalModes: SSHTerminalModes([:])
-        )
-
-        let task = Task { [weak self] in
-            do {
-                // withPTY 的 perform 闭包返回后通道即关闭，所有输出处理都在闭包内完成。
-                try await client.withPTY(ptyRequest) { inbound, outbound in
-                    // 先放行就绪门闩：即使 self 已释放，startShell 的 wait() 也不会挂死。
-                    // signalReady 与写入 ttyWriter 之间没有挂起点，wait() 恢复执行前
-                    // ttyWriter 必定已就位。
-                    gate.signalReady()
-                    guard let self else { return }
-                    self.connectionLock.lock()
-                    self.ttyWriter = outbound
-                    let currentSize = self.lastSize
-                    self.connectionLock.unlock()
-
-                    if let currentSize {
-                        try? await outbound.changeSize(
-                            cols: currentSize.width,
-                            rows: currentSize.height,
-                            pixelWidth: 0,
-                            pixelHeight: 0
-                        )
-                    }
-
-                    for try await output in inbound {
-                        switch output {
-                        case .stdout(let buffer):
-                            let text = String(buffer: buffer)
-                            DispatchQueue.main.async { outputHandler(text) }
-                        case .stderr(let buffer):
-                            let text = String(buffer: buffer)
-                            DispatchQueue.main.async { outputHandler("[ERROR] \(text)") }
-                        }
-                    }
-                }
-                self?.handlePTYEnded()
-            } catch {
-                gate.signalFailure(SSHError.commandFailed(error.localizedDescription))
-                self?.handlePTYEnded()
-            }
-        }
-
-        connectionLock.lock()
-        ptyTask = task
-        connectionLock.unlock()
-
-        try await gate.wait()
-    }
-
-    private func handlePTYEnded() {
-        connectionLock.lock()
-        ptyTask = nil
-        ttyWriter = nil
-        let intentional = isIntentionalDisconnect
-        connectionLock.unlock()
-
-        if !intentional {
-            handleUnexpectedDisconnect()
-        }
-    }
-
-    // MARK: - 连接活性监测（绝不写 stdin）
-
-    private func handleUnexpectedDisconnect() {
+    func handleUnexpectedDisconnect() {
+        stopLivenessProbe()
         connectionLock.lock()
         let wasConnected = self.client != nil
+        let hops = self.jumpClients
         ptyTask?.cancel()
         ptyTask = nil
         ttyWriter = nil
         client = nil
+        jumpClients = []
         connectionLock.unlock()
 
+        if !hops.isEmpty {
+            Task {
+                for hop in hops { try? await hop.close() }
+            }
+        }
         if wasConnected {
             applyState(.disconnected)
             DispatchQueue.main.async { [weak self] in
@@ -506,26 +278,3 @@ final class SSHService: NSObject, @unchecked Sendable {
         }
     }
 }
-
-// MARK: - Helper Extensions
-
-/// Simple timeout helper
-private func withTimeout<T: Sendable>(
-    _ interval: TimeInterval,
-    operation: @escaping @Sendable () async throws -> T
-) async throws -> T {
-    try await withThrowingTaskGroup(of: T.self) { group in
-        group.addTask {
-            try await operation()
-        }
-        group.addTask {
-            try await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
-            throw TimeoutError()
-        }
-        let result = try await group.next()!
-        group.cancelAll()
-        return result
-    }
-}
-
-private struct TimeoutError: Error {}

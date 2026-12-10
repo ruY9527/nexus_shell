@@ -25,7 +25,8 @@ struct NexusShellApp: App {
             QuickCommand.self,
             KnownHost.self,
             SSHKey.self,
-            HealthCheckRule.self
+            HealthCheckRule.self,
+            PortForwardRule.self
         ])
     }
 

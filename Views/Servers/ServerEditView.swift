@@ -8,6 +8,7 @@ struct ServerEditView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Query(sort: \ServerGroup.sortOrder) private var groups: [ServerGroup]
     @Query(sort: \SSHKey.name) private var sshKeys: [SSHKey]
+    @Query(sort: \Server.name) private var allServers: [Server]
     @State private var viewModel: ServerEditViewModel
     @State private var showPassword: Bool = false
     @State private var newTag: String = ""
@@ -18,7 +19,27 @@ struct ServerEditView: View {
 
     private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
     private var canSave: Bool {
-        viewModel.isValid && (viewModel.authMethod == .password || viewModel.selectedSSHKeyID != nil || !viewModel.privateKey.isEmpty || viewModel.hasLegacyPrivateKey)
+        viewModel.isValid
+            && (viewModel.authMethod == .password || viewModel.selectedSSHKeyID != nil || !viewModel.privateKey.isEmpty || viewModel.hasLegacyPrivateKey)
+            && viewModel.jumpHostValidationError(candidates: allServers) == nil
+    }
+
+    /// 跳板机候选：排除自身，并预先剔除会形成 A → B → A 环路的服务器。
+    private var jumpHostCandidates: [Server] {
+        let nodes = allServers.map(\.jumpNode)
+        return allServers.filter { candidate in
+            guard candidate.id != viewModel.serverID else { return false }
+            do {
+                try JumpHostResolver.validateAssignment(
+                    serverID: viewModel.serverID,
+                    candidateJumpID: candidate.id,
+                    nodes: nodes
+                )
+                return true
+            } catch {
+                return false
+            }
+        }
     }
     private let presetColors = ["#007AFF", "#34C759", "#FF3B30", "#FF9500", "#AF52DE", "#5AC8FA", "#FF2D55", "#8E8E93"]
 
@@ -151,6 +172,12 @@ struct ServerEditView: View {
                 }
             }
 
+            ServerJumpHostSection(
+                selection: $viewModel.selectedJumpHostId,
+                candidates: jumpHostCandidates,
+                validationMessage: viewModel.jumpHostValidationError(candidates: allServers)
+            )
+
             Section("Organization") {
                 Picker("Group", selection: $viewModel.selectedGroupId) {
                     Text("None").tag(nil as UUID?)
@@ -209,7 +236,7 @@ struct ServerEditView: View {
             Section {
                 HStack {
                     Button {
-                        Task { await viewModel.testConnection() }
+                        Task { await viewModel.testConnection(allServers: allServers) }
                     } label: {
                         HStack {
                             if viewModel.isTesting { ProgressView().scaleEffect(0.8) }
@@ -325,6 +352,6 @@ private struct ServerEditPreview: View {
         NavigationStack {
             ServerEditView(modelContext: modelContext) { _ in }
         }
-        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, SSHKey.self, HealthCheckRule.self], inMemory: true)
+        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, SSHKey.self, HealthCheckRule.self, PortForwardRule.self], inMemory: true)
     }
 }

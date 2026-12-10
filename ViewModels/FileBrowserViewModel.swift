@@ -64,33 +64,26 @@ final class FileBrowserViewModel {
         guard !isConnecting else { return }
         isConnecting = true
         errorMessage = nil
-        var tempKeyPath: String?
-        defer { if let tempKeyPath { TemporaryPrivateKeyFile.cleanup(path: tempKeyPath) } }
+        var credentialCleanup: (() -> Void)?
+        defer { credentialCleanup?() }
 
         do {
-            var password: String?
-            var privateKeyPath: String?
-            var passphrase: String?
-            if server.authMethod == .password {
-                password = try keychainService.getPassword(for: server.id)
-            } else {
-                let credentialID = server.privateKeyCredentialID
-                if let keyData = try keychainService.getPrivateKey(for: credentialID) {
-                    let records = try modelContext?.fetch(FetchDescriptor<SSHKey>(
-                        predicate: #Predicate { $0.id == credentialID }
-                    )) ?? []
-                    if records.first?.isPassphraseProtected == true {
-                        passphrase = try keychainService.getPassphrase(for: credentialID)
-                    }
-                    let path = try TemporaryPrivateKeyFile.create(keyData, prefix: "sftp_\(server.id.uuidString)")
-                    tempKeyPath = path
-                    privateKeyPath = path
-                }
-            }
+            // 跳板机链路（若有）由统一凭据构建器解析，临时私钥在连接结束后统一清理
+            let allServers = (try? modelContext?.fetch(FetchDescriptor<Server>())) ?? []
+            let credentials = try ServerCredentialBuilder.build(
+                for: server,
+                allServers: allServers.isEmpty ? [server] : allServers,
+                modelContext: modelContext,
+                keyPrefix: "sftp"
+            )
+            credentialCleanup = credentials.cleanup
 
             try await sftpService.connect(
                 host: server.host, port: server.port, username: server.username,
-                password: password, privateKeyPath: privateKeyPath, passphrase: passphrase
+                password: credentials.password,
+                privateKeyPath: credentials.privateKeyPath,
+                passphrase: credentials.passphrase,
+                jumps: credentials.jumps
             )
             isConnecting = false
             await loadDirectory(at: "~")

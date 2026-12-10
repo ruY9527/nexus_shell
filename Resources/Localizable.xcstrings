@@ -73,6 +73,42 @@
         }
       }
     },
+    "$": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "$"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "$"
+          }
+        }
+      }
+    },
+    "$ ": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "$ "
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "$ "
+          }
+        }
+      }
+    },
     "%@ / limit %@": {
       "comment": "",
       "extractionState": "manual",
@@ -213,6 +249,24 @@
         }
       }
     },
+    "22": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "22"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "22"
+          }
+        }
+      }
+    },
     "5 minutes": {
       "comment": "Timeout option",
       "localizations": {
@@ -226,6 +280,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "5 分钟"
+          }
+        }
+      }
+    },
+    "80": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "80"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "80"
+          }
+        }
+      }
+    },
+    "8080": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8080"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8080"
+          }
+        }
+      }
+    },
+    "A server cannot use itself as a jump host": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A server cannot use itself as a jump host"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不能把服务器自身设为跳板机"
           }
         }
       }
@@ -369,6 +477,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加服务器"
+          }
+        }
+      }
+    },
+    "Add Tunnel": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Tunnel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加隧道"
           }
         }
       }
@@ -615,6 +741,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "认证失败：%@"
+          }
+        }
+      }
+    },
+    "Auto": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动"
           }
         }
       }
@@ -879,6 +1023,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Catppuccin 摩卡"
+          }
+        }
+      }
+    },
+    "Cellular": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellular"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜂窝网络"
           }
         }
       }
@@ -1540,6 +1702,24 @@
         }
       }
     },
+    "Could not open the tunnel: %@": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open the tunnel: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开隧道：%@"
+          }
+        }
+      }
+    },
     "Could not save host key. Connection remains blocked.": {
       "extractionState": "manual",
       "localizations": {
@@ -1553,6 +1733,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法保存主机密钥，连接保持阻断。"
+          }
+        }
+      }
+    },
+    "Courier": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courier"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courier"
+          }
+        }
+      }
+    },
+    "Courier New": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courier New"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courier New"
           }
         }
       }
@@ -1981,6 +2197,42 @@
         }
       }
     },
+    "Direct connection": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct connection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直连"
+          }
+        }
+      }
+    },
+    "Direction": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向"
+          }
+        }
+      }
+    },
     "Directory": {
       "comment": "",
       "extractionState": "manual",
@@ -2262,6 +2514,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑服务器"
+          }
+        }
+      }
+    },
+    "Edit Tunnel": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Tunnel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑隧道"
           }
         }
       }
@@ -2774,6 +3044,24 @@
         }
       }
     },
+    "Failed to load port forwarding rules": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to load port forwarding rules"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加载端口转发规则失败"
+          }
+        }
+      }
+    },
     "Failed to load quick commands": {
       "extractionState": "manual",
       "localizations": {
@@ -2856,6 +3144,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存分组失败"
+          }
+        }
+      }
+    },
+    "Failed to save port forwarding rule": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to save port forwarding rule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存端口转发规则失败"
           }
         }
       }
@@ -3283,6 +3589,24 @@
         }
       }
     },
+    "Group Name": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group Name"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分组名称"
+          }
+        }
+      }
+    },
     "Groups": {
       "comment": "Section header for server groups",
       "extractionState": "stale",
@@ -3440,6 +3764,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "主机密钥已变更"
+          }
+        }
+      }
+    },
+    "Host key for %@ is not trusted yet. Open a terminal session once to confirm it.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host key for %@ is not trusted yet. Open a terminal session once to confirm it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器 %@ 的主机密钥尚未信任，请先打开一次终端会话完成确认。"
           }
         }
       }
@@ -3758,6 +4100,24 @@
         }
       }
     },
+    "Invalid jump host configuration": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid jump host configuration"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳板机配置无效"
+          }
+        }
+      }
+    },
     "Invalid regular expression": {
       "comment": "",
       "extractionState": "manual",
@@ -3843,6 +4203,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "在钥匙串中找不到该项目"
+          }
+        }
+      }
+    },
+    "Jump Host": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump Host"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳板机"
+          }
+        }
+      }
+    },
+    "Jump host chain is too deep (maximum 3 hops)": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump host chain is too deep (maximum 3 hops)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳板机链路过长（最多 3 跳）"
+          }
+        }
+      }
+    },
+    "Jump host loop detected: %@": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump host loop detected: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到跳板机环路：%@"
+          }
+        }
+      }
+    },
+    "Jump host no longer exists: %@": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump host no longer exists: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳板机已不存在：%@"
           }
         }
       }
@@ -4199,6 +4631,78 @@
         }
       }
     },
+    "Listen": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "监听"
+          }
+        }
+      }
+    },
+    "Listen Address": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen Address"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "监听地址"
+          }
+        }
+      }
+    },
+    "Listen address is required": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen address is required"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "监听地址必填"
+          }
+        }
+      }
+    },
+    "Listen port must be between 1 and 65535": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen port must be between 1 and 65535"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "监听端口必须在 1 到 65535 之间"
+          }
+        }
+      }
+    },
     "Loading...": {
       "comment": "ProgressView loading text",
       "extractionState": "stale",
@@ -4213,6 +4717,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "加载中..."
+          }
+        }
+      }
+    },
+    "Local (-L)": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local (-L)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地 (-L)"
+          }
+        }
+      }
+    },
+    "Local Port": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Port"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地端口"
+          }
+        }
+      }
+    },
+    "Local tunnels always bind to 127.0.0.1 of this device.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local tunnels always bind to 127.0.0.1 of this device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地隧道固定绑定本机的 127.0.0.1。"
+          }
+        }
+      }
+    },
+    "Local tunnels listen on 127.0.0.1 of this device. Remote tunnels listen on the server.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local tunnels listen on 127.0.0.1 of this device. Remote tunnels listen on the server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地隧道监听本机 127.0.0.1，远程隧道监听服务器端。"
           }
         }
       }
@@ -4267,6 +4843,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "内存"
+          }
+        }
+      }
+    },
+    "Menlo": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menlo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menlo"
           }
         }
       }
@@ -4397,6 +4991,24 @@
         }
       }
     },
+    "Name is required": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name is required"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称必填"
+          }
+        }
+      }
+    },
     "Network": {
       "comment": "Category option",
       "localizations": {
@@ -4410,6 +5022,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "网络"
+          }
+        }
+      }
+    },
+    "Network restored — tap Reconnect": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network restored — tap Reconnect"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络已恢复，点击重新连接"
+          }
+        }
+      }
+    },
+    "Network unavailable — waiting to reconnect": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network unavailable — waiting to reconnect"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络不可用，等待恢复连接"
           }
         }
       }
@@ -4694,6 +5342,24 @@
         }
       }
     },
+    "No credentials provided": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No credentials provided"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未提供任何凭据"
+          }
+        }
+      }
+    },
     "No custom rules yet. Global rules apply to every server.": {
       "comment": "",
       "extractionState": "manual",
@@ -4797,6 +5463,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无受信任的主机"
+          }
+        }
+      }
+    },
+    "No tunnels yet. Tunnels stay active only while this app is running.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tunnels yet. Tunnels stay active only while this app is running."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有隧道。隧道仅在应用运行期间保持活动。"
           }
         }
       }
@@ -5029,6 +5713,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "组织"
+          }
+        }
+      }
+    },
+    "Other network": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other network"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他网络"
           }
         }
       }
@@ -5299,6 +6001,24 @@
         }
       }
     },
+    "Port Forwarding": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Port Forwarding"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端口转发"
+          }
+        }
+      }
+    },
     "Port must be between 1 and 65535": {
       "comment": "Default SSH port validation error",
       "extractionState": "manual",
@@ -5564,6 +6284,24 @@
         }
       }
     },
+    "Reconnect to server": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect to server"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新连接服务器"
+          }
+        }
+      }
+    },
     "Reconnecting (%lld/%lld)...": {
       "comment": "SSH reconnection status",
       "extractionState": "stale",
@@ -5613,6 +6351,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "正则匹配"
+          }
+        }
+      }
+    },
+    "Remote (-R)": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote (-R)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远程 (-R)"
+          }
+        }
+      }
+    },
+    "Remote Port": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Port"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远程端口"
+          }
+        }
+      }
+    },
+    "Remote forward ended": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote forward ended"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远程转发已结束"
           }
         }
       }
@@ -5667,6 +6459,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "重命名或移动"
+          }
+        }
+      }
+    },
+    "Renaming the SSH key failed. Please retry.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renaming the SSH key failed. Please retry."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名 SSH 密钥失败，请重试。"
           }
         }
       }
@@ -5884,6 +6694,24 @@
         }
       }
     },
+    "Running · %lld connection(s)": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running · %lld connection(s)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行中 · %lld 个连接"
+          }
+        }
+      }
+    },
     "Running...": {
       "extractionState": "manual",
       "localizations": {
@@ -5914,6 +6742,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "最多同时在 5 台服务器上执行，主机密钥必须已受信任。"
+          }
+        }
+      }
+    },
+    "SF Mono": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SF Mono"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SF Mono"
           }
         }
       }
@@ -6287,6 +7133,24 @@
         }
       }
     },
+    "Server": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器"
+          }
+        }
+      }
+    },
     "Server Color": {
       "comment": "ColorPicker label",
       "extractionState": "stale",
@@ -6465,6 +7329,114 @@
         }
       }
     },
+    "Start Tunnel": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Tunnel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动隧道"
+          }
+        }
+      }
+    },
+    "Start with session": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with session"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随会话启动"
+          }
+        }
+      }
+    },
+    "Starting...": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动中…"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
+        }
+      }
+    },
+    "Stop Tunnel": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Tunnel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止隧道"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止"
+          }
+        }
+      }
+    },
     "Switch Authentication": {
       "comment": "",
       "extractionState": "manual",
@@ -6554,6 +7526,60 @@
         }
       }
     },
+    "Target": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标"
+          }
+        }
+      }
+    },
+    "Target Host": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target Host"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标主机"
+          }
+        }
+      }
+    },
+    "Target Port": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target Port"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标端口"
+          }
+        }
+      }
+    },
     "Target Servers": {
       "extractionState": "manual",
       "localizations": {
@@ -6567,6 +7593,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "目标服务器"
+          }
+        }
+      }
+    },
+    "Target host is required": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target host is required"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标主机必填"
+          }
+        }
+      }
+    },
+    "Target port must be between 1 and 65535": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target port must be between 1 and 65535"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标端口必须在 1 到 65535 之间"
           }
         }
       }
@@ -6602,6 +7664,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "测试连接"
+          }
+        }
+      }
+    },
+    "The SSH server listens on this address and forwards traffic back to this device.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The SSH server listens on this address and forwards traffic back to this device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 服务器监听该地址，并把流量转发回本机。"
           }
         }
       }
@@ -6690,6 +7770,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "所选文件不包含私钥。"
+          }
+        }
+      }
+    },
+    "The server for this rule no longer exists": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server for this rule no longer exists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该规则对应的服务器已不存在"
           }
         }
       }
@@ -6816,6 +7914,24 @@
         }
       }
     },
+    "Timed out waiting for the remote server to accept the forward": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timed out waiting for the remote server to accept the forward"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待远程服务器接受转发请求超时"
+          }
+        }
+      }
+    },
     "Timeout: %llds": {
       "comment": "",
       "extractionState": "manual",
@@ -6866,6 +7982,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touch ID"
+          }
+        }
+      }
+    },
+    "Traffic reaches this server through the selected jump host. Both hops are verified with host key pinning.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traffic reaches this server through the selected jump host. Both hops are verified with host key pinning."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流量通过所选跳板机到达该服务器，两跳均使用主机密钥固定校验。"
           }
         }
       }
@@ -6957,6 +8091,78 @@
         }
       }
     },
+    "Tunnel": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隧道"
+          }
+        }
+      }
+    },
+    "Tunnel connection failed: %@": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel connection failed: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隧道连接失败：%@"
+          }
+        }
+      }
+    },
+    "Tunnels": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnels"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隧道"
+          }
+        }
+      }
+    },
+    "Tunnels use this server's jump host chain": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnels use this server's jump host chain"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隧道会复用该服务器的跳板机链路"
+          }
+        }
+      }
+    },
     "Type": {
       "comment": "",
       "extractionState": "manual",
@@ -7025,6 +8231,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "未知错误"
+          }
+        }
+      }
+    },
+    "Unknown network": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown network"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知网络"
           }
         }
       }
@@ -7346,6 +8570,24 @@
         }
       }
     },
+    "Waiting for network": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for network"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待网络恢复"
+          }
+        }
+      }
+    },
     "Warning": {
       "comment": "",
       "extractionState": "manual",
@@ -7382,6 +8624,42 @@
         }
       }
     },
+    "Wi-Fi": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi"
+          }
+        }
+      }
+    },
+    "Wired": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wired"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有线网络"
+          }
+        }
+      }
+    },
     "Working…": {
       "extractionState": "manual",
       "localizations": {
@@ -7412,6 +8690,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "写入失败"
+          }
+        }
+      }
+    },
+    "example.com": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "example.com"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "example.com"
+          }
+        }
+      }
+    },
+    "ssh user@host": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh user@host"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh user@host"
           }
         }
       }

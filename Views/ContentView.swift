@@ -45,6 +45,8 @@ struct ContentView: View {
         .onAppear {
             checkBiometricLock()
             sessionManager.configureSessions(with: modelContext)
+            // 网络切换感知（Wi-Fi ↔ 蜂窝 / 断网）供会话状态栏给出清晰的断线原因
+            NetworkMonitor.shared.start()
         }
         .onChange(of: scenePhase) { _, newPhase in
             handleScenePhase(newPhase)
@@ -139,6 +141,8 @@ struct ContentView: View {
             isBackgrounded = true
             if phase == .background {
                 backgroundTime = Date()
+                // 进入后台立即收口端口转发监听，避免遗留本地端口占用
+                Task { await PortForwardService.shared.stopAllTunnels() }
             }
         }
     }
@@ -295,5 +299,5 @@ struct LockScreenView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, SSHKey.self, HealthCheckRule.self])
+        .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, KnownHost.self, SSHKey.self, HealthCheckRule.self, PortForwardRule.self])
 }

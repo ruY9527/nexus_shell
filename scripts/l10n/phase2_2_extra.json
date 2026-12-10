@@ -1,0 +1,3 @@
+{
+  "Host key for %@ is not trusted yet. Open a terminal session once to confirm it.": "服务器 %@ 的主机密钥尚未信任，请先打开一次终端会话完成确认。"
+}

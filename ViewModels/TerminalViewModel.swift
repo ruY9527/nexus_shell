@@ -31,7 +31,9 @@ final class TerminalViewModel {
     let sshService: SSHService
     private let keychainService: KeychainService
     var historyService: CommandHistoryService?
-    private var modelContext: ModelContext?
+    /// 声明为 internal 以便 `TerminalViewModel+Tunnels.swift` 的同模块扩展读取。
+    /// 语义上仍由本类独占持有，外部只应通过 `configure(modelContext:)` 注入。
+    var modelContext: ModelContext?
     var commandHistory: [String] = []
     private var startTime: Date?
     private var autoReconnectTask: Task<Void, Never>?
@@ -125,34 +127,29 @@ final class TerminalViewModel {
         isConnecting = true
         errorMessage = nil
 
-        // 临时私钥文件在所有退出路径（含抛错）后统一清理
-        var tempKeyPath: String?
-        defer { if let tempKeyPath { TemporaryPrivateKeyFile.cleanup(path: tempKeyPath) } }
+        // 临时私钥文件（含跳板机各跳）在所有退出路径（含抛错）后统一清理
+        var credentialCleanup: (() -> Void)?
+        defer { credentialCleanup?() }
 
         do {
             let currentServer = try refreshedServer()
-            var password: String?
-            var privateKeyPath: String?
-            var passphrase: String?
+            // 跳板机链路需要全量服务器才能逐跳解析
+            let allServers = (try? modelContext?.fetch(FetchDescriptor<Server>())) ?? []
+            let credentials = try ServerCredentialBuilder.build(
+                for: currentServer,
+                allServers: allServers.isEmpty ? [currentServer] : allServers,
+                modelContext: modelContext,
+                keyPrefix: "nx_session"
+            )
+            credentialCleanup = credentials.cleanup
 
-            if currentServer.authMethod == .password {
-                password = try keychainService.getPassword(for: currentServer.id)
-            } else {
-                let credentialID = currentServer.privateKeyCredentialID
-                if let keyData = try keychainService.getPrivateKey(for: credentialID) {
-                    let records = try modelContext?.fetch(FetchDescriptor<SSHKey>(
-                        predicate: #Predicate { $0.id == credentialID }
-                    )) ?? []
-                    if records.first?.isPassphraseProtected == true {
-                        passphrase = try keychainService.getPassphrase(for: credentialID)
-                    }
-                    let path = try TemporaryPrivateKeyFile.create(keyData, prefix: currentServer.id.uuidString)
-                    tempKeyPath = path
-                    privateKeyPath = path
-                }
-            }
-
-            try await sshService.connect(to: currentServer, password: password, privateKeyPath: privateKeyPath, passphrase: passphrase)
+            try await sshService.connect(
+                to: currentServer,
+                jumps: credentials.jumps,
+                password: credentials.password,
+                privateKeyPath: credentials.privateKeyPath,
+                passphrase: credentials.passphrase
+            )
             try await startShell()
 
             isConnected = true
@@ -170,6 +167,9 @@ final class TerminalViewModel {
 
             buffer.appendOutput(String(localized: "Connected to \(currentServer.displayAddress)\n", comment: "Terminal connection message"))
             buffer.appendOutput(String(localized: "Last login: \(Date().shortFormatted)\n\n", comment: "Terminal last login message"))
+
+            // 会话就绪后拉起 autoStart 隧道（复用同一套凭据，失败不阻断会话）
+            await startAutoTunnels(for: currentServer, credentials: credentials)
         } catch let sshError as SSHError where sshError == .hostKeyPending {
             isConnected = false
             // Host Key 待确认：弹出确认框，不按普通失败处理

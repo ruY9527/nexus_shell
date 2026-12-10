@@ -11,6 +11,8 @@ final class Server: Identifiable, Codable {
     var authMethod: AuthMethod
     /// Key Vault 绑定；nil 表示继续使用 server.id 对应的旧版 Keychain 私钥。
     var sshKeyId: UUID?
+    /// 可选的跳板机（ProxyJump）。引用另一台 `Server.id`，两跳均需通过 TOFU 校验。
+    var jumpHostId: UUID?
     var groupId: UUID?
     var tags: [String]
     var lastConnected: Date?
@@ -24,7 +26,7 @@ final class Server: Identifiable, Codable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, host, port, username, authMethod, sshKeyId, groupId, tags
+        case id, name, host, port, username, authMethod, sshKeyId, jumpHostId, groupId, tags
         case lastConnected, createdAt, notes, color
     }
 
@@ -36,6 +38,7 @@ final class Server: Identifiable, Codable {
         username: String = "",
         authMethod: AuthMethod = .password,
         sshKeyId: UUID? = nil,
+        jumpHostId: UUID? = nil,
         groupId: UUID? = nil,
         tags: [String] = [],
         lastConnected: Date? = nil,
@@ -50,6 +53,7 @@ final class Server: Identifiable, Codable {
         self.username = username
         self.authMethod = authMethod
         self.sshKeyId = sshKeyId
+        self.jumpHostId = jumpHostId
         self.groupId = groupId
         self.tags = tags
         self.lastConnected = lastConnected
@@ -67,6 +71,8 @@ final class Server: Identifiable, Codable {
         username = try container.decode(String.self, forKey: .username)
         authMethod = try container.decode(AuthMethod.self, forKey: .authMethod)
         sshKeyId = try container.decodeIfPresent(UUID.self, forKey: .sshKeyId)
+        // 旧版 JSON 没有 jumpHostId，必须保持向下兼容
+        jumpHostId = try container.decodeIfPresent(UUID.self, forKey: .jumpHostId)
         groupId = try container.decodeIfPresent(UUID.self, forKey: .groupId)
         tags = try container.decode([String].self, forKey: .tags)
         lastConnected = try container.decodeIfPresent(Date.self, forKey: .lastConnected)
@@ -84,6 +90,7 @@ final class Server: Identifiable, Codable {
         try container.encode(username, forKey: .username)
         try container.encode(authMethod, forKey: .authMethod)
         try container.encodeIfPresent(sshKeyId, forKey: .sshKeyId)
+        try container.encodeIfPresent(jumpHostId, forKey: .jumpHostId)
         try container.encodeIfPresent(groupId, forKey: .groupId)
         try container.encode(tags, forKey: .tags)
         try container.encodeIfPresent(lastConnected, forKey: .lastConnected)

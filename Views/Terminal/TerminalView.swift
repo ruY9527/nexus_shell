@@ -340,5 +340,5 @@ struct TerminalView: View {
     NavigationStack {
         TerminalView(server: .preview)
     }
-    .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, HealthCheckRule.self])
+    .modelContainer(for: [Server.self, ServerGroup.self, CommandHistory.self, QuickCommand.self, HealthCheckRule.self, PortForwardRule.self])
 }
