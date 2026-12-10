@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		022ED700E57528B29ADCC7BE /* SnippetTemplateParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6976DF186D86793EFAB7376 /* SnippetTemplateParserTests.swift */; };
+		15B4F96A56D5436D52D6CE30 /* BatchCommandResultsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9A9BF7C7107DD0716CA062 /* BatchCommandResultsSection.swift */; };
+		FC3185772F3C0A4A87B94841 /* BatchReportBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9C455E742117B6034096F2 /* BatchReportBuilder.swift */; };
+		EFCA0C64C000453FF87CC9FA /* BatchCommandPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00C718781C40969400CC991 /* BatchCommandPreset.swift */; };
+		E3E65580154C3C5954F0ED20 /* SnippetParameterSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C124AB494EBAF2D536DED1E /* SnippetParameterSheet.swift */; };
+		22EE1A6AACEB2ACA6F5523CB /* SnippetTemplateParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0B2558D4E58A46196F086B /* SnippetTemplateParser.swift */; };
 		CDFC4BBCAA5A25CE1C506CC4 /* TerminalViewModel+Tunnels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1CEB626C39DE66A5317514B /* TerminalViewModel+Tunnels.swift */; };
 		89EED4989265F0409136BD7F /* ServerJumpHostSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC06644ED188112E24AFE9C /* ServerJumpHostSection.swift */; };
 		6A81E47A7FB2240445F540AD /* PortForwardRuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */; };
@@ -130,6 +136,12 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C6976DF186D86793EFAB7376 /* SnippetTemplateParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetTemplateParserTests.swift; sourceTree = "<group>"; };
+		6B9A9BF7C7107DD0716CA062 /* BatchCommandResultsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandResultsSection.swift; sourceTree = "<group>"; };
+		CB9C455E742117B6034096F2 /* BatchReportBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchReportBuilder.swift; sourceTree = "<group>"; };
+		E00C718781C40969400CC991 /* BatchCommandPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandPreset.swift; sourceTree = "<group>"; };
+		7C124AB494EBAF2D536DED1E /* SnippetParameterSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetParameterSheet.swift; sourceTree = "<group>"; };
+		AB0B2558D4E58A46196F086B /* SnippetTemplateParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetTemplateParser.swift; sourceTree = "<group>"; };
 		E1CEB626C39DE66A5317514B /* TerminalViewModel+Tunnels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalViewModel+Tunnels.swift; sourceTree = "<group>"; };
 		6DC06644ED188112E24AFE9C /* ServerJumpHostSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerJumpHostSection.swift; sourceTree = "<group>"; };
 		3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortForwardRuleTests.swift; sourceTree = "<group>"; };
@@ -287,6 +299,7 @@
 		05A558EC1B256E8AD6C191D9 /* Servers */ = {
 			isa = PBXGroup;
 			children = (
+				6B9A9BF7C7107DD0716CA062 /* BatchCommandResultsSection.swift */,
 				6DC06644ED188112E24AFE9C /* ServerJumpHostSection.swift */,
 				18B0BCE1421389F87F86A527 /* ServerSheetModes.swift */,
 				DF42976F32CB098FB4F068E3 /* ServerCard.swift */,
@@ -310,6 +323,7 @@
 		11A33FE6AAE2F054B57EA3D7 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				E00C718781C40969400CC991 /* BatchCommandPreset.swift */,
 				D2A620C294CC44F81801FC67 /* BackupModels.swift */,
 				4592F925CA9F299F6F49FE3E /* PortForwardRule.swift */,
 				5FA2724FFE8E27FCD27F9AD0 /* HealthCheck.swift */,
@@ -330,6 +344,7 @@
 		3F0430A12C2315FD7E2F4AD9 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				CB9C455E742117B6034096F2 /* BatchReportBuilder.swift */,
 				50FE56A3D466CBC90D624022 /* PortForwardService.swift */,
 				9FA3B44893BE094F433F319C /* RemotePortForwardTunnel.swift */,
 				707834920A9E00B364AB86FE /* LocalPortForwardTunnel.swift */,
@@ -364,6 +379,7 @@
 		459903FF1CCB4BA4A73FA455 /* Terminal */ = {
 			isa = PBXGroup;
 			children = (
+				7C124AB494EBAF2D536DED1E /* SnippetParameterSheet.swift */,
 				35F2B18568E4226812CE780C /* TerminalToolbar.swift */,
 				49E6DD6166A5EE6C18209583 /* TerminalView.swift */,
 				E5F60718293A4B5C6D7E8F91 /* TerminalWorkspaceView.swift */,
@@ -404,6 +420,7 @@
 		A10400000000000000000001 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				C6976DF186D86793EFAB7376 /* SnippetTemplateParserTests.swift */,
 				3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */,
 				658CF0D6112C393308B067C6 /* SSHJumpHostTests.swift */,
 				DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */,
@@ -510,6 +527,7 @@
 		FBAE4AEBE7D7DC38711853D2 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				AB0B2558D4E58A46196F086B /* SnippetTemplateParser.swift */,
 				521721E0B3730A060A5AB358 /* AsyncTimeout.swift */,
 				0DC394F80D1BA1A1206FAE19 /* JumpHostResolver.swift */,
 				B30200000000000000000004 /* DataFileDocument.swift */,
@@ -631,6 +649,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				15B4F96A56D5436D52D6CE30 /* BatchCommandResultsSection.swift in Sources */,
+				FC3185772F3C0A4A87B94841 /* BatchReportBuilder.swift in Sources */,
+				EFCA0C64C000453FF87CC9FA /* BatchCommandPreset.swift in Sources */,
+				E3E65580154C3C5954F0ED20 /* SnippetParameterSheet.swift in Sources */,
+				22EE1A6AACEB2ACA6F5523CB /* SnippetTemplateParser.swift in Sources */,
 				CDFC4BBCAA5A25CE1C506CC4 /* TerminalViewModel+Tunnels.swift in Sources */,
 				89EED4989265F0409136BD7F /* ServerJumpHostSection.swift in Sources */,
 				6EACC462634367B41F0125FB /* ServerSheetModes.swift in Sources */,
@@ -736,6 +759,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				022ED700E57528B29ADCC7BE /* SnippetTemplateParserTests.swift in Sources */,
 				6A81E47A7FB2240445F540AD /* PortForwardRuleTests.swift in Sources */,
 				D05206532DF7525F54BA9C7B /* SSHJumpHostTests.swift in Sources */,
 				C4A1AB70A45C6EF011EA4F69 /* HealthCheckServiceTests.swift in Sources */,

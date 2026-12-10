@@ -145,6 +145,42 @@
         }
       }
     },
+    "%lld of %lld selected": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld selected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选择 %lld / %lld"
+          }
+        }
+      }
+    },
+    "%lld ok · %lld failed": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ok · %lld failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 成功 · %lld 失败"
+          }
+        }
+      }
+    },
     "%lld rule(s) failed · %@": {
       "comment": "",
       "extractionState": "manual",
@@ -211,6 +247,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "已连接 %lld 个会话"
+          }
+        }
+      }
+    },
+    "(empty)": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(empty)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（空）"
           }
         }
       }
@@ -552,6 +606,24 @@
         }
       }
     },
+    "All": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
     "All Servers": {
       "comment": "Section header for all servers",
       "extractionState": "stale",
@@ -831,6 +903,24 @@
         }
       }
     },
+    "Batch Command Report": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch Command Report"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "批量命令执行报告"
+          }
+        }
+      }
+    },
     "Biometric authentication is not available": {
       "comment": "Biometric error",
       "extractionState": "stale",
@@ -897,6 +987,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "构建"
+          }
+        }
+      }
+    },
+    "By Group": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By Group"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按分组"
+          }
+        }
+      }
+    },
+    "By Tag": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By Tag"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按标签"
           }
         }
       }
@@ -1331,6 +1457,24 @@
         }
       }
     },
+    "Command presets": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command presets"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "命令预设"
+          }
+        }
+      }
+    },
     "Command suggestions": {
       "extractionState": "manual",
       "localizations": {
@@ -1647,6 +1791,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "复制 SSH 命令"
+          }
+        }
+      }
+    },
+    "Copy this result": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy this result"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制该结果"
           }
         }
       }
@@ -2322,6 +2484,24 @@
         }
       }
     },
+    "Disk Usage": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk Usage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘占用"
+          }
+        }
+      }
+    },
     "Docker": {
       "comment": "Category option",
       "localizations": {
@@ -2406,6 +2586,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "德古拉"
+          }
+        }
+      }
+    },
+    "Duration": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耗时"
           }
         }
       }
@@ -2713,6 +2911,24 @@
         }
       }
     },
+    "Executed at": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executed at"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行时间"
+          }
+        }
+      }
+    },
     "Existing records with the same UUID are updated. Stored credentials are preserved.": {
       "extractionState": "manual",
       "localizations": {
@@ -2855,6 +3071,24 @@
         }
       }
     },
+    "Export Report": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Report"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出报告"
+          }
+        }
+      }
+    },
     "Export failed": {
       "extractionState": "manual",
       "localizations": {
@@ -2903,6 +3137,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Face ID"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败"
           }
         }
       }
@@ -3341,6 +3593,78 @@
         }
       }
     },
+    "Fill in: %@": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请填写：%@"
+          }
+        }
+      }
+    },
+    "Filter": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筛选"
+          }
+        }
+      }
+    },
+    "Filter results": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter results"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筛选结果"
+          }
+        }
+      }
+    },
+    "Filter results by status": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter results by status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按状态筛选结果"
+          }
+        }
+      }
+    },
     "Fingerprint": {
       "comment": "",
       "extractionState": "manual",
@@ -3768,6 +4092,24 @@
         }
       }
     },
+    "Host addresses are omitted; sensitive tokens are redacted.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host addresses are omitted; sensitive tokens are redacted."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告中不包含主机地址，敏感字段已脱敏。"
+          }
+        }
+      }
+    },
     "Host key for %@ is not trusted yet. Open a terminal session once to confirm it.": {
       "comment": "",
       "extractionState": "manual",
@@ -4043,6 +4385,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "信息"
+          }
+        }
+      }
+    },
+    "Insert": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插入"
           }
         }
       }
@@ -4699,6 +5059,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "监听端口必须在 1 到 65535 之间"
+          }
+        }
+      }
+    },
+    "Load Average": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load Average"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "负载均值"
           }
         }
       }
@@ -5431,6 +5809,24 @@
         }
       }
     },
+    "No results match the current filter": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results match the current filter"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有符合当前筛选的结果"
+          }
+        }
+      }
+    },
     "No servers are bound to this key": {
       "comment": "",
       "extractionState": "manual",
@@ -5861,6 +6257,24 @@
         }
       }
     },
+    "Parameters": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parameters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "参数"
+          }
+        }
+      }
+    },
     "Parent Directory": {
       "extractionState": "manual",
       "localizations": {
@@ -6033,6 +6447,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "端口必须在 1 到 65535 之间"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览"
           }
         }
       }
@@ -6535,6 +6967,24 @@
         }
       }
     },
+    "Restart Service": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart Service"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重启服务"
+          }
+        }
+      }
+    },
     "Results": {
       "extractionState": "manual",
       "localizations": {
@@ -6659,6 +7109,24 @@
         }
       }
     },
+    "Run": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行"
+          }
+        }
+      }
+    },
     "Run Batch Command": {
       "extractionState": "manual",
       "localizations": {
@@ -6672,6 +7140,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "执行批量命令"
+          }
+        }
+      }
+    },
+    "Run Destructive Command": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run Destructive Command"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行破坏性命令"
           }
         }
       }
@@ -7115,6 +7601,24 @@
         }
       }
     },
+    "Selection options": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection options"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择选项"
+          }
+        }
+      }
+    },
     "Send": {
       "comment": "",
       "extractionState": "manual",
@@ -7383,6 +7887,24 @@
         }
       }
     },
+    "Status": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态"
+          }
+        }
+      }
+    },
     "Stop": {
       "comment": "",
       "extractionState": "manual",
@@ -7433,6 +7955,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "已停止"
+          }
+        }
+      }
+    },
+    "Succeeded": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Succeeded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成功"
+          }
+        }
+      }
+    },
+    "Summary": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汇总"
           }
         }
       }
@@ -7522,6 +8080,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "标签"
+          }
+        }
+      }
+    },
+    "Tail Syslog": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tail Syslog"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看系统日志"
+          }
+        }
+      }
+    },
+    "Takes parameters": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takes parameters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含参数"
           }
         }
       }
@@ -7629,6 +8223,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "目标端口必须在 1 到 65535 之间"
+          }
+        }
+      }
+    },
+    "Targets": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Targets"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标数量"
           }
         }
       }
@@ -7859,6 +8471,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "该密钥仍被服务器使用，请先更改服务器认证方式再删除。"
+          }
+        }
+      }
+    },
+    "This preset changes services on every selected server.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This preset changes services on every selected server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该预设会改动所有已选服务器上的服务。"
           }
         }
       }
@@ -8484,6 +9114,24 @@
         }
       }
     },
+    "Values are inserted verbatim. Leave a field blank to keep its default.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values are inserted verbatim. Leave a field blank to keep its default."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "参数按原样插入；留空则使用默认值。"
+          }
+        }
+      }
+    },
     "Vault": {
       "extractionState": "manual",
       "localizations": {
@@ -8708,6 +9356,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "example.com"
+          }
+        }
+      }
+    },
+    "required": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "required"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必填"
           }
         }
       }

@@ -7,6 +7,8 @@ struct QuickCommandsSheet: View {
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var viewModel: TerminalViewModel
     @State private var searchText = ""
+    /// 含 `{{param}}` 占位符的片段：先进入参数面板，再插回/执行。
+    @State private var snippetTarget: SnippetRequest?
 
     private var palette: NexusTheme.Palette { NexusTheme.palette(colorScheme) }
 
@@ -55,6 +57,27 @@ struct QuickCommandsSheet: View {
             .searchable(text: $searchText, prompt: "Search commands...")
             .navigationTitle(Text("Quick Commands", comment: "Sheet title"))
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: Binding(
+                get: { snippetTarget != nil },
+                set: { if !$0 { snippetTarget = nil } }
+            )) {
+                if let target = snippetTarget {
+                    SnippetParameterSheet(
+                        snippetName: target.name,
+                        template: target.template,
+                        onInsert: { text in
+                            viewModel.currentInput = text
+                            snippetTarget = nil
+                            dismiss()
+                        },
+                        onRun: { text in
+                            viewModel.sendCommand(text)
+                            snippetTarget = nil
+                            dismiss()
+                        }
+                    )
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(String(localized: "Cancel", comment: "Cancel button")) { dismiss() }
@@ -64,19 +87,33 @@ struct QuickCommandsSheet: View {
     }
 
     /// 点击行：填入输入框（不自动执行）；右侧独立播放按钮直接执行。
+    /// 含 `{{param}}` 占位符的片段会先进入参数面板，由面板决定插入还是执行。
     private func commandRow(_ command: QuickCommand) -> some View {
-        HStack(spacing: 10) {
+        let isTemplate = SnippetTemplateParser.isTemplate(command.command)
+        return HStack(spacing: 10) {
             Button {
                 HapticManager.selection()
-                viewModel.currentInput = command.command
-                dismiss()
+                if isTemplate {
+                    snippetTarget = SnippetRequest(id: command.id, name: command.name, template: command.command)
+                } else {
+                    viewModel.currentInput = command.command
+                    dismiss()
+                }
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: command.icon)
                         .foregroundStyle(palette.brandAccent)
                         .frame(width: 24)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(command.name).font(.body).foregroundStyle(palette.primaryText)
+                        HStack(spacing: 5) {
+                            Text(command.name).font(.body).foregroundStyle(palette.primaryText)
+                            if isTemplate {
+                                Image(systemName: "curlybraces")
+                                    .font(.caption2)
+                                    .foregroundStyle(palette.brandAccent)
+                                    .accessibilityLabel(Text("Takes parameters"))
+                            }
+                        }
                         Text(command.command).font(NexusTheme.mono(11)).foregroundStyle(palette.secondaryText)
                     }
                 }
@@ -87,8 +124,12 @@ struct QuickCommandsSheet: View {
 
             Button {
                 HapticManager.impact(.medium)
-                viewModel.sendCommand(command.command)
-                dismiss()
+                if isTemplate {
+                    snippetTarget = SnippetRequest(id: command.id, name: command.name, template: command.command)
+                } else {
+                    viewModel.sendCommand(command.command)
+                    dismiss()
+                }
             } label: {
                 Image(systemName: "play.circle.fill")
                     .font(.title3)
