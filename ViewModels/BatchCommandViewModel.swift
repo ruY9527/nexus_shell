@@ -108,6 +108,14 @@ final class BatchCommandViewModel {
             }
             let commandResults = await BatchCommandService.run(targets: targets, command: trimmed)
             results = preparationResults + commandResults
+            // 只推送计数与耗时；命令输出/凭据绝不进通知正文。
+            // 前台运行时系统不展示横幅，切后台完成才会看到摘要。
+            let succeeded = commandResults.filter(\.succeeded).count
+            NotificationService.shared.notifyBatchCompletion(
+                succeeded: succeeded,
+                failed: results.count - succeeded,
+                duration: Date().timeIntervalSince(lastRunAt ?? Date())
+            )
         } catch {
             AppLogger.database.error("Batch host trust lookup failed: \(error.localizedDescription, privacy: .public)")
             errorMessage = String(localized: "Failed to prepare batch command", comment: "Batch preparation error") + ": " + error.localizedDescription

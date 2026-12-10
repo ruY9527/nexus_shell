@@ -64,6 +64,12 @@ enum AppDefaults {
         static let appLanguage = "app_language"
         static let hasSeededDefaultGroups = "has_seeded_default_groups"
         static let hasSeededDefaultQuickCommands = "has_seeded_default_quick_commands"
+        /// 本地通知总开关（关闭后单个开关一律不生效）
+        static let notificationsEnabled = "notifications_enabled"
+        /// 批量命令完成通知
+        static let notifyBatchCompletion = "notify_batch_completion"
+        /// 健康巡检异常通知
+        static let notifyHealthAlerts = "notify_health_alerts"
     }
 
     static func register() {
@@ -74,7 +80,10 @@ enum AppDefaults {
             Keys.sshCommandTimeout: 30.0,
             Keys.terminalFontSize: 14.0,
             Keys.defaultPort: "22",
-            Keys.terminalFontName: "Menlo"
+            Keys.terminalFontName: "Menlo",
+            Keys.notificationsEnabled: true,
+            Keys.notifyBatchCompletion: true,
+            Keys.notifyHealthAlerts: true
         ])
     }
 }

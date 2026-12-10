@@ -7,6 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		21CCC457927550733186501C /* LockScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB40ADA28EF11659F8D1582E /* LockScreenView.swift */; };
+		F40A43896568DEB685A361E5 /* WidgetSummaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA46210218187A0DA893409 /* WidgetSummaryTests.swift */; };
+		3E591A2F298BF42FCE7ED607 /* DeepLinkRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE4774B447E188914F9C20C /* DeepLinkRouterTests.swift */; };
+		58E33AFFD81E0414469719D8 /* NotificationSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86165BBC11688AAF3DE565FF /* NotificationSettingsSection.swift */; };
+		FDDAA87474121AD212E1ADAD /* TerminalAppearanceSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B793185EE53BCE0B67A57A8 /* TerminalAppearanceSection.swift */; };
+		0A6F1438A4A8AD144D95DFE3 /* WidgetSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9DA751C71BC18830E2EA038 /* WidgetSummary.swift */; };
+		6927889036062F47615FE31C /* DeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C248D441ABE9EADBB08AFD04 /* DeepLinkRouter.swift */; };
+		FEDA7A446737074F2F5373BD /* WidgetSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B556FB2FC52192E1672790B /* WidgetSharedStore.swift */; };
+		BBB37ECFAC6B0B20DA1EFB3A /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C9A8AD68AF149830D2A97E0 /* NotificationService.swift */; };
 		77BFCE9561052BD3EEB642EC /* BackupPassphraseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DBFA5591A95EE88019665EB /* BackupPassphraseSheet.swift */; };
 		741C3D203FBEE4BC8EFD6A66 /* EncryptedBackupServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01722B2707D23F1539600E14 /* EncryptedBackupServiceTests.swift */; };
 		DD10F8B041102EFE69BE9CFC /* EncryptedBackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 782DA8D464471093342B6377 /* EncryptedBackupService.swift */; };
@@ -144,6 +153,15 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		DB40ADA28EF11659F8D1582E /* LockScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenView.swift; sourceTree = "<group>"; };
+		4FA46210218187A0DA893409 /* WidgetSummaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSummaryTests.swift; sourceTree = "<group>"; };
+		6EE4774B447E188914F9C20C /* DeepLinkRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouterTests.swift; sourceTree = "<group>"; };
+		86165BBC11688AAF3DE565FF /* NotificationSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsSection.swift; sourceTree = "<group>"; };
+		8B793185EE53BCE0B67A57A8 /* TerminalAppearanceSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalAppearanceSection.swift; sourceTree = "<group>"; };
+		E9DA751C71BC18830E2EA038 /* WidgetSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSummary.swift; sourceTree = "<group>"; };
+		C248D441ABE9EADBB08AFD04 /* DeepLinkRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouter.swift; sourceTree = "<group>"; };
+		1B556FB2FC52192E1672790B /* WidgetSharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSharedStore.swift; sourceTree = "<group>"; };
+		9C9A8AD68AF149830D2A97E0 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		8DBFA5591A95EE88019665EB /* BackupPassphraseSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupPassphraseSheet.swift; sourceTree = "<group>"; };
 		01722B2707D23F1539600E14 /* EncryptedBackupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedBackupServiceTests.swift; sourceTree = "<group>"; };
 		782DA8D464471093342B6377 /* EncryptedBackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedBackupService.swift; sourceTree = "<group>"; };
@@ -339,6 +357,7 @@
 		11A33FE6AAE2F054B57EA3D7 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				E9DA751C71BC18830E2EA038 /* WidgetSummary.swift */,
 				E00C718781C40969400CC991 /* BatchCommandPreset.swift */,
 				D2A620C294CC44F81801FC67 /* BackupModels.swift */,
 				4592F925CA9F299F6F49FE3E /* PortForwardRule.swift */,
@@ -360,6 +379,8 @@
 		3F0430A12C2315FD7E2F4AD9 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				1B556FB2FC52192E1672790B /* WidgetSharedStore.swift */,
+				9C9A8AD68AF149830D2A97E0 /* NotificationService.swift */,
 				782DA8D464471093342B6377 /* EncryptedBackupService.swift */,
 				CB9C455E742117B6034096F2 /* BatchReportBuilder.swift */,
 				50FE56A3D466CBC90D624022 /* PortForwardService.swift */,
@@ -441,6 +462,8 @@
 		A10400000000000000000001 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				4FA46210218187A0DA893409 /* WidgetSummaryTests.swift */,
+				6EE4774B447E188914F9C20C /* DeepLinkRouterTests.swift */,
 				01722B2707D23F1539600E14 /* EncryptedBackupServiceTests.swift */,
 				C6976DF186D86793EFAB7376 /* SnippetTemplateParserTests.swift */,
 				3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */,
@@ -515,6 +538,8 @@
 		CC3383BBC2B021F6DAA62050 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				86165BBC11688AAF3DE565FF /* NotificationSettingsSection.swift */,
+				8B793185EE53BCE0B67A57A8 /* TerminalAppearanceSection.swift */,
 				8DBFA5591A95EE88019665EB /* BackupPassphraseSheet.swift */,
 				B30200000000000000000003 /* BackupView.swift */,
 				D40200000000000000000003 /* KeyVaultView.swift */,
@@ -530,6 +555,7 @@
 		D126F10ADA6DEC9A33BABE62 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				DB40ADA28EF11659F8D1582E /* LockScreenView.swift */,
 				D02AF2A4225653894E5461D5 /* ContentView.swift */,
 				D3F6D4BA67DF34B186583AA8 /* Components */,
 				05A558EC1B256E8AD6C191D9 /* Servers */,
@@ -550,6 +576,7 @@
 		FBAE4AEBE7D7DC38711853D2 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				C248D441ABE9EADBB08AFD04 /* DeepLinkRouter.swift */,
 				D20C221DD6DC9F2C5D7542A7 /* TerminalFontSwitcher.swift */,
 				AB0B2558D4E58A46196F086B /* SnippetTemplateParser.swift */,
 				521721E0B3730A060A5AB358 /* AsyncTimeout.swift */,
@@ -673,6 +700,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				21CCC457927550733186501C /* LockScreenView.swift in Sources */,
+				58E33AFFD81E0414469719D8 /* NotificationSettingsSection.swift in Sources */,
+				FDDAA87474121AD212E1ADAD /* TerminalAppearanceSection.swift in Sources */,
+				0A6F1438A4A8AD144D95DFE3 /* WidgetSummary.swift in Sources */,
+				6927889036062F47615FE31C /* DeepLinkRouter.swift in Sources */,
+				FEDA7A446737074F2F5373BD /* WidgetSharedStore.swift in Sources */,
+				BBB37ECFAC6B0B20DA1EFB3A /* NotificationService.swift in Sources */,
 				77BFCE9561052BD3EEB642EC /* BackupPassphraseSheet.swift in Sources */,
 				DD10F8B041102EFE69BE9CFC /* EncryptedBackupService.swift in Sources */,
 				57C83D411DD5A908CC4A2063 /* TerminalSessionTabBar.swift in Sources */,
@@ -790,6 +824,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F40A43896568DEB685A361E5 /* WidgetSummaryTests.swift in Sources */,
+				3E591A2F298BF42FCE7ED607 /* DeepLinkRouterTests.swift in Sources */,
 				741C3D203FBEE4BC8EFD6A66 /* EncryptedBackupServiceTests.swift in Sources */,
 				022ED700E57528B29ADCC7BE /* SnippetTemplateParserTests.swift in Sources */,
 				6A81E47A7FB2240445F540AD /* PortForwardRuleTests.swift in Sources */,

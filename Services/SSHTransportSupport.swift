@@ -51,10 +51,16 @@ final class TOFUHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, @unc
 
     /// Stable fingerprint used by both the validator and the UI.
     ///
-    /// NIOSSHPublicKey (0.12.1 / NIOSSH fork) exposes no public raw-key accessor,
-    /// so the canonical mirrored representation of the value is hashed. The
-    /// same function is used when persisting a fingerprint and when validating
-    /// a later connection, so TOFU comparison stays self-consistent.
+    /// NIOSSHPublicKey (0.12.1 / NIOSSH fork) exposes no public raw-key accessor.
+    /// Upstream swift-nio-ssh still keeps `backingKey` internal and only offers
+    /// `init(openSSHPublicKey:)` (no reverse serialisation, see apple/swift-nio-ssh#68),
+    /// so this hashes the canonical mirrored representation instead. The same
+    /// function is used when persisting and when validating, keeping TOFU
+    /// self-consistent — but the value is NOT an OpenSSH `ssh-keygen -lf` fingerprint.
+    ///
+    /// 升级路径：当 Citadel / NIOSSH 暴露公钥 wire-format 字节后，新增标准
+    /// `SHA256:<base64>` 指纹，并对已保存的旧记录提供「重新核验主机密钥」提示；
+    /// 在切换前必须双格式并存，绝不能把旧基线静默当作新格式比对。
     static func fingerprint(for publicKey: NIOSSHPublicKey) -> String {
         let representation = String(reflecting: publicKey)
         let digest = SHA256.hash(data: Data(representation.utf8))

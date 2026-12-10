@@ -163,6 +163,24 @@
         }
       }
     },
+    "%lld of %lld servers need attention": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld servers need attention"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld 台服务器需要关注"
+          }
+        }
+      }
+    },
     "%lld ok · %lld failed": {
       "comment": "",
       "extractionState": "manual",
@@ -247,6 +265,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "已连接 %lld 个会话"
+          }
+        }
+      }
+    },
+    "%lld succeeded · %lld failed · %llds": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld succeeded · %lld failed · %llds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 成功 · %lld 失败 · %lld 秒"
           }
         }
       }
@@ -989,6 +1025,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "批量命令执行报告"
+          }
+        }
+      }
+    },
+    "Batch Command Results": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch Command Results"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "批量命令结果"
+          }
+        }
+      }
+    },
+    "Batch command finished": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch command finished"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "批量命令已完成"
           }
         }
       }
@@ -4489,6 +4561,24 @@
         }
       }
     },
+    "Health Check Alerts": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health Check Alerts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康巡检告警"
+          }
+        }
+      }
+    },
     "Health Details": {
       "comment": "",
       "extractionState": "manual",
@@ -4521,6 +4611,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "健康检查规则"
+          }
+        }
+      }
+    },
+    "Health check found problems": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health check found problems"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康巡检发现问题"
           }
         }
       }
@@ -5693,6 +5801,24 @@
         }
       }
     },
+    "Local Notifications": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Notifications"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地通知"
+          }
+        }
+      }
+    },
     "Local Port": {
       "comment": "",
       "extractionState": "manual",
@@ -6600,6 +6726,42 @@
         }
       }
     },
+    "Notifications": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        }
+      }
+    },
+    "Notifications contain only counts and duration — never credentials, command output or server names.": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications contain only counts and duration — never credentials, command output or server names."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知仅包含数量与耗时，绝不包含凭据、命令输出或服务器名称。"
+          }
+        }
+      }
+    },
     "OK": {
       "comment": "Alert dismiss button",
       "extractionState": "stale",
@@ -6668,6 +6830,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "开放"
+          }
+        }
+      }
+    },
+    "Open Notification Settings": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Notification Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开通知设置"
           }
         }
       }

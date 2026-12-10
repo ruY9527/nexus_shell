@@ -201,6 +201,18 @@ final class HealthCheckViewModel {
         }
 
         NotificationCenter.default.post(name: .nexusShellHealthCheckDidFinish, object: nil)
+
+        // 更新 Widget 只读摘要；未配置 App Group entitlement 时静默降级，不影响巡检本身
+        try? WidgetSharedStore.publish(WidgetSummary.make(servers: allServers, results: results))
+
+        // 仅对真实异常推送；待 TOFU 确认的连接不算健康故障。
+        let actionable = results.values.filter { $0.requiresAttention && $0.pendingHostKey == nil }
+        if !actionable.isEmpty {
+            NotificationService.shared.notifyHealthAlert(
+                failedCount: actionable.count,
+                checkedCount: results.count
+            )
+        }
     }
 
     // MARK: - TOFU

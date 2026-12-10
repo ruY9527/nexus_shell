@@ -1,0 +1,12 @@
+{
+  "Local Notifications": "本地通知",
+  "Batch Command Results": "批量命令结果",
+  "Health Check Alerts": "健康巡检告警",
+  "Open Notification Settings": "打开通知设置",
+  "Notifications": "通知",
+  "Notifications contain only counts and duration — never credentials, command output or server names.": "通知仅包含数量与耗时，绝不包含凭据、命令输出或服务器名称。",
+  "Batch command finished": "批量命令已完成",
+  "Health check found problems": "健康巡检发现问题",
+  "%lld succeeded · %lld failed · %llds": "%lld 成功 · %lld 失败 · %lld 秒",
+  "%lld of %lld servers need attention": "%lld / %lld 台服务器需要关注"
+}
