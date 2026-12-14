@@ -70,6 +70,8 @@ enum AppDefaults {
         static let notifyBatchCompletion = "notify_batch_completion"
         /// 健康巡检异常通知
         static let notifyHealthAlerts = "notify_health_alerts"
+        /// 实时资源监控采样周期（秒），取值见 MonitorRefreshInterval
+        static let monitorRefreshInterval = "monitor_refresh_interval"
     }
 
     static func register() {
@@ -83,7 +85,8 @@ enum AppDefaults {
             Keys.terminalFontName: "Menlo",
             Keys.notificationsEnabled: true,
             Keys.notifyBatchCompletion: true,
-            Keys.notifyHealthAlerts: true
+            Keys.notifyHealthAlerts: true,
+            Keys.monitorRefreshInterval: 2.0
         ])
     }
 }
