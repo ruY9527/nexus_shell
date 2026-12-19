@@ -19,6 +19,8 @@ final class BackupViewModel {
     /// 待用户输入口令的密文（导入流程）；失败时保留，允许换口令重试
     var pendingEncryptedImport: Data?
     var isAwaitingPassphrase = false
+    /// PBKDF2 派生与 AES-GCM 加解密在后台线程运行期间置为 true
+    var isProcessingEncrypted = false
 
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
@@ -66,7 +68,10 @@ final class BackupViewModel {
 
     /// 生成加密归档。凭据取自 Keychain，只存在于内存载荷内，绝不经由普通导出。
     /// 调用前视图必须已完成生物识别 / 设备密码核验。
-    func prepareEncryptedExport(passphrase: String) {
+    /// PBKDF2 派生与 AES-GCM 加密在后台线程执行，避免阻塞主线程 UI。
+    func prepareEncryptedExport(passphrase: String) async {
+        isProcessingEncrypted = true
+        defer { isProcessingEncrypted = false }
         do {
             try EncryptedBackupService.validate(passphrase: passphrase)
             let servers = try modelContext.fetch(FetchDescriptor<Server>(sortBy: [SortDescriptor(\.createdAt)]))
@@ -85,7 +90,10 @@ final class BackupViewModel {
                 envelope: envelope,
                 credentials: try collectCredentials(servers: servers)
             )
-            encryptedExportData = try EncryptedBackupService.encrypt(payload, passphrase: passphrase)
+            let sealed = try await Task.detached(priority: .userInitiated) {
+                try EncryptedBackupService.encrypt(payload, passphrase: passphrase)
+            }.value
+            encryptedExportData = sealed
             encryptedFilename = "NexusShell-\(Date.now.formatted(.dateTime.year().month(.twoDigits).day(.twoDigits))).nexusbackup"
         } catch let error as EncryptedBackupError {
             errorMessage = error.errorDescription
@@ -98,14 +106,21 @@ final class BackupViewModel {
     // MARK: - 加密导入
 
     /// 用口令解密并导入。口令错误或密文被篡改时直接拒绝，且不修改任何现有数据。
-    func importEncryptedBackup(passphrase: String, completion: @escaping () -> Void) {
+    /// PBKDF2 派生与 AES-GCM 解密在后台线程执行，避免阻塞主线程 UI。
+    func importEncryptedBackup(passphrase: String, completion: @escaping () -> Void) async {
         guard let data = pendingEncryptedImport else { return }
         isImporting = true
-        defer { isImporting = false }
+        isProcessingEncrypted = true
+        defer {
+            isImporting = false
+            isProcessingEncrypted = false
+        }
 
         let payload: EncryptedBackupPayload
         do {
-            payload = try EncryptedBackupService.decrypt(data, passphrase: passphrase)
+            payload = try await Task.detached(priority: .userInitiated) {
+                try EncryptedBackupService.decrypt(data, passphrase: passphrase)
+            }.value
         } catch let error as EncryptedBackupError {
             // 保留密文以便换口令重试；现有数据一字未动
             errorMessage = error.errorDescription

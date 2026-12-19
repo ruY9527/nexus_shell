@@ -103,13 +103,13 @@ struct BackupView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Label("Export Encrypted Backup", systemImage: "lock.doc")
-                        if isAuthenticating {
+                        if isAuthenticating || viewModel.isProcessingEncrypted {
                             Spacer()
                             ProgressView()
                         }
                     }
                 }
-                .disabled(isAuthenticating || !isDeviceAuthAvailable)
+                .disabled(isAuthenticating || viewModel.isProcessingEncrypted || !isDeviceAuthAvailable)
             } header: {
                 Text("Encrypted Backup (.nexusbackup)")
             } footer: {
@@ -209,13 +209,13 @@ struct BackupView: View {
             switch mode {
             case .export:
                 viewModel.encryptedExportData = nil
-                viewModel.prepareEncryptedExport(passphrase: passphrase)
+                await viewModel.prepareEncryptedExport(passphrase: passphrase)
                 guard let data = viewModel.encryptedExportData else { return }
                 lastExportWasEncrypted = true
                 exportRequest = BackupExportRequest(data: data, filename: viewModel.encryptedFilename)
                 viewModel.encryptedExportData = nil
             case .importBackup:
-                viewModel.importEncryptedBackup(passphrase: passphrase) { onImport() }
+                await viewModel.importEncryptedBackup(passphrase: passphrase) { onImport() }
             }
         }
     }

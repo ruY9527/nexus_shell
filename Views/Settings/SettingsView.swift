@@ -299,6 +299,11 @@ struct SettingsView: View {
             } label: {
                 Label("Backup & Restore", systemImage: "shippingbox.and.arrow.backward")
             }
+            NavigationLink {
+                SSHConfigView()
+            } label: {
+                Label("SSH Config", systemImage: "doc.text.magnifyingglass")
+            }
             Button {
                 showClearHistory = true
             } label: {

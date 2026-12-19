@@ -8,11 +8,18 @@ iOS 17+ SSH 客户端，使用 Swift 5.9、SwiftUI、SwiftData 与 Observation�
 - **终端**：基于 `TerminalBuffer` 的 ANSI 渲染、主题与字体设置、快捷命令、命令历史、特殊键和硬件键盘输入。
 - **多会话与补全**：同一服务器可打开多个独立会话；按历史、Quick Commands 和常用命令给出前缀补全，点击建议只回填、不自动发送。
 - **SSH 安全**：Citadel (swift-nio-ssh) 专用队列、显式连接状态、自动/手动重连、TOFU 新主机与指纹变更确认。
-- **SFTP**：独立 Citadel SSHClient/SFTPClient 会话，目录导航、上传、下载、新建目录和主机密钥确认。
-- **批量命令**：选择多台服务器并发执行，固定工作池最多 5 个任务，逐台展示输出、错误和耗时。
-- **备份与恢复**：带 `schemaVersion` 的 JSON；按 UUID 合并服务器、Quick Commands 和设置。默认不导出密码、私钥、passphrase 或 KnownHost 指纹。
-- **SSH Key Vault**：私钥和 passphrase 仅存入 Keychain；服务器保存 `sshKeyId` 引用，旧数据继续回退到 `server.id`；被引用的 Vault 密钥禁止删除。
-- **iPhone / iPad**：iPhone 使用 TabView，regular width 使用 NavigationSplitView；保留锁屏、后台敏感内容遮罩和语言切换。
+- **SFTP**：独立 Citadel SSHClient/SFTPClient 会话，目录导航、64KB 分块流式上传/下载（含进度与取消）、新建目录、重命名、删除、POSIX 权限、1MB 文本编辑和主机密钥确认。
+- **实时资源监控（Live Monitor）**：独立只读 SSH 连接按 `1s` / `2s` / `5s` 采样 CPU、内存/Swap、网络 RX/TX、磁盘 I/O 与分区及 Top 进程，Swift Charts 趋势图（60 点窗口）与受控信号操作（`SIGTERM`/`SIGHUP`/`SIGKILL`，硬拦截 `PID <= 1`）。
+- **服务与容器管理（Services & Containers）**：独立只读 + 受控 `start`/`stop`/`restart` 管理 Docker 容器与 `systemd` 服务，支持日志查看与严格防注入标识符校验。
+- **日志尾随查看器（Log Tailer）**：独立 SSH 轮询文件（`tail -n`）与 `journald`（`journalctl -u`），支持常用路径预设、关键词过滤、错误/警告着色、暂停/恢复与 `.log` 导出。
+- **SSH Config 导入导出**：解析 `~/.ssh/config`（`Host`/`HostName`/`User`/`Port`/`ProxyJump`），绝不读取或导出私钥路径与凭据，预览勾选后批量导入。
+- **健康检查**：自定义巡检规则、并发探测、TOFU 未决处理与结果详情。
+- **高级 SSH**：跳板机链、本地/远程端口转发、保活与网络感知。
+- **批量命令与参数化片段**：支持 `{{参数}}` 模板与参数面板、批量预设、最多 5 并发工作池、结果筛选搜索与脱敏 Markdown 报告。
+- **备份与恢复**：默认导出脱敏 JSON（`schemaVersion` v2，兼容 v1）；同时支持主密码加密归档 `.nexusbackup`（PBKDF2-HMAC-SHA256 后台派生 + AES-256-GCM 认证加密）。
+- **SSH Key Vault**：CryptoKit 生成 Ed25519 密钥、OpenSSH 公钥导出与一键安全部署；私钥和 passphrase 仅存入 Keychain；被引用的 Vault 密钥禁止删除。
+- **iPhone / iPad**：iPhone 使用 TabView，iPad regular width 支持双终端 / 终端+SFTP 分屏工作区与全套硬件键盘快捷键（含速查表）。
+- **生态与工程门禁**：本地通知、`nexusshell://connect/<uuid>` Deep Link（遵守锁屏闭环）、Widget 只读摘要通道（`WidgetSharedStore`）与 GitHub Actions iOS CI 工作流。
 - **本地隐私与安全**：生物识别/设备密码解锁、自动锁定、Keychain 凭据、临时私钥 `0600` 权限及使用后覆写删除、关键错误 OSLog 与 UI 反馈。
 
 ## 唯一构建来源
@@ -80,22 +87,13 @@ nexus_shell.xcodeproj/        已生成并提交的 Xcode 工程
 
 ## 测试覆盖
 
-当前 `Tests/` 共 **12 个测试文件、72 个测试方法**（按源码静态计数）：
+当前 `Tests/` 共 **26 个测试文件、215 个测试方法**（按源码静态计数），覆盖：
 
-| 文件 | 覆盖范围 |
-| --- | --- |
-| `ANSIParserTests.swift` | CSI、SGR、OSC、控制序列与 UTF-8 文本解析 |
-| `ANSIStyleTests.swift` | 样式合并、颜色与属性语义 |
-| `ColorAndThemeTests.swift` | 颜色转换、主题调色板与终端主题 |
-| `TerminalBufferTests.swift` | 光标、滚动、Span 合并、行 ID、reverse/dim、scrollback 裁剪 |
-| `TerminalSessionManagerTests.swift` | 独立 sessionID、同服务器多开、切换、关闭及删除全部关联会话 |
-| `CommandCompletionServiceTests.swift` | 历史/Quick Commands/common 命令优先级、大小写、去重与数量上限 |
-| `RemoteFileItemTests.swift` | SFTP 路径规范化、`~` 与 `..`、根路径拼接、目录排序 |
-| `BackupServiceTests.swift` | 版本化往返、秘密字段排除、不支持版本拒绝 |
-| `BatchCommandServiceTests.swift` | 空批次、结果顺序、固定工作池峰值不超过 5 |
-| `SSHKeyVaultTests.swift` | 旧凭据 ID 回退、Vault 绑定、引用保护、Codable 向后兼容与备份引用 |
-| `ServerEditViewModelTests.swift` | 服务器校验、编辑与连接配置 |
-| `ServerListViewModelTests.swift` | 搜索、分组及服务器列表状态 |
+- **终端与渲染**：`ANSIParserTests`、`ANSIStyleTests`、`ColorAndThemeTests`、`TerminalBufferTests`、`TerminalSessionManagerTests`、`CommandCompletionServiceTests`、`SnippetTemplateParserTests`
+- **SSH / SFTP / 安全**：`SSHTransportSupportTests`、`SSHJumpHostTests`、`SSHKeyGeneratorTests`、`SSHKeyVaultTests`、`SSHConfigServiceTests`、`PortForwardRuleTests`、`RemoteFileItemTests`、`TemporaryPrivateKeyFileTests`
+- **运维与监控**：`ServerMonitorParserTests`、`ServiceControlParserTests`、`LogTailerParserTests`、`HealthCheckServiceTests`、`BatchCommandServiceTests`
+- **备份与生态**：`BackupServiceTests`、`EncryptedBackupServiceTests`、`DeepLinkRouterTests`、`WidgetSummaryTests`
+- **视图模型**：`ServerEditViewModelTests`、`ServerListViewModelTests`
 
 单元测试不能替代真实 SSH/SFTP 服务器、Keychain、文件选择器、锁屏/后台切换和 iPad 分栏的设备验证。发布前还应在 macOS/Xcode 上执行编译、全部 XCTest，以及新增/变更主机指纹、私钥上传下载、批量失败恢复、备份导入和 Vault 删除保护的端到端检查。
 

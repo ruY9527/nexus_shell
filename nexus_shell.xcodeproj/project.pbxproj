@@ -55,13 +55,31 @@
 		364DD53F9F21FCE04CEE5831 /* AsyncTimeout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 521721E0B3730A060A5AB358 /* AsyncTimeout.swift */; };
 		E63985696061AF0E4CF0D7CC /* JumpHostResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC394F80D1BA1A1206FAE19 /* JumpHostResolver.swift */; };
 		C4A1AB70A45C6EF011EA4F69 /* HealthCheckServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */; };
+		E11000020000000000000008 /* ServerMonitorParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11000010000000000000008 /* ServerMonitorParserTests.swift */; };
+		E11100020000000000000006 /* ServiceControlParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11100010000000000000006 /* ServiceControlParserTests.swift */; };
+		E11300020000000000000004 /* LogTailerParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11300010000000000000004 /* LogTailerParserTests.swift */; };
 		237BFF3B839399982EFBD6F7 /* HealthCheckRuleEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */; };
 		09573F56708CABC06318B501 /* HealthCheckDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */; };
 		77A4F2F27B8554AF64BA1194 /* HealthCheckSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6EE95F875D8B54EFF6EEF2 /* HealthCheckSheet.swift */; };
+		E11000020000000000000005 /* ServerMonitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11000010000000000000005 /* ServerMonitorView.swift */; };
+		E11100020000000000000005 /* ServiceControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11100010000000000000005 /* ServiceControlView.swift */; };
+		E11300020000000000000003 /* LogTailerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11300010000000000000003 /* LogTailerView.swift */; };
+		E11000020000000000000004 /* ServerMonitorProcessSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11000010000000000000004 /* ServerMonitorProcessSection.swift */; };
+		E11000020000000000000003 /* ServerMonitorChartsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11000010000000000000003 /* ServerMonitorChartsSection.swift */; };
 		92243F48AC3437962C68564F /* HealthCheckViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53C317E5DEEF4ACE938E88E0 /* HealthCheckViewModel.swift */; };
+		E11000020000000000000002 /* ServerMonitorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11000010000000000000002 /* ServerMonitorViewModel.swift */; };
+		E11100020000000000000004 /* ServiceControlViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11100010000000000000004 /* ServiceControlViewModel.swift */; };
+		E11300020000000000000002 /* LogTailerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11300010000000000000002 /* LogTailerViewModel.swift */; };
 		F0FD7316D24F4579F1429219 /* HealthCheckService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403E0591DDEB13B2146064DF /* HealthCheckService.swift */; };
+		E11000020000000000000007 /* ServerMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11000010000000000000007 /* ServerMonitorService.swift */; };
+		E11100020000000000000003 /* ServiceControlService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11100010000000000000003 /* ServiceControlService.swift */; };
+		E11000020000000000000006 /* ServerMonitorParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11000010000000000000006 /* ServerMonitorParser.swift */; };
+		E11100020000000000000002 /* ServiceControlParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11100010000000000000002 /* ServiceControlParser.swift */; };
+		E11300020000000000000001 /* LogTailerParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11300010000000000000001 /* LogTailerParser.swift */; };
 		DB08F2EC91251BADBED45B2E /* HealthCheckMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BC59CE9FC198BEAA6C7D841 /* HealthCheckMetrics.swift */; };
 		6C73393231C25EFA341C6794 /* HealthCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA2724FFE8E27FCD27F9AD0 /* HealthCheck.swift */; };
+		E11000020000000000000001 /* ServerMonitorModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11000010000000000000001 /* ServerMonitorModels.swift */; };
+		E11100020000000000000001 /* ServiceControlModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11100010000000000000001 /* ServiceControlModels.swift */; };
 		AA0000000000000000000002 /* SSHTransportSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* SSHTransportSupport.swift */; };
 		AA0000000000000000000004 /* SSHTransportSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* SSHTransportSupportTests.swift */; };
 		040370BB9175E698FED545C1 /* BiometricService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C88A3565513161E905FB8228 /* BiometricService.swift */; };
@@ -108,13 +126,16 @@
 		C20100000000000000000003 /* FileBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20200000000000000000003 /* FileBrowserView.swift */; };
 		C20100000000000000000004 /* RemoteFileItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20200000000000000000004 /* RemoteFileItemTests.swift */; };
 		B30100000000000000000001 /* BackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000001 /* BackupService.swift */; };
+		E11200020000000000000001 /* SSHConfigService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11200010000000000000001 /* SSHConfigService.swift */; };
 		B30100000000000000000002 /* BackupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000002 /* BackupViewModel.swift */; };
 		B30100000000000000000003 /* BackupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000003 /* BackupView.swift */; };
+		E11200020000000000000002 /* SSHConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11200010000000000000002 /* SSHConfigView.swift */; };
 		B30100000000000000000004 /* DataFileDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000004 /* DataFileDocument.swift */; };
 		B30100000000000000000005 /* BatchCommandService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000005 /* BatchCommandService.swift */; };
 		B30100000000000000000006 /* BatchCommandViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000006 /* BatchCommandViewModel.swift */; };
 		B30100000000000000000007 /* BatchCommandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000007 /* BatchCommandView.swift */; };
 		B30100000000000000000008 /* BackupServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000008 /* BackupServiceTests.swift */; };
+		E11200020000000000000003 /* SSHConfigServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11200010000000000000003 /* SSHConfigServiceTests.swift */; };
 		B30100000000000000000009 /* BatchCommandServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30200000000000000000009 /* BatchCommandServiceTests.swift */; };
 		D40100000000000000000001 /* SSHKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40200000000000000000001 /* SSHKey.swift */; };
 		D40100000000000000000002 /* KeyVaultViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40200000000000000000002 /* KeyVaultViewModel.swift */; };
@@ -201,13 +222,31 @@
 		521721E0B3730A060A5AB358 /* AsyncTimeout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncTimeout.swift; sourceTree = "<group>"; };
 		0DC394F80D1BA1A1206FAE19 /* JumpHostResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JumpHostResolver.swift; sourceTree = "<group>"; };
 		DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckServiceTests.swift; sourceTree = "<group>"; };
+		E11000010000000000000008 /* ServerMonitorParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMonitorParserTests.swift; sourceTree = "<group>"; };
+		E11100010000000000000006 /* ServiceControlParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceControlParserTests.swift; sourceTree = "<group>"; };
+		E11300010000000000000004 /* LogTailerParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTailerParserTests.swift; sourceTree = "<group>"; };
 		3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckRuleEditorSheet.swift; sourceTree = "<group>"; };
 		0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckDetailSheet.swift; sourceTree = "<group>"; };
 		8E6EE95F875D8B54EFF6EEF2 /* HealthCheckSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckSheet.swift; sourceTree = "<group>"; };
+		E11000010000000000000005 /* ServerMonitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMonitorView.swift; sourceTree = "<group>"; };
+		E11100010000000000000005 /* ServiceControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceControlView.swift; sourceTree = "<group>"; };
+		E11300010000000000000003 /* LogTailerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTailerView.swift; sourceTree = "<group>"; };
+		E11000010000000000000004 /* ServerMonitorProcessSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMonitorProcessSection.swift; sourceTree = "<group>"; };
+		E11000010000000000000003 /* ServerMonitorChartsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMonitorChartsSection.swift; sourceTree = "<group>"; };
 		53C317E5DEEF4ACE938E88E0 /* HealthCheckViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckViewModel.swift; sourceTree = "<group>"; };
+		E11000010000000000000002 /* ServerMonitorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMonitorViewModel.swift; sourceTree = "<group>"; };
+		E11100010000000000000004 /* ServiceControlViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceControlViewModel.swift; sourceTree = "<group>"; };
+		E11300010000000000000002 /* LogTailerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTailerViewModel.swift; sourceTree = "<group>"; };
 		403E0591DDEB13B2146064DF /* HealthCheckService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckService.swift; sourceTree = "<group>"; };
+		E11000010000000000000007 /* ServerMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMonitorService.swift; sourceTree = "<group>"; };
+		E11100010000000000000003 /* ServiceControlService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceControlService.swift; sourceTree = "<group>"; };
+		E11000010000000000000006 /* ServerMonitorParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMonitorParser.swift; sourceTree = "<group>"; };
+		E11100010000000000000002 /* ServiceControlParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceControlParser.swift; sourceTree = "<group>"; };
+		E11300010000000000000001 /* LogTailerParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTailerParser.swift; sourceTree = "<group>"; };
 		4BC59CE9FC198BEAA6C7D841 /* HealthCheckMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckMetrics.swift; sourceTree = "<group>"; };
 		5FA2724FFE8E27FCD27F9AD0 /* HealthCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheck.swift; sourceTree = "<group>"; };
+		E11000010000000000000001 /* ServerMonitorModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMonitorModels.swift; sourceTree = "<group>"; };
+		E11100010000000000000001 /* ServiceControlModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceControlModels.swift; sourceTree = "<group>"; };
 		AA0000000000000000000001 /* SSHTransportSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransportSupport.swift; sourceTree = "<group>"; };
 		AA0000000000000000000003 /* SSHTransportSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransportSupportTests.swift; sourceTree = "<group>"; };
 		10BD9DF326C63E2B98689078 /* ServerListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListViewModel.swift; sourceTree = "<group>"; };
@@ -254,13 +293,16 @@
 		C20200000000000000000003 /* FileBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserView.swift; sourceTree = "<group>"; };
 		C20200000000000000000004 /* RemoteFileItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFileItemTests.swift; sourceTree = "<group>"; };
 		B30200000000000000000001 /* BackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupService.swift; sourceTree = "<group>"; };
+		E11200010000000000000001 /* SSHConfigService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigService.swift; sourceTree = "<group>"; };
 		B30200000000000000000002 /* BackupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupViewModel.swift; sourceTree = "<group>"; };
 		B30200000000000000000003 /* BackupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupView.swift; sourceTree = "<group>"; };
+		E11200010000000000000002 /* SSHConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigView.swift; sourceTree = "<group>"; };
 		B30200000000000000000004 /* DataFileDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataFileDocument.swift; sourceTree = "<group>"; };
 		B30200000000000000000005 /* BatchCommandService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandService.swift; sourceTree = "<group>"; };
 		B30200000000000000000006 /* BatchCommandViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandViewModel.swift; sourceTree = "<group>"; };
 		B30200000000000000000007 /* BatchCommandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandView.swift; sourceTree = "<group>"; };
 		B30200000000000000000008 /* BackupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupServiceTests.swift; sourceTree = "<group>"; };
+		E11200010000000000000003 /* SSHConfigServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigServiceTests.swift; sourceTree = "<group>"; };
 		B30200000000000000000009 /* BatchCommandServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCommandServiceTests.swift; sourceTree = "<group>"; };
 		D40200000000000000000001 /* SSHKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKey.swift; sourceTree = "<group>"; };
 		D40200000000000000000002 /* KeyVaultViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyVaultViewModel.swift; sourceTree = "<group>"; };
@@ -342,6 +384,11 @@
 				3687355F79EBFF84460B06A6 /* HealthCheckRuleEditorSheet.swift */,
 				0939A9526BF96E68865049E9 /* HealthCheckDetailSheet.swift */,
 				8E6EE95F875D8B54EFF6EEF2 /* HealthCheckSheet.swift */,
+				E11000010000000000000005 /* ServerMonitorView.swift */,
+				E11100010000000000000005 /* ServiceControlView.swift */,
+				E11300010000000000000003 /* LogTailerView.swift */,
+				E11000010000000000000004 /* ServerMonitorProcessSection.swift */,
+				E11000010000000000000003 /* ServerMonitorChartsSection.swift */,
 				B30200000000000000000007 /* BatchCommandView.swift */,
 				C20200000000000000000003 /* FileBrowserView.swift */,
 				AFA07DCA6FC3A1B6D6090010 /* ServerEditView.swift */,
@@ -362,6 +409,8 @@
 				D2A620C294CC44F81801FC67 /* BackupModels.swift */,
 				4592F925CA9F299F6F49FE3E /* PortForwardRule.swift */,
 				5FA2724FFE8E27FCD27F9AD0 /* HealthCheck.swift */,
+				E11000010000000000000001 /* ServerMonitorModels.swift */,
+				E11100010000000000000001 /* ServiceControlModels.swift */,
 				EE90FEE0A81621EBDCF77C46 /* CommandHistory.swift */,
 				41A492B9FECA7C8B0F7A5C37 /* QuickCommand.swift */,
 				D3BD482D026C826B03E9E0A2 /* Server.swift */,
@@ -395,9 +444,15 @@
 				02D06573E67234AA6F98C3F3 /* SSHService+Connect.swift */,
 				E7DE36A248803B4A78D804A8 /* SSHServiceTypes.swift */,
 				403E0591DDEB13B2146064DF /* HealthCheckService.swift */,
+				E11000010000000000000007 /* ServerMonitorService.swift */,
+				E11100010000000000000003 /* ServiceControlService.swift */,
+				E11000010000000000000006 /* ServerMonitorParser.swift */,
+				E11100010000000000000002 /* ServiceControlParser.swift */,
+				E11300010000000000000001 /* LogTailerParser.swift */,
 				4BC59CE9FC198BEAA6C7D841 /* HealthCheckMetrics.swift */,
 				B30200000000000000000005 /* BatchCommandService.swift */,
 				B30200000000000000000001 /* BackupService.swift */,
+				E11200010000000000000001 /* SSHConfigService.swift */,
 				C88A3565513161E905FB8228 /* BiometricService.swift */,
 				8170B22A008CA1FA208129F1 /* CommandHistoryService.swift */,
 				B20200000000000000000001 /* CommandCompletionService.swift */,
@@ -469,8 +524,12 @@
 				3D584EE9B3BD745F13AD08FD /* PortForwardRuleTests.swift */,
 				658CF0D6112C393308B067C6 /* SSHJumpHostTests.swift */,
 				DD3C6D38A6C6209E002ADC48 /* HealthCheckServiceTests.swift */,
+				E11000010000000000000008 /* ServerMonitorParserTests.swift */,
+				E11100010000000000000006 /* ServiceControlParserTests.swift */,
+				E11300010000000000000004 /* LogTailerParserTests.swift */,
 				B30200000000000000000009 /* BatchCommandServiceTests.swift */,
 				B30200000000000000000008 /* BackupServiceTests.swift */,
+				E11200010000000000000003 /* SSHConfigServiceTests.swift */,
 				A10200000000000000000001 /* ANSIParserTests.swift */,
 				A10200000000000000000002 /* ANSIStyleTests.swift */,
 				A10200000000000000000003 /* TerminalBufferTests.swift */,
@@ -519,6 +578,9 @@
 				E1CEB626C39DE66A5317514B /* TerminalViewModel+Tunnels.swift */,
 				26280FAC8529D3938E97305B /* PortForwardViewModel.swift */,
 				53C317E5DEEF4ACE938E88E0 /* HealthCheckViewModel.swift */,
+				E11000010000000000000002 /* ServerMonitorViewModel.swift */,
+				E11100010000000000000004 /* ServiceControlViewModel.swift */,
+				E11300010000000000000002 /* LogTailerViewModel.swift */,
 				B30200000000000000000006 /* BatchCommandViewModel.swift */,
 				B30200000000000000000002 /* BackupViewModel.swift */,
 				D40200000000000000000002 /* KeyVaultViewModel.swift */,
@@ -542,6 +604,7 @@
 				8B793185EE53BCE0B67A57A8 /* TerminalAppearanceSection.swift */,
 				8DBFA5591A95EE88019665EB /* BackupPassphraseSheet.swift */,
 				B30200000000000000000003 /* BackupView.swift */,
+				E11200010000000000000002 /* SSHConfigView.swift */,
 				D40200000000000000000003 /* KeyVaultView.swift */,
 				F76CA4FA5E5C33A3E9310F01 /* SettingsView.swift */,
 				FF0200000000000000000005 /* QuickCommandEditorSheet.swift */,
@@ -744,13 +807,30 @@
 				237BFF3B839399982EFBD6F7 /* HealthCheckRuleEditorSheet.swift in Sources */,
 				09573F56708CABC06318B501 /* HealthCheckDetailSheet.swift in Sources */,
 				77A4F2F27B8554AF64BA1194 /* HealthCheckSheet.swift in Sources */,
+				E11000020000000000000005 /* ServerMonitorView.swift in Sources */,
+				E11100020000000000000005 /* ServiceControlView.swift in Sources */,
+				E11300020000000000000003 /* LogTailerView.swift in Sources */,
+				E11000020000000000000004 /* ServerMonitorProcessSection.swift in Sources */,
+				E11000020000000000000003 /* ServerMonitorChartsSection.swift in Sources */,
 				92243F48AC3437962C68564F /* HealthCheckViewModel.swift in Sources */,
+				E11000020000000000000002 /* ServerMonitorViewModel.swift in Sources */,
+				E11100020000000000000004 /* ServiceControlViewModel.swift in Sources */,
+				E11300020000000000000002 /* LogTailerViewModel.swift in Sources */,
 				F0FD7316D24F4579F1429219 /* HealthCheckService.swift in Sources */,
+				E11000020000000000000007 /* ServerMonitorService.swift in Sources */,
+				E11100020000000000000003 /* ServiceControlService.swift in Sources */,
+				E11000020000000000000006 /* ServerMonitorParser.swift in Sources */,
+				E11100020000000000000002 /* ServiceControlParser.swift in Sources */,
+				E11300020000000000000001 /* LogTailerParser.swift in Sources */,
 				DB08F2EC91251BADBED45B2E /* HealthCheckMetrics.swift in Sources */,
 				6C73393231C25EFA341C6794 /* HealthCheck.swift in Sources */,
+				E11000020000000000000001 /* ServerMonitorModels.swift in Sources */,
+				E11100020000000000000001 /* ServiceControlModels.swift in Sources */,
 				B30100000000000000000001 /* BackupService.swift in Sources */,
+				E11200020000000000000001 /* SSHConfigService.swift in Sources */,
 				B30100000000000000000002 /* BackupViewModel.swift in Sources */,
 				B30100000000000000000003 /* BackupView.swift in Sources */,
+				E11200020000000000000002 /* SSHConfigView.swift in Sources */,
 				B30100000000000000000004 /* DataFileDocument.swift in Sources */,
 				B30100000000000000000005 /* BatchCommandService.swift in Sources */,
 				B30100000000000000000006 /* BatchCommandViewModel.swift in Sources */,
@@ -831,7 +911,11 @@
 				6A81E47A7FB2240445F540AD /* PortForwardRuleTests.swift in Sources */,
 				D05206532DF7525F54BA9C7B /* SSHJumpHostTests.swift in Sources */,
 				C4A1AB70A45C6EF011EA4F69 /* HealthCheckServiceTests.swift in Sources */,
+				E11000020000000000000008 /* ServerMonitorParserTests.swift in Sources */,
+				E11100020000000000000006 /* ServiceControlParserTests.swift in Sources */,
+				E11300020000000000000004 /* LogTailerParserTests.swift in Sources */,
 				B30100000000000000000008 /* BackupServiceTests.swift in Sources */,
+				E11200020000000000000003 /* SSHConfigServiceTests.swift in Sources */,
 				B30100000000000000000009 /* BatchCommandServiceTests.swift in Sources */,
 				D40100000000000000000004 /* SSHKeyVaultTests.swift in Sources */,
 				A10100000000000000000001 /* ANSIParserTests.swift in Sources */,
@@ -886,7 +970,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -906,7 +990,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -954,7 +1038,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -968,7 +1052,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nexusshell.app;

@@ -15,6 +15,9 @@ struct ServerListView: View {
     @State private var serverToDelete: Server?
     @State private var fileBrowserServer: Server?
     @State private var portForwardServer: Server?
+    @State private var monitorServer: Server?
+    @State private var serviceControlServer: Server?
+    @State private var logTailerServer: Server?
     @State private var showBatchCommand = false
     @State private var showHealthCheck = false
     @State private var healthCheckServerID: UUID?
@@ -108,6 +111,15 @@ struct ServerListView: View {
             }
             .sheet(item: $portForwardServer) { server in
                 PortForwardView(server: server)
+            }
+            .sheet(item: $monitorServer) { server in
+                ServerMonitorView(server: server, onOpenTerminal: { openTerminal(server) })
+            }
+            .sheet(item: $serviceControlServer) { server in
+                ServiceControlView(server: server)
+            }
+            .sheet(item: $logTailerServer) { server in
+                LogTailerView(server: server)
             }
             .sheet(isPresented: $showBatchCommand) {
                 BatchCommandView(servers: viewModel?.servers ?? [])
@@ -304,7 +316,10 @@ struct ServerListView: View {
                     onCopySSH: { copySSHCommand(server) },
                     onBrowseFiles: { fileBrowserServer = server },
                     onPortForward: { portForwardServer = server },
-                    onHealthCheck: { healthCheckServerID = server.id; showHealthCheck = true }
+                    onHealthCheck: { healthCheckServerID = server.id; showHealthCheck = true },
+                    onMonitor: { monitorServer = server },
+                    onServiceControl: { serviceControlServer = server },
+                    onLogTailer: { logTailerServer = server }
                 )
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                 .listRowSeparator(.hidden)

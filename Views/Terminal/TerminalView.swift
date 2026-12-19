@@ -12,6 +12,9 @@ struct TerminalView: View {
     @State private var showCommandHistory: Bool = false
     @State private var showEditServer: Bool = false
     @State private var showFileBrowser: Bool = false
+    @State private var showServerMonitor: Bool = false
+    @State private var showServiceControl: Bool = false
+    @State private var showLogTailer: Bool = false
     @State private var fontSize: Double = 14
     @State private var fontName: String = "Menlo"
     @State private var theme: TerminalTheme = TerminalThemeStore.current
@@ -65,6 +68,9 @@ struct TerminalView: View {
               !showCommandHistory,
               !showEditServer,
               !showFileBrowser,
+              !showServerMonitor,
+              !showServiceControl,
+              !showLogTailer,
               !viewModel.showSearchBar else { return }
         focusTask?.cancel()
         focusTask = Task { @MainActor in
@@ -77,6 +83,9 @@ struct TerminalView: View {
                   !showCommandHistory,
                   !showEditServer,
                   !showFileBrowser,
+                  !showServerMonitor,
+                  !showServiceControl,
+                  !showLogTailer,
                   !viewModel.showSearchBar else { return }
             isInputFocused = true
         }
@@ -205,6 +214,24 @@ struct TerminalView: View {
                         Label("Open SFTP Files", systemImage: "folder")
                     }
 
+                    Button {
+                        showServerMonitor = true
+                    } label: {
+                        Label("Live Monitor", systemImage: "gauge.with.dots.needle.67percent")
+                    }
+
+                    Button {
+                        showServiceControl = true
+                    } label: {
+                        Label("Services & Containers", systemImage: "shippingbox")
+                    }
+
+                    Button {
+                        showLogTailer = true
+                    } label: {
+                        Label("Log Tailer", systemImage: "doc.text.magnifyingglass")
+                    }
+
                     Divider()
 
                     Button {
@@ -259,6 +286,15 @@ struct TerminalView: View {
         .sheet(isPresented: $showFileBrowser) {
             TerminalSFTPSheet(server: viewModel.server)
         }
+        .sheet(isPresented: $showServerMonitor) {
+            ServerMonitorView(server: viewModel.server)
+        }
+        .sheet(isPresented: $showServiceControl) {
+            ServiceControlView(server: viewModel.server)
+        }
+        .sheet(isPresented: $showLogTailer) {
+            LogTailerView(server: viewModel.server)
+        }
         .fileExporter(
             isPresented: Binding(
                 get: { viewModel.exportData != nil },
@@ -311,6 +347,21 @@ struct TerminalView: View {
             }
         }
         .onChange(of: showFileBrowser) { _, presented in
+            if !presented && viewModel.isConnected {
+                requestKeyboardFocus()
+            }
+        }
+        .onChange(of: showServerMonitor) { _, presented in
+            if !presented && viewModel.isConnected {
+                requestKeyboardFocus()
+            }
+        }
+        .onChange(of: showServiceControl) { _, presented in
+            if !presented && viewModel.isConnected {
+                requestKeyboardFocus()
+            }
+        }
+        .onChange(of: showLogTailer) { _, presented in
             if !presented && viewModel.isConnected {
                 requestKeyboardFocus()
             }

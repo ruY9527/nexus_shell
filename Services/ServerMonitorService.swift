@@ -72,7 +72,7 @@ final class ServerMonitorService {
         let split = HealthCheckService.splitExit(output)
         guard (split.exitCode ?? -1) == 0 else {
             AppLogger.monitor.error("Signal \(signal.signalName, privacy: .public) to pid \(pid) failed with exit \(split.exitCode ?? -1)")
-            throw ServerMonitorError.signalFailure(detail: split.output.trimmingCharacters(in: .whitespacesAndNewlines))
+            throw ServerMonitorError.signalFailure(split.output.trimmingCharacters(in: .whitespacesAndNewlines))
         }
         AppLogger.monitor.debug("Sent signal \(signal.signalName, privacy: .public) to pid \(pid)")
     }

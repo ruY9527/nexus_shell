@@ -4,14 +4,14 @@ import Foundation
 
 /// `/proc/stat` 首行 `cpu ` 计数器（单位：时钟 tick），用于相邻采样的 CPU 差分计算。
 struct CPUTicks: Sendable, Equatable {
-    var user = 0
-    var nice = 0
-    var system = 0
-    var idle = 0
-    var iowait = 0
-    var irq = 0
-    var softirq = 0
-    var steal = 0
+    var user: UInt64 = 0
+    var nice: UInt64 = 0
+    var system: UInt64 = 0
+    var idle: UInt64 = 0
+    var iowait: UInt64 = 0
+    var irq: UInt64 = 0
+    var softirq: UInt64 = 0
+    var steal: UInt64 = 0
 
     /// 总 tick（与 Linux `top` 的 total 定义一致）。
     var total: UInt64 { user &+ nice &+ system &+ idle &+ iowait &+ irq &+ softirq &+ steal }
@@ -41,16 +41,16 @@ struct CPUTicks: Sendable, Equatable {
 
 /// `/proc/net/dev` 汇总（已过滤 `lo` 回环网卡）。
 struct NetworkCounters: Sendable, Equatable {
-    var rxBytes = 0
-    var txBytes = 0
+    var rxBytes: UInt64 = 0
+    var txBytes: UInt64 = 0
 }
 
 /// `/proc/diskstats` 物理盘扇区累计。速率换算统一按 512 字节/扇区。
 struct DiskIOCounters: Sendable, Equatable {
     static let sectorSizeBytes = 512
 
-    var readSectors = 0
-    var writeSectors = 0
+    var readSectors: UInt64 = 0
+    var writeSectors: UInt64 = 0
 }
 
 /// `df -kP` 单分区快照（KB 单位）。
@@ -168,7 +168,7 @@ enum MonitorRefreshInterval: Double, CaseIterable, Identifiable, Sendable {
     var id: Double { rawValue }
 
     /// UI 短标签（纯数字 + 单位，无本地化负担）
-    var label: String { "\(Int(raw))s" }
+    var label: String { "\(Int(rawValue))s" }
 }
 
 /// 监控页连接状态机。paused 表示 SSH 仍在线但轮询已挂起。

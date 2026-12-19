@@ -15,6 +15,9 @@ struct ServerCard: View {
     let onBrowseFiles: () -> Void
     let onPortForward: () -> Void
     let onHealthCheck: () -> Void
+    let onMonitor: () -> Void
+    let onServiceControl: () -> Void
+    let onLogTailer: () -> Void
 
     private var serverSessions: [TerminalViewModel] {
         sessionManager.sessions.values.filter { $0.server.id == server.id }
@@ -97,6 +100,9 @@ struct ServerCard: View {
             // 右侧更多操作：与主体按钮同级，独立响应，避免手势冲突
             Menu {
                 Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
+                Button { onMonitor() } label: { Label("Live Monitor", systemImage: "gauge.with.dots.needle.67percent") }
+                Button { onServiceControl() } label: { Label("Services & Containers", systemImage: "shippingbox") }
+            Button { onLogTailer() } label: { Label("Log Tailer", systemImage: "doc.text.magnifyingglass") }
                 Button { onHealthCheck() } label: { Label("Health Check", systemImage: "waveform.path.ecg") }
                 Button { onEdit() } label: { Label("Edit Server", systemImage: "pencil") }
                 Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
@@ -131,6 +137,9 @@ struct ServerCard: View {
         }
         .contextMenu {
             Button { onSelect() } label: { Label("Connect", systemImage: "terminal") }
+            Button { onMonitor() } label: { Label("Live Monitor", systemImage: "gauge.with.dots.needle.67percent") }
+            Button { onServiceControl() } label: { Label("Services & Containers", systemImage: "shippingbox") }
+            Button { onLogTailer() } label: { Label("Log Tailer", systemImage: "doc.text.magnifyingglass") }
             Button { onHealthCheck() } label: { Label("Health Check", systemImage: "waveform.path.ecg") }
             Button { onBrowseFiles() } label: { Label("Browse Files", systemImage: "folder") }
             Button { onPortForward() } label: { Label("Port Forwarding", systemImage: "arrow.left.arrow.right") }

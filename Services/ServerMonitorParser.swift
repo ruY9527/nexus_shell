@@ -82,7 +82,7 @@ enum ServerMonitorParser {
             guard !trimmed.isEmpty else { continue }
             if trimmed.hasPrefix("@@NX_") {
                 currentMarker = trimmed
-                sections[currentMarker] = []
+                sections[trimmed] = []
             } else if let marker = currentMarker {
                 sections[marker, default: []].append(trimmed)
             }
@@ -151,8 +151,8 @@ enum ServerMonitorParser {
 
     static func parseNetwork(text: String?) -> NetworkCounters? {
         guard let text, !text.isEmpty else { return nil }
-        var rx = 0
-        var tx = 0
+        var rx: UInt64 = 0
+        var tx: UInt64 = 0
         var parsedAny = false
         for rawLine in text.components(separatedBy: .newlines) {
             // 跳过表头两行（含 "face" / "bytes"）与空行；数据行形如 "  eth0:   1234 ..."
@@ -176,8 +176,8 @@ enum ServerMonitorParser {
 
     static func parseDiskIO(text: String?) -> DiskIOCounters? {
         guard let text, !text.isEmpty else { return nil }
-        var readSectors = 0
-        var writeSectors = 0
+        var readSectors: UInt64 = 0
+        var writeSectors: UInt64 = 0
         var parsedAny = false
         for rawLine in text.components(separatedBy: .newlines) {
             let fields = rawLine.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)

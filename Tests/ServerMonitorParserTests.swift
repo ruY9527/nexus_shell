@@ -296,11 +296,14 @@ final class ServerMonitorParserTests: XCTestCase {
         XCTAssertEqual(try ServerMonitorParser.signalCommand(pid: 99, signal: .kill), "kill -s KILL 99")
 
         for signal in ProcessSignal.allCases {
-            let command = try? ServerMonitorParser.signalCommand(pid: 1234, signal: signal) ?? ""
+            let command = (try? ServerMonitorParser.signalCommand(pid: 1234, signal: signal)) ?? ""
             XCTAssertFalse(command.isEmpty)
-            XCTAssertTrue(command.split(whereSeparator: { $0 == " " || $0 == "\t" }).allSatisfy { token in
-                !token.isEmpty && token.allSatisfy(\.isLetterOrNumber)
-            })
+            let tokens = command.split(whereSeparator: { $0 == " " || $0 == "\t" })
+            XCTAssertEqual(tokens.count, 4)
+            XCTAssertEqual(tokens[0], "kill")
+            XCTAssertEqual(tokens[1], "-s")
+            XCTAssertTrue(tokens[2].allSatisfy { $0.isLetter })
+            XCTAssertTrue(tokens[3].allSatisfy { $0.isNumber })
         }
     }
 
